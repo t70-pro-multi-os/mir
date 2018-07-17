@@ -1,6 +1,7 @@
 mir (0.31.1-0ubuntu2) UNRELEASED; urgency=medium
 
   * Bump Standards-version to 4.1.5, no changes needed.
+  * Update Homepage and Vcs-* for the move to Salsa.
 
  -- Simon Quigley <tsimonq2@ubuntu.com>  Tue, 17 Jul 2018 10:01:38 -0500
 
