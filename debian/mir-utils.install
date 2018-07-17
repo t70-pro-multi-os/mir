@@ -1,5 +1,5 @@
-usr/bin/mirout
-usr/bin/mirin
-usr/bin/mirscreencast
 usr/bin/mirbacklight
+usr/bin/mirin
+usr/bin/mirout
 usr/bin/mirrun
+usr/bin/mirscreencast

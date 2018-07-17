@@ -3,57 +3,54 @@ Section: x11
 Priority: optional
 Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
 XSBC-Original-Maintainer: Thomas Voß <thomas.voss@canonical.com>
-Build-Depends: cmake,
-               pkg-config,
+Build-Depends: capnproto,
+               cmake,
+               dbus,
                debhelper (>= 9),
+               dh-python,
                doxygen,
-               xsltproc,
+               google-mock (>= 1.6.0+svn437),
                graphviz,
-               libboost-dev,
                libboost-date-time-dev,
+               libboost-dev,
+               libboost-filesystem-dev,
                libboost-iostreams-dev,
                libboost-program-options-dev,
                libboost-system-dev,
                libboost-thread-dev,
-               libboost-filesystem-dev,
-               protobuf-compiler,
+               libcapnp-dev,
                libdrm-dev,
                libegl1-mesa-dev,
-               libgles2-mesa-dev,
-               libgl1-mesa-dev [amd64 i386],
-               libgbm-dev,
-               libglm-dev,
-               libprotobuf-dev,
-               libgoogle-glog-dev,
-               liblttng-ust-dev,
-               libxkbcommon-dev (>= 0.5),
-               libumockdev-dev (>= 0.6),
-               umockdev (>= 0.8.7),
-               libudev-dev,
-               libgtest-dev,
-               google-mock (>= 1.6.0+svn437),
-               libxml++2.6-dev,
-# only enable valgrind once it's been tested to work on each architecture:
-               valgrind [amd64 i386 armhf arm64],
-               libglib2.0-dev,
-               libfreetype6-dev,
-               libevdev-dev,
-               libinput-dev (>= 0.21),
-               uuid-dev,
-               python3:any,
-               dh-python,
-               nettle-dev,
-               libcapnp-dev,
-               capnproto,
                libepoxy-dev,
-               python3-pil:native,
+               libevdev-dev,
+               libfreetype6-dev,
+               libgbm-dev,
+               libgl1-mesa-dev [amd64 i386],
+               libgles2-mesa-dev,
+               libglib2.0-dev,
+               libglm-dev,
+               libgoogle-glog-dev,
+               libgtest-dev,
+               libinput-dev (>= 0.21),
+               liblttng-ust-dev,
+               libprotobuf-dev,
+               libudev-dev,
+               libumockdev-dev (>= 0.6),
+               libxkbcommon-dev (>= 0.5),
+               libxml++2.6-dev,
                linux-libc-dev,
-               dbus,
-               python3-dbusmock
+               nettle-dev,
+               pkg-config,
+               protobuf-compiler,
+               python3-dbusmock,
+               python3-pil:native,
+               python3:any,
+               umockdev (>= 0.8.7),
+               uuid-dev,
+               valgrind [amd64 i386 armhf arm64],
+               xsltproc
 Standards-Version: 3.9.4
 Homepage: https://launchpad.net/mir
-# If you aren't a member of ~mir-team but need to upload packaging changes,
-# just go ahead. ~mir-team will notice and sync up the code again.
 Vcs-Bzr: https://code.launchpad.net/mir
 
 Package: libmirprotobuf3
@@ -61,8 +58,7 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - RPC definitions
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -70,15 +66,12 @@ Description: Display server for Ubuntu - RPC definitions
  Contains the shared library containing the Google Protobuf definitions
  required for Mir clients and servers.
 
-#TODO: Packaging infrastructure for better dependency generation,
-#      ala pkg-xorg's xviddriver:Provides and ABI detection.
 Package: libmirserver47
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - server library
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -90,8 +83,7 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - platform library
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -104,7 +96,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
+Depends: ${misc:Depends}
 Description: Display server for Ubuntu - development headers
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -120,7 +112,7 @@ Depends: libmircommon7 (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          libprotobuf-dev (>= 2.4.1),
          libxkbcommon-dev,
-         ${misc:Depends},
+         ${misc:Depends}
 Breaks: mircommon-dev (<< 0.6)
 Replaces: mircommon-dev (<< 0.6)
 Description: Display server for Ubuntu - development headers
@@ -134,10 +126,10 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirplatform16 (= ${binary:Version}),
+Depends: libboost-program-options-dev,
          libmircommon-dev (= ${binary:Version}),
-         libboost-program-options-dev,
-         ${misc:Depends},
+         libmirplatform16 (= ${binary:Version}),
+         ${misc:Depends}
 Breaks: libmirplatform (<< 0.6)
 Replaces: libmirplatform (<< 0.6)
 Description: Display server for Ubuntu - development headers
@@ -151,12 +143,12 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirserver47 (= ${binary:Version}),
-         libmirplatform-dev (= ${binary:Version}),
+Depends: libglm-dev,
          libmircommon-dev (= ${binary:Version}),
-         libglm-dev,
+         libmirplatform-dev (= ${binary:Version}),
+         libmirserver47 (= ${binary:Version}),
          uuid-dev,
-         ${misc:Depends},
+         ${misc:Depends}
 Description: Display server for Ubuntu - development headers
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -168,13 +160,13 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmircommon-dev (= ${binary:Version}),
+Depends: libboost-filesystem-dev,
+         libboost-system-dev,
+         libmircommon-dev (= ${binary:Version}),
          libmirplatform-dev (= ${binary:Version}),
          libmirserver-dev (= ${binary:Version}),
          mir-renderer-gl-dev (= ${binary:Version}),
-         libboost-filesystem-dev,
-         libboost-system-dev,
-         ${misc:Depends},
+         ${misc:Depends}
 Description: Display server for Ubuntu - test development headers and library
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -187,8 +179,7 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - client library
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -207,7 +198,7 @@ Depends: libmirclient9 (= ${binary:Version}),
          libmircommon-dev (= ${binary:Version}),
          libmircookie-dev (= ${binary:Version}),
          libprotobuf-dev (>= 2.4.1),
-         ${misc:Depends},
+         ${misc:Depends}
 Description: Display server for Ubuntu - development headers
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -219,8 +210,7 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - optional client debug interfaces
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -242,7 +232,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: libmirclient-debug-extension1 (= ${binary:Version}),
          ${misc:Depends},
-         ${shlibs:Depends},
+         ${shlibs:Depends}
 Description: Display server for Ubuntu - client debug interface headers
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -265,10 +255,8 @@ Architecture: linux-any
 Breaks: miral-examples
 Replaces: miral-examples
 Provides: miral-examples (=1.5)
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
-Recommends: dmz-cursor-theme,
-            fonts-liberation
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Recommends: dmz-cursor-theme, fonts-liberation
 Description: Display server for Ubuntu - demonstration programs
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -277,8 +265,7 @@ Description: Display server for Ubuntu - demonstration programs
 
 Package: mir-utils
 Architecture: linux-any
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - utility programs
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -288,21 +275,20 @@ Description: Display server for Ubuntu - utility programs
 Package: mir-doc
 Section: doc
 Architecture: all
-Depends: ${misc:Depends},
+Depends: ${misc:Depends}
 Description: API documentation for mir
  This package installs the mir API documentation.
 
 Package: mir-test-tools
 Architecture: linux-any
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
-Recommends: mir-demos,
-            xmir,
-            xwayland,
-            glmark2-es2,
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Recommends: glmark2-es2,
             glmark2-es2-mir,
-            glmark2-es2-wayland
+            glmark2-es2-wayland,
+            mir-demos,
+            xmir,
+            xwayland
 Description: Display Server for Ubuntu - stress tests and other test tools
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -314,8 +300,7 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - shared library
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -327,22 +312,19 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - shared library
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server and client.
 
-# Longer-term these drivers should move out-of-tree
 Package: mir-platform-graphics-mesa-x15
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - platform library for X11 Mesa
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -355,8 +337,7 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - platform library for KMS Mesa
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -369,8 +350,7 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - input platform library
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -383,8 +363,7 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends}
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - client platform library for Mesa
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -397,8 +376,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirclient-dev (= ${binary:Version}),
-         ${misc:Depends},
+Depends: libmirclient-dev (= ${binary:Version}), ${misc:Depends}
 Description: Display server for Ubuntu - client platform library for Mesa development files
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -411,11 +389,11 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
+Depends: mir-client-platform-mesa5,
          mir-platform-graphics-mesa-kms15,
          mir-platform-graphics-mesa-x15,
-         mir-client-platform-mesa5,
          mir-platform-input-evdev7,
+         ${misc:Depends}
 Description: Display server for Ubuntu - desktop driver metapackage
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -428,8 +406,7 @@ Section: libs
 Architecture: any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Produce and verify spoof-resistant timestamps - runtime library
  libmircookie provides a simple mechanism for a group of cooperating processes
  to hand out and verify difficult-to-forge timestamps to untrusted 3rd parties.
@@ -442,8 +419,7 @@ Section: libdevel
 Architecture: any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmircookie2 (= ${binary:Version}),
-         ${misc:Depends},
+Depends: libmircookie2 (= ${binary:Version}), ${misc:Depends}
 Description: Produce and verify spoof-resistant timestamps - development headers
  libmircookie provides a simple mechanism for a group of cooperating processes
  to hand out and verify difficult-to-forge timestamps to untrusted 3rd parties.
@@ -455,11 +431,11 @@ Package: python3-mir-perf-framework
 Section: python
 Architecture: all
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${python3:Depends},
-         python3-evdev,
+Depends: mir-demos,
          python3-babeltrace,
-         mir-demos
+         python3-evdev,
+         ${misc:Depends},
+         ${python3:Depends}
 Description: Display server for Ubuntu - performance testing framework
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -473,9 +449,9 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         libmircommon-dev (= ${binary:Version}),
-         libmirplatform-dev (= ${binary:Version})
+Depends: libmircommon-dev (= ${binary:Version}),
+         libmirplatform-dev (= ${binary:Version}),
+         ${misc:Depends}
 Description: Display server for Ubuntu - Renderer development files
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -487,7 +463,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
+Depends: ${misc:Depends}
 Description: Display server for Ubuntu - GL Renderer development files
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -500,8 +476,7 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
+Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Display server for Ubuntu - ABI preserving abstraction layer
  MirAL provides an ABI-stable abstraction layer for Mir based shells,
  insulating them from mirserver ABI breaks.
@@ -514,10 +489,8 @@ Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: libmiral3 (= ${libmiral3:Version}),
-# ${source:Version} is technically incorrect, but Launchpad doesn't do BinNMUs
-# so it's harmless.
          libmirclient-dev (= ${source:Version}),
-         ${misc:Depends},
+         ${misc:Depends}
 Description: Developer files for the Mir ABI-stable abstraction layer
  MirAL provides an ABI-stable abstraction layer for Mir based shells,
  insulating them from mirserver ABI breaks.
