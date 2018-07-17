@@ -47,7 +47,6 @@ Build-Depends: capnproto,
                python3:any,
                umockdev (>= 0.8.7),
                uuid-dev,
-               # only enable valgrind once it's been tested to work on each architecture:
                valgrind [amd64 i386 armhf arm64],
                xsltproc
 Standards-Version: 4.1.5
