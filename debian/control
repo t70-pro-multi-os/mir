@@ -1,8 +1,10 @@
 Source: mir
 Section: x11
 Priority: optional
-Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
-XSBC-Original-Maintainer: Thomas Voß <thomas.voss@canonical.com>
+Maintainer: Debian Mir Team <mir-devel@lists.ubuntu.com>
+Uploaders: Simon Quigley <tsimonq2@ubuntu.com>,
+           Christopher James Halse Rogers <raof@ubuntu.com>,
+           Mike Gabriel <sunweaver@debian.org>
 Build-Depends: capnproto,
                cmake,
                dbus,

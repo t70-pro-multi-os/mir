@@ -4,6 +4,8 @@ mir (0.32.1-1) UNRELEASED; urgency=medium
   * Update Homepage and Vcs-* for the move to Salsa.
   * Change source format from 1.0 to 3.0 (quilt).
   * Fix the watch file.
+  * Make the Debian Mir Team the primary maintainer and add myself,
+    Christopher James Halse Rogers, and Mike Gabriel as co-maintainers.
 
  -- Simon Quigley <tsimonq2@ubuntu.com>  Tue, 17 Jul 2018 10:01:38 -0500
 
