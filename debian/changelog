@@ -6,6 +6,7 @@ mir (0.32.1-1) UNRELEASED; urgency=medium
   * Fix the watch file.
   * Make the Debian Mir Team the primary maintainer and add myself,
     Christopher James Halse Rogers, and Mike Gabriel as co-maintainers.
+  * Fix the package descriptions and add stricter dependencies.
 
  -- Simon Quigley <tsimonq2@ubuntu.com>  Tue, 17 Jul 2018 10:01:38 -0500
 
