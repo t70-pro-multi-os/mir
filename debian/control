@@ -62,7 +62,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - RPC definitions
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared library containing the Google Protobuf definitions
@@ -75,7 +75,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - server library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared library needed by server applications for Mir.
@@ -87,7 +87,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - platform library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -99,11 +99,11 @@ Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}
-Description: Linux display server focused on efficiency - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+Description: Linux display server focused on efficiency - core development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- Contains header files required for server and/or client development.
+ Contains header files required for core server and/or client development.
 
 Package: libmircommon-dev
 Section: libdevel
@@ -117,11 +117,11 @@ Depends: libmircommon7 (= ${binary:Version}),
          ${misc:Depends}
 Breaks: mircommon-dev (<< 0.6)
 Replaces: mircommon-dev (<< 0.6)
-Description: Linux display server focused on efficiency - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+Description: Linux display server focused on efficiency - common development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- Contains header files required for server and/or client development.
+ Contains header files required for common server and/or client development.
 
 Package: libmirplatform-dev
 Section: libdevel
@@ -134,8 +134,8 @@ Depends: libboost-program-options-dev,
          ${misc:Depends}
 Breaks: libmirplatform (<< 0.6)
 Replaces: libmirplatform (<< 0.6)
-Description: Linux display server focused on efficiency - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+Description: Linux display server focused on efficiency - platform development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required for hardware/driver support development.
@@ -151,8 +151,8 @@ Depends: libglm-dev,
          libmirserver47 (= ${binary:Version}),
          uuid-dev,
          ${misc:Depends}
-Description: Linux display server focused on efficiency - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+Description: Linux display server focused on efficiency - server development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required to build Mir servers.
@@ -170,7 +170,7 @@ Depends: libboost-filesystem-dev,
          mir-renderer-gl-dev (= ${binary:Version}),
          ${misc:Depends}
 Description: Linux display server focused on efficiency - test development headers and library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files and static library for testing of server and/or client
@@ -183,7 +183,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - client library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared library needed by client applications for Mir.
@@ -201,8 +201,8 @@ Depends: libmirclient9 (= ${binary:Version}),
          libmircookie-dev (= ${binary:Version}),
          libprotobuf-dev (>= 2.4.1),
          ${misc:Depends}
-Description: Linux display server focused on efficiency - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+Description: Linux display server focused on efficiency - client development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required to develop against Mir.
@@ -214,7 +214,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - optional client debug interfaces
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  This package contains both a shared library containing the client side of
@@ -236,7 +236,7 @@ Depends: libmirclient-debug-extension1 (= ${binary:Version}),
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Linux display server focused on efficiency - client debug interface headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  This package contains both a shared library containing the client side of
@@ -260,7 +260,7 @@ Provides: miral-examples (=1.5)
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Recommends: dmz-cursor-theme, fonts-liberation
 Description: Linux display server focused on efficiency - demonstration programs
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains demo applications that use the Mir display server
@@ -269,7 +269,7 @@ Package: mir-utils
 Architecture: linux-any
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - utility programs
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains utility programs for probing and controling a Mir server.
@@ -292,7 +292,7 @@ Recommends: glmark2-es2,
             xmir,
             xwayland
 Description: Display Server for Ubuntu - stress tests and other test tools
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains a tool for stress testing the Mir display server
@@ -303,11 +303,11 @@ Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
-Description: Linux display server focused on efficiency - shared library
- Mir is a display server running on linux systems, with a focus on efficiency,
+Description: Linux display server focused on efficiency - shared core library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- Contains the shared libraries required for the Mir server and client.
+ Contains the shared common libraries required for the Mir server and client.
 
 Package: libmircommon7
 Section: libs
@@ -315,11 +315,11 @@ Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
-Description: Linux display server focused on efficiency - shared library
- Mir is a display server running on linux systems, with a focus on efficiency,
+Description: Linux display server focused on efficiency - shared common library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- Contains the shared libraries required for the Mir server and client.
+ Contains the shared common libraries required for the Mir server and client.
 
 Package: mir-platform-graphics-mesa-x15
 Section: libs
@@ -328,7 +328,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - platform library for X11 Mesa
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -341,7 +341,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - platform library for KMS Mesa
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -354,7 +354,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - input platform library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -367,7 +367,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Linux display server focused on efficiency - client platform library for Mesa
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir clients to interact with
@@ -380,7 +380,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: libmirclient-dev (= ${binary:Version}), ${misc:Depends}
 Description: Linux display server focused on efficiency - client platform library for Mesa development files
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required to use the platform specific capabilities of
@@ -397,7 +397,7 @@ Depends: mir-client-platform-mesa5,
          mir-platform-input-evdev7,
          ${misc:Depends}
 Description: Linux display server focused on efficiency - desktop driver metapackage
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  This package depends on a full set of graphics drivers for traditional desktop
@@ -439,7 +439,7 @@ Depends: mir-demos,
          ${misc:Depends},
          ${python3:Depends}
 Description: Linux display server focused on efficiency - performance testing framework
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  This package contains a python3 framework to facilitate writing performance
@@ -455,7 +455,7 @@ Depends: libmircommon-dev (= ${binary:Version}),
          libmirplatform-dev (= ${binary:Version}),
          ${misc:Depends}
 Description: Linux display server focused on efficiency - Renderer development files
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required for renderer development.
@@ -467,7 +467,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends}
 Description: Linux display server focused on efficiency - GL Renderer development files
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files that define the interfaces through which platforms and
