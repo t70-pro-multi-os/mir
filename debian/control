@@ -43,7 +43,7 @@ Build-Depends: capnproto,
                libxcursor-dev,
                libxkbcommon-dev (>= 0.5),
                libxml++2.6-dev,
-               libyaml-cpp-dev
+               libyaml-cpp-dev,
                python3-pil:native,
                linux-libc-dev,
                nettle-dev,
