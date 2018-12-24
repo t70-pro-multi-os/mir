@@ -1,0 +1,535 @@
+From 7e32cc236878afe2434c1f29dd7637073c5d96e9 Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Sun, 9 Sep 2018 19:19:27 -0700
+Subject: [PATCH 01/10] Fix for gmock 1.8.1
+
+---
+ include/test/mir/test/doubles/mock_egl.h            | 8 +++++---
+ tests/include/mir/test/gmock_fixes.h                | 4 ++--
+ tests/include/mir/test/input_config_matchers.h      | 5 +++--
+ tests/unit-tests/platforms/mesa/kms/test_cursor.cpp | 4 +++-
+ 4 files changed, 13 insertions(+), 8 deletions(-)
+
+diff --git a/include/test/mir/test/doubles/mock_egl.h b/include/test/mir/test/doubles/mock_egl.h
+index be91086709..45ac9c8f9e 100644
+--- a/include/test/mir/test/doubles/mock_egl.h
++++ b/include/test/mir/test/doubles/mock_egl.h
+@@ -64,9 +64,11 @@ MATCHER_P2(EGLConfigContainsAttrib, attrib, value, "")
+     bool attrib_position = true;
+     bool attrib_found = false;
+ 
+-    while (!attrib_position || *arg != EGL_NONE)
++    auto arg_mut = arg;
++
++    while (!attrib_position || *arg_mut != EGL_NONE)
+     {
+-        if (attrib_position && *arg == attrib)
++        if (attrib_position && *arg_mut == attrib)
+         {
+             attrib_found = true;
+         }
+@@ -80,7 +82,7 @@ MATCHER_P2(EGLConfigContainsAttrib, attrib, value, "")
+             attrib_found = false;
+         }
+         attrib_position = !attrib_position;
+-        ++arg;
++        ++arg_mut;
+     }
+ 
+     return false;
+diff --git a/tests/include/mir/test/gmock_fixes.h b/tests/include/mir/test/gmock_fixes.h
+index 28f11f03d4..0c69e8090e 100644
+--- a/tests/include/mir/test/gmock_fixes.h
++++ b/tests/include/mir/test/gmock_fixes.h
+@@ -76,10 +76,10 @@ class ActionResultHolder<std::unique_ptr<T, D>>
+   template <typename F>
+   static ActionResultHolder* PerformDefaultAction(
+       const FunctionMockerBase<F>* func_mocker,
+-      const typename Function<F>::ArgumentTuple& args,
++      typename Function<F>::ArgumentTuple args,
+       const string& call_description) {
+     return new ActionResultHolder(
+-        func_mocker->PerformDefaultAction(args, call_description));
++        func_mocker->PerformDefaultAction(std::move(args), call_description));
+   }
+ 
+   // Performs the given action and returns the result in a new-ed
+diff --git a/tests/include/mir/test/input_config_matchers.h b/tests/include/mir/test/input_config_matchers.h
+index 70b6551f2b..8d482af67a 100644
+--- a/tests/include/mir/test/input_config_matchers.h
++++ b/tests/include/mir/test/input_config_matchers.h
+@@ -36,7 +36,8 @@ class InputConfigElementsMatcher
+     // Constructs the matcher from a sequence of element values or
+     // element matchers.
+     template <typename InputIter>
+-    InputConfigElementsMatcher(InputIter first, InputIter last)
++    InputConfigElementsMatcher(UnorderedMatcherRequire::Flags matcher_flags, InputIter first, InputIter last)
++        : UnorderedElementsAreMatcherImplBase{matcher_flags}
+     {
+         for (; first != last; ++first)
+         {
+@@ -72,7 +73,7 @@ class InputConfigElementsMatcher
+             return false;
+         }
+ 
+-        return VerifyAllElementsAndMatchersAreMatched(element_printouts, matrix, listener) &&
++        return VerifyMatchMatrix(element_printouts, matrix, listener) &&
+                FindPairing(matrix, listener);
+     }
+ 
+diff --git a/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp b/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp
+index e76bbb82c0..9d30d2214c 100644
+--- a/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp
++++ b/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp
+@@ -37,6 +37,7 @@
+ 
+ #include <unordered_map>
+ #include <algorithm>
++#include <type_traits>
+ 
+ #include <string.h>
+ 
+@@ -419,7 +420,8 @@ MATCHER_P(ContainsASingleWhitePixel, buffersize, "")
+     auto pixels = static_cast<uint32_t const*>(arg);
+     if (pixels[0] != 0xffffffff)
+         return false;
+-    for (decltype(buffersize) i = 1; i < buffersize; i++)
++    typename std::remove_const<decltype(buffersize)>::type i; // get a non-const instance of the buffersize type
++    for (i = 1; i < buffersize; i++)
+     {
+         if (pixels[i] != 0x0)
+             return false;
+
+From 45bb085f574c30cc831eee3f6b6ea27ec3bbc950 Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Mon, 10 Sep 2018 15:46:12 -0700
+Subject: [PATCH 02/10] Add comments
+
+---
+ include/test/mir/test/doubles/mock_egl.h            | 1 +
+ tests/unit-tests/platforms/mesa/kms/test_cursor.cpp | 3 ++-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/include/test/mir/test/doubles/mock_egl.h b/include/test/mir/test/doubles/mock_egl.h
+index 45ac9c8f9e..79532b1e6e 100644
+--- a/include/test/mir/test/doubles/mock_egl.h
++++ b/include/test/mir/test/doubles/mock_egl.h
+@@ -64,6 +64,7 @@ MATCHER_P2(EGLConfigContainsAttrib, attrib, value, "")
+     bool attrib_position = true;
+     bool attrib_found = false;
+ 
++    // arg is const, but we need to mutate it in the loop (needed for gtest 1.8.1+)
+     auto arg_mut = arg;
+ 
+     while (!attrib_position || *arg_mut != EGL_NONE)
+diff --git a/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp b/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp
+index 9d30d2214c..33cc578280 100644
+--- a/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp
++++ b/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp
+@@ -420,7 +420,8 @@ MATCHER_P(ContainsASingleWhitePixel, buffersize, "")
+     auto pixels = static_cast<uint32_t const*>(arg);
+     if (pixels[0] != 0xffffffff)
+         return false;
+-    typename std::remove_const<decltype(buffersize)>::type i; // get a non-const instance of the buffersize type
++    // get a non-const instance of the buffersize type (needed for gtest 1.8.1+)
++    typename std::remove_const<decltype(buffersize)>::type i;
+     for (i = 1; i < buffersize; i++)
+     {
+         if (pixels[i] != 0x0)
+
+From 935aa7f2ec7d35bc0854bd99b8cd2b1841c44c54 Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Tue, 11 Sep 2018 10:32:01 -0700
+Subject: [PATCH 03/10] Detect GTest version
+
+---
+ tests/CMakeLists.txt                          | 27 ++++++++++++++
+ tests/include/check_gtest_version.h           | 36 +++++++++++++++++++
+ .../include/mir/test/input_config_matchers.h  | 14 ++++++--
+ 3 files changed, 75 insertions(+), 2 deletions(-)
+ create mode 100644 tests/include/check_gtest_version.h
+
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index ae879f63dc..8998dfa0f1 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -1,3 +1,30 @@
++find_program(GTEST_CONFIG_EXECUTABLE
++  NAMES "gtest-config" "gtest-conf")
++if(NOT GTEST_CONFIG_EXECUTABLE)
++  message("GTest found: ${GTEST_CONFIG_EXECUTABLE}")
++  EXEC_PROGRAM(${GTEST_CONFIG_EXECUTABLE} "/"
++    ARGS "--version"
++    OUTPUT_VARIABLE GTEST_VERSION_STR)
++  string(REGEX MATCH
++    "([0-9])\\.([0-9])\\.([0-9])" _dummy
++    ${GTEST_VERSION_STR})
++  set(GTEST_VERSION_MAJOR ${CMAKE_MATCH_1})
++  set(GTEST_VERSION_MINOR ${CMAKE_MATCH_2})
++  set(GTEST_VERSION_PATCH ${CMAKE_MATCH_3})
++  message("Found GTest v${GTEST_VERSION_MAJOR}.${GTEST_VERSION_MINOR}.${GTEST_VERSION_PATCH}")
++else()
++  message(WARNING "Could not detect GTest version (gtest-config not found)")
++  message(WARNING "Assuming GTest v1.8.0 (or compatible) and hoping for the best")
++  set(GTEST_VERSION_MAJOR 1)
++  set(GTEST_VERSION_MINOR 8)
++  set(GTEST_VERSION_PATCH 0)
++  add_compile_definitions(GTEST_VERSION_UNKNOWN)
++endif()
++
++add_compile_definitions(GTEST_VERSION_MAJOR=${GTEST_VERSION_MAJOR})
++add_compile_definitions(GTEST_VERSION_MINOR=${GTEST_VERSION_MINOR})
++add_compile_definitions(GTEST_VERSION_PATCH=${GTEST_VERSION_PATCH})
++
+ pkg_check_modules(UMOCKDEV REQUIRED umockdev-1.0>=0.6)
+ if (NOT UMOCKDEV_FOUND)
+   message(FATAL_ERROR "Umockdev not found, cannot build without disabling tests (via MIR_ENABLE_TESTS).")
+diff --git a/tests/include/check_gtest_version.h b/tests/include/check_gtest_version.h
+new file mode 100644
+index 0000000000..36086814e9
+--- /dev/null
++++ b/tests/include/check_gtest_version.h
+@@ -0,0 +1,36 @@
++/*
++ * Copyright Â© 2018 Canonical Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 or 3,
++ * as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ *
++ * Authored by: William Wold <william.wold@canonical.com>
++ */
++
++#ifndef GMOCK_CHECK_VERSION_H_
++#define GMOCK_CHECK_VERSION_H_
++
++// NOTE: GTEST_VERSION_* macros are pulled out of the gtest-config utility in cmake, they are NOT provided by any GTest headers.
++
++#if !defined(GTEST_VERSION_MAJOR) || !defined(GTEST_VERSION_MINOR) || !defined(GTEST_VERSION_PATCH)
++#error GTest version macro(s) (GTEST_VERSION_MAJOR, GTEST_VERSION_MINOR or GTEST_VERSION_PATCH) not defined, They should have been defined in tests/CMakeLists.txt
++#endif
++
++#ifdef GTEST_VERSION_MAJOR
++#if GTEST_VERSION_MAJOR != 1
++#error only GTest version 1.x.x supported
++#endif
++#endif
++
++#define GTEST_AT_LEAST(x, y, z) (GTEST_VERSION_MAJOR > x || (GTEST_VERSION_MAJOR == x && (GTEST_VERSION_MINOR > y || (GTEST_VERSION_MINOR == y && (GTEST_VERSION_PATCH >= z)))))
++
++#endif // GMOCK_CHECK_VERSION_H_
+diff --git a/tests/include/mir/test/input_config_matchers.h b/tests/include/mir/test/input_config_matchers.h
+index 8d482af67a..6f1f562ddd 100644
+--- a/tests/include/mir/test/input_config_matchers.h
++++ b/tests/include/mir/test/input_config_matchers.h
+@@ -18,6 +18,7 @@
+ #ifndef MIR_TEST_INPUT_CONFIG_MATCHERS_H
+ #define MIR_TEST_INPUT_CONFIG_MATCHERS_H
+ 
++#include "check_gtest_version.h"
+ #include "mir/input/mir_input_config.h"
+ #include <gmock/gmock.h>
+ 
+@@ -36,8 +37,12 @@ class InputConfigElementsMatcher
+     // Constructs the matcher from a sequence of element values or
+     // element matchers.
+     template <typename InputIter>
++#if GTEST_AT_LEAST(1, 8, 1)
+     InputConfigElementsMatcher(UnorderedMatcherRequire::Flags matcher_flags, InputIter first, InputIter last)
+         : UnorderedElementsAreMatcherImplBase{matcher_flags}
++#else
++    InputConfigElementsMatcher(InputIter first, InputIter last)
++#endif
+     {
+         for (; first != last; ++first)
+         {
+@@ -73,8 +78,13 @@ class InputConfigElementsMatcher
+             return false;
+         }
+ 
+-        return VerifyMatchMatrix(element_printouts, matrix, listener) &&
+-               FindPairing(matrix, listener);
++#if GTEST_AT_LEAST(1, 8, 1)
++        bool matrix_matched = VerifyMatchMatrix(element_printouts, matrix, listener);
++#else
++        bool matrix_matched = VerifyAllElementsAndMatchersAreMatched(element_printouts, matrix, listener);
++#endif
++
++        return matrix_matched && FindPairing(matrix, listener);
+     }
+ 
+ private:
+
+From 7427c89cfad7f1055a641547f9c2cdf27f5f4c80 Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Tue, 11 Sep 2018 11:33:15 -0700
+Subject: [PATCH 04/10] Oops
+
+---
+ tests/CMakeLists.txt | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index 8998dfa0f1..3bda146a30 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -1,6 +1,7 @@
++unset(GTEST_CONFIG_EXECUTABLE CACHE)
+ find_program(GTEST_CONFIG_EXECUTABLE
+   NAMES "gtest-config" "gtest-conf")
+-if(NOT GTEST_CONFIG_EXECUTABLE)
++if(GTEST_CONFIG_EXECUTABLE)
+   message("GTest found: ${GTEST_CONFIG_EXECUTABLE}")
+   EXEC_PROGRAM(${GTEST_CONFIG_EXECUTABLE} "/"
+     ARGS "--version"
+
+From 86e93db2cb5dc927ade09a2a3761f406a84555aa Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Tue, 11 Sep 2018 11:45:37 -0700
+Subject: [PATCH 05/10] Probe GTEST_VERSION env var to override gtest-config
+
+---
+ tests/CMakeLists.txt | 28 ++++++++++++++++++----------
+ 1 file changed, 18 insertions(+), 10 deletions(-)
+
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index 3bda146a30..437e4b8fd7 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -1,20 +1,28 @@
+-unset(GTEST_CONFIG_EXECUTABLE CACHE)
+-find_program(GTEST_CONFIG_EXECUTABLE
+-  NAMES "gtest-config" "gtest-conf")
+-if(GTEST_CONFIG_EXECUTABLE)
+-  message("GTest found: ${GTEST_CONFIG_EXECUTABLE}")
+-  EXEC_PROGRAM(${GTEST_CONFIG_EXECUTABLE} "/"
+-    ARGS "--version"
+-    OUTPUT_VARIABLE GTEST_VERSION_STR)
++if (DEFINED ENV{GTEST_VERSION})
++  set(GTEST_VERSION_STR $ENV{GTEST_VERSION})
++else()
++  unset(GTEST_CONFIG_EXECUTABLE CACHE)
++  find_program(GTEST_CONFIG_EXECUTABLE
++    NAMES "gtest-config" "gtest-conf")
++  if(GTEST_CONFIG_EXECUTABLE)
++    message("GTest config found: ${GTEST_CONFIG_EXECUTABLE}")
++    EXEC_PROGRAM(${GTEST_CONFIG_EXECUTABLE} "/"
++      ARGS "--version"
++      OUTPUT_VARIABLE GTEST_VERSION_STR)
++  else()
++    message(WARNING "Could not detect GTest version (gtest-config not found)")
++  endif()
++endif()
++
++if (GTEST_VERSION_STR)
+   string(REGEX MATCH
+     "([0-9])\\.([0-9])\\.([0-9])" _dummy
+     ${GTEST_VERSION_STR})
+   set(GTEST_VERSION_MAJOR ${CMAKE_MATCH_1})
+   set(GTEST_VERSION_MINOR ${CMAKE_MATCH_2})
+   set(GTEST_VERSION_PATCH ${CMAKE_MATCH_3})
+-  message("Found GTest v${GTEST_VERSION_MAJOR}.${GTEST_VERSION_MINOR}.${GTEST_VERSION_PATCH}")
++  message("Detected GTest v${GTEST_VERSION_MAJOR}.${GTEST_VERSION_MINOR}.${GTEST_VERSION_PATCH}")
+ else()
+-  message(WARNING "Could not detect GTest version (gtest-config not found)")
+   message(WARNING "Assuming GTest v1.8.0 (or compatible) and hoping for the best")
+   set(GTEST_VERSION_MAJOR 1)
+   set(GTEST_VERSION_MINOR 8)
+
+From 711e159112a800717e9382a46d736a6cf3c4aa98 Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Wed, 12 Sep 2018 11:25:18 -0700
+Subject: [PATCH 06/10] Replace `add_compile_definitions` with
+ `add_definitions`
+
+---
+ tests/CMakeLists.txt | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index 437e4b8fd7..63717c6a85 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -27,12 +27,12 @@ else()
+   set(GTEST_VERSION_MAJOR 1)
+   set(GTEST_VERSION_MINOR 8)
+   set(GTEST_VERSION_PATCH 0)
+-  add_compile_definitions(GTEST_VERSION_UNKNOWN)
++  add_definitions(-DGTEST_VERSION_UNKNOWN)
+ endif()
+ 
+-add_compile_definitions(GTEST_VERSION_MAJOR=${GTEST_VERSION_MAJOR})
+-add_compile_definitions(GTEST_VERSION_MINOR=${GTEST_VERSION_MINOR})
+-add_compile_definitions(GTEST_VERSION_PATCH=${GTEST_VERSION_PATCH})
++add_definitions(-DGTEST_VERSION_MAJOR=${GTEST_VERSION_MAJOR})
++add_definitions(-DGTEST_VERSION_MINOR=${GTEST_VERSION_MINOR})
++add_definitions(-DGTEST_VERSION_PATCH=${GTEST_VERSION_PATCH})
+ 
+ pkg_check_modules(UMOCKDEV REQUIRED umockdev-1.0>=0.6)
+ if (NOT UMOCKDEV_FOUND)
+
+From 7f45a6a611678190622337c3be7f5c304e9654ab Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Wed, 12 Sep 2018 17:32:45 -0700
+Subject: [PATCH 07/10] Oops
+
+---
+ include/test/mir/test/doubles/mock_egl.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/include/test/mir/test/doubles/mock_egl.h b/include/test/mir/test/doubles/mock_egl.h
+index 79532b1e6e..c1a3788e4f 100644
+--- a/include/test/mir/test/doubles/mock_egl.h
++++ b/include/test/mir/test/doubles/mock_egl.h
+@@ -75,7 +75,7 @@ MATCHER_P2(EGLConfigContainsAttrib, attrib, value, "")
+         }
+         else if (!attrib_position)
+         {
+-            if (attrib_found && *arg == value)
++            if (attrib_found && *arg_mut == value)
+             {
+                 return true;
+             }
+
+From 243924bb853125f9ae9256f5b929b4bdf7adcbfe Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Thu, 13 Sep 2018 08:13:38 -0700
+Subject: [PATCH 08/10] Simplify remove_const<> fix
+
+---
+ tests/unit-tests/platforms/mesa/kms/test_cursor.cpp | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp b/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp
+index 33cc578280..33f6471876 100644
+--- a/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp
++++ b/tests/unit-tests/platforms/mesa/kms/test_cursor.cpp
+@@ -37,7 +37,6 @@
+ 
+ #include <unordered_map>
+ #include <algorithm>
+-#include <type_traits>
+ 
+ #include <string.h>
+ 
+@@ -420,9 +419,7 @@ MATCHER_P(ContainsASingleWhitePixel, buffersize, "")
+     auto pixels = static_cast<uint32_t const*>(arg);
+     if (pixels[0] != 0xffffffff)
+         return false;
+-    // get a non-const instance of the buffersize type (needed for gtest 1.8.1+)
+-    typename std::remove_const<decltype(buffersize)>::type i;
+-    for (i = 1; i < buffersize; i++)
++    for (auto i = decltype(buffersize){1}; i < buffersize; i++)
+     {
+         if (pixels[i] != 0x0)
+             return false;
+
+From 6d00ae92d660c8f35b218e25cceeda26d05fddaf Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Thu, 13 Sep 2018 08:51:43 -0700
+Subject: [PATCH 09/10] Update cmake to use package managers to find gtest
+ version
+
+---
+ tests/CMakeLists.txt | 44 ++++++++++++++++++++++++++++++++++----------
+ 1 file changed, 34 insertions(+), 10 deletions(-)
+
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index 63717c6a85..af4df46ad3 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -1,29 +1,53 @@
++# get a gtest version string the regex will match
+ if (DEFINED ENV{GTEST_VERSION})
+   set(GTEST_VERSION_STR $ENV{GTEST_VERSION})
+ else()
+-  unset(GTEST_CONFIG_EXECUTABLE CACHE)
++  find_program(APT_EXECUTABLE
++    NAMES "apt")
++  find_program(RPM_EXECUTABLE
++    NAMES "rpm")
++  find_program(PACMAN_EXECUTABLE
++    NAMES "pacman")
+   find_program(GTEST_CONFIG_EXECUTABLE
+     NAMES "gtest-config" "gtest-conf")
+-  if(GTEST_CONFIG_EXECUTABLE)
+-    message("GTest config found: ${GTEST_CONFIG_EXECUTABLE}")
++  if(APT_EXECUTABLE)
++    EXEC_PROGRAM(${APT_EXECUTABLE} "/"
++      ARGS "policy" "libgtest-dev"
++      OUTPUT_VARIABLE GTEST_VERSION_STR)
++    set(GTEST_DETECTION_METHOD "output of apt")
++  elseif(RPM_EXECUTABLE)
++    EXEC_PROGRAM(${RPM_EXECUTABLE} "/"
++      ARGS "-q" "libgtest-dev"
++      OUTPUT_VARIABLE GTEST_VERSION_STR)
++    set(GTEST_DETECTION_METHOD "output of rpm")
++  elseif(PACMAN_EXECUTABLE)
++    EXEC_PROGRAM(${PACMAN_EXECUTABLE} "/"
++      ARGS "-Q" "gtest"
++      OUTPUT_VARIABLE GTEST_VERSION_STR)
++    set(GTEST_DETECTION_METHOD "output of pacman")
++  elseif(GTEST_CONFIG_EXECUTABLE)
+     EXEC_PROGRAM(${GTEST_CONFIG_EXECUTABLE} "/"
+       ARGS "--version"
+       OUTPUT_VARIABLE GTEST_VERSION_STR)
++    set(GTEST_DETECTION_METHOD "output of gtest-config")
+   else()
+-    message(WARNING "Could not detect GTest version (gtest-config not found)")
++    message(WARNING "Could not detect GTest version, Assuming v1.8.0 (or compatible) and hoping for the best")
++    set(GTEST_VERSION_STR "1.8.0")
++    add_definitions(-DGTEST_VERSION_UNKNOWN)
++    set(GTEST_DETECTION_METHOD "best guess, could not detect")
+   endif()
+ endif()
+ 
+-if (GTEST_VERSION_STR)
+-  string(REGEX MATCH
+-    "([0-9])\\.([0-9])\\.([0-9])" _dummy
+-    ${GTEST_VERSION_STR})
++string(REGEX MATCH
++  "([0-9])\\.([0-9])\\.([0-9])" GTEST_VERSION_PARSED
++  ${GTEST_VERSION_STR})
++if (GTEST_VERSION_PARSED)
+   set(GTEST_VERSION_MAJOR ${CMAKE_MATCH_1})
+   set(GTEST_VERSION_MINOR ${CMAKE_MATCH_2})
+   set(GTEST_VERSION_PATCH ${CMAKE_MATCH_3})
+-  message("Detected GTest v${GTEST_VERSION_MAJOR}.${GTEST_VERSION_MINOR}.${GTEST_VERSION_PATCH}")
++  message("Using GTest v${GTEST_VERSION_MAJOR}.${GTEST_VERSION_MINOR}.${GTEST_VERSION_PATCH} (parsed from ${GTEST_DETECTION_METHOD})")
+ else()
+-  message(WARNING "Assuming GTest v1.8.0 (or compatible) and hoping for the best")
++  message(WARNING "Could not parse GTest version: ${GTEST_VERSION_STR} (${GTEST_DETECTION_METHOD}), Assuming v1.8.0 (or compatible) and hoping for the best")
+   set(GTEST_VERSION_MAJOR 1)
+   set(GTEST_VERSION_MINOR 8)
+   set(GTEST_VERSION_PATCH 0)
+
+From a36a0ce330e74732c9415572ac08322c3c554ae0 Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Thu, 13 Sep 2018 08:59:46 -0700
+Subject: [PATCH 10/10] Set GTEST_DETECTION_METHOD if using environment
+ variable
+
+---
+ tests/CMakeLists.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index af4df46ad3..f5be66f9e0 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -1,6 +1,7 @@
+ # get a gtest version string the regex will match
+ if (DEFINED ENV{GTEST_VERSION})
+   set(GTEST_VERSION_STR $ENV{GTEST_VERSION})
++  set(GTEST_DETECTION_METHOD "GTEST_VERSION environment variable")
+ else()
+   find_program(APT_EXECUTABLE
+     NAMES "apt")

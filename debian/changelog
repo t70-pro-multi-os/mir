@@ -1,4 +1,4 @@
-mir (0.32.1-1) UNRELEASED; urgency=medium
+mir (1.0.0-1) UNRELEASED; urgency=medium
 
   * Bump Standards-version to 4.1.5, no changes needed.
   * Update Homepage and Vcs-* for the move to Salsa.
@@ -12,6 +12,90 @@ mir (0.32.1-1) UNRELEASED; urgency=medium
   * Bump debhelper compat to 11.
 
  -- Simon Quigley <tsimonq2@ubuntu.com>  Tue, 17 Jul 2018 10:01:38 -0500
+
+mir (1.0.0-0ubuntu4) disco; urgency=medium
+
+  * No-change rebuild against libyaml-cpp0.6
+
+ -- Christopher James Halse Rogers <raof@ubuntu.com>  Wed, 12 Dec 2018 12:51:46 +1100
+
+mir (1.0.0-0ubuntu3) disco; urgency=medium
+
+  * No-change rebuild against latest yaml-cpp.
+
+ -- Dimitri John Ledkov <xnox@ubuntu.com>  Tue, 27 Nov 2018 23:21:41 +0000
+
+mir (1.0.0-0ubuntu2) disco; urgency=medium
+
+  * No-change rebuild against latest protobuf
+
+ -- Jeremy Bicha <jbicha@ubuntu.com>  Sat, 10 Nov 2018 15:09:53 -0500
+
+mir (1.0.0-0ubuntu1) cosmic; urgency=medium
+
+  * New upstream release 1.0.0 (FFe: LP: #179375)
+    - ABI summary:
+      . mirclient ABI unchanged at 9
+      . miral ABI unchanged at 3
+      . mirserver ABI unchanged at 47
+      . mircommon ABI unchanged at 7
+      . mirplatform ABI unchanged at 16
+      . mirprotobuf ABI unchanged at 3
+      . mirplatformgraphics ABI unchanged at 15
+      . mirclientplatform ABI unchanged at 5
+      . mirinputplatform ABI unchanged at 7
+      . mircore ABI unchanged at 1
+      . mircookie ABI unchanged at 2
+    - Enhancements:
+      . [Wayland] A configuration mechanism to select the Wayland extensions
+      . [Wayland] Support XDG shell stable
+      . [Wayland] Improve protocol scanner
+      . [libmiral] Display configuration file support
+      . [libmiral] Make the pid of external clients available
+      . [libmiral] Add DisplayConfiguration
+      . [console] Ensure the_console_services() is constructed only once
+      . [console] An option to select the ConsoleServices provider
+      . [mir-demos] Move legacy binaries out of mir-demos package
+      . [mir-test-tools] Drop internal test binaries from mir-test-tools package
+      . [X11] Experimental X11 support via Xwayland
+    - Bugs fixed:
+      . [Wayland] creating a shell_surface should associate a role immediately.
+        (Fixes #512)
+      . [Wayland] Default for positioner gravity
+      . [Wayland] Use miral test framework for wlcs tests
+      . [Wayland] Send popup configure events
+      . [Wayland] When setting the pointer cursor apply it. (Fixes #555)
+      . [Wayland] Hook the OutputManager into display reconfiguration
+        notifications. (Fixes #585)
+      . [Wayland] Remove hard coded values for output geometry (screen
+        orientation and pixel arrangement). (Fixes #601)
+      . [miral-kiosk] Don't allow apps to specify size of "maximized" windows.
+        (Fixes #454)
+      . [Mir-on-X] Fixed keyboard grab issue on Arch. (Fixes #549)
+      . [eglstream-kms] Platform re-enabled, but no GL client support
+      . [console] Fix VT switching with LinuxVirtualTerminal. (Fixes #499)
+      . [console] Avoid breaking X11 desktops that have not claimed the VT from
+        logind. (Fixes #535, #539)
+      . [console] LogindConsoleServices: Support VT switching. (Fixes #459)
+      . [libmiral] Parents of the active window also have focus. (Fixes #522)
+      . Fix "sanitize" builds
+      . Racy shutdown in miral-tests and miral_wlcs_tests. (Fixes #543)
+      . Fix a locale initialization crash on musl
+      . [mesa] Use both id and drm_fd as output identifier for cursor buffer
+        as we're not sure of the uniqueness of either. (Fixes #556)
+      . [mesa] Disconnected hardware has no modes: invent a (slow) refresh rate.
+        (Fixes #587)
+      . [input] Guess output for touchscreen (works with one of each).
+        (Fixes #605)
+
+ -- Christopher James Halse Rogers <raof@ubuntu.com>  Fri, 21 Sep 2018 11:19:03 +0200
+
+mir (0.32.1-0ubuntu2) disco; urgency=medium
+
+  * Cherrypick fix for protobuf v3.6.0 on top of disco-release.
+  * Cherrypick github pullrequest 590 for gmock 1.8.1 compat.
+
+ -- Dimitri John Ledkov <xnox@ubuntu.com>  Wed, 21 Nov 2018 14:38:30 +0000
 
 mir (0.32.1-0ubuntu1) cosmic; urgency=medium
 

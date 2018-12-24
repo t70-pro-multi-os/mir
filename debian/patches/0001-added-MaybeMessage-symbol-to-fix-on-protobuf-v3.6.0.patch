@@ -1,0 +1,28 @@
+From 7c426ead336f5eab3ecac26ec9393eadea854d51 Mon Sep 17 00:00:00 2001
+From: William Wold <wm@wmww.sh>
+Date: Fri, 10 Aug 2018 14:56:56 -0700
+Subject: [PATCH] added MaybeMessage symbol to fix on protobuf v3.6.0
+
+---
+ src/protobuf/symbols.map | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/protobuf/symbols.map b/src/protobuf/symbols.map
+index 7363a7e382..dd1e8319dc 100644
+--- a/src/protobuf/symbols.map
++++ b/src/protobuf/symbols.map
+@@ -1183,3 +1183,11 @@ MIR_PROTOBUF_FEDORA {
+     mir::protobuf::*::InternalSwap*;
+   };
+ } MIR_PROTOBUF_0.27;
++
++# When using protobuf v3.6.0 (specifically, tested on Arch Linux) these are needed
++MIR_PROTOBUF_PROTOBUF_3.6.0 {
++ global:
++  extern "C++" {
++    *google::protobuf::Arena::CreateMaybeMessage*;
++  };
++} MIR_PROTOBUF_FEDORA;
+-- 
+2.19.1
+
