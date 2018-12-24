@@ -2,7 +2,7 @@ Source: mir
 Section: x11
 Priority: optional
 Maintainer: Debian Mir Team <mir-devel@lists.ubuntu.com>
-Uploaders: Simon Quigley <tsimonq2@ubuntu.com>,
+Uploaders: Simon Quigley <tsimonq2@debian.org>,
            Christopher James Halse Rogers <raof@ubuntu.com>,
            Mike Gabriel <sunweaver@debian.org>
 Build-Depends: capnproto,
