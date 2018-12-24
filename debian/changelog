@@ -11,6 +11,7 @@ mir (1.1.0-1) UNRELEASED; urgency=medium
   * Fix ambiguous package descriptions.
   * Bump debhelper compat to 11.
   * Remove reverse-applicable patches.
+  * Run update_package_abis.sh to fix packages.
 
  -- Simon Quigley <tsimonq2@ubuntu.com>  Tue, 17 Jul 2018 10:01:38 -0500
 
