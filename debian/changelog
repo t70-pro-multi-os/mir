@@ -14,7 +14,7 @@ mir (1.1.0-1) UNRELEASED; urgency=medium
   * Run update_package_abis.sh to fix packages.
   * Add a patch fixing tests upstream.
 
- -- Simon Quigley <tsimonq2@ubuntu.com>  Tue, 17 Jul 2018 10:01:38 -0500
+ -- Simon Quigley <tsimonq2@debian.org>  Tue, 17 Jul 2018 10:01:38 -0500
 
 mir (1.0.0-0ubuntu4) disco; urgency=medium
 
