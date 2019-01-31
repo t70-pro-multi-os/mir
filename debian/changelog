@@ -13,6 +13,7 @@ mir (1.1.0-1) UNRELEASED; urgency=medium
   * Remove reverse-applicable patches.
   * Run update_package_abis.sh to fix packages.
   * Add a patch fixing tests upstream.
+  * Skip failing test depending on non-free package.
 
  -- Simon Quigley <tsimonq2@debian.org>  Tue, 17 Jul 2018 10:01:38 -0500
 

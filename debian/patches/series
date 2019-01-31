@@ -1,1 +1,2 @@
 avoid-double-closing-udev-monitor-fd.patch
+disable-mir-platform-graphics-eglstream-kms.patch
