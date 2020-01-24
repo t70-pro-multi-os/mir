@@ -1,3 +1,4 @@
-version=4
-https://github.com/MirServer/mir/releases \
-  /download/v.*/mir@ANY_VERSION@@ARCHIVE_EXT@ debian uupdate
+version=3
+opts=filenamemangle=s/.*\/v?([\d\.-]+)\.tar\.gz/uif-$1.tar.gz/ \
+https://github.com/MirServer/mir/tags .*/archive/v?([\d\.]+).tar.gz
+

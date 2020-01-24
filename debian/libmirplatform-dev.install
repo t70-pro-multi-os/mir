@@ -1,3 +1,3 @@
 usr/include/mirplatform
-usr/lib/*/libmirplatform.so
 usr/lib/*/pkgconfig/mirplatform.pc
+usr/lib/*/libmirplatform.so
