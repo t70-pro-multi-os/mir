@@ -574,7 +574,7 @@ Depends: ${shlibs:Depends},
          ${misc:Depends},
 Breaks: libmirwayland-dev (<< 1.4.0+dev20)
 Replaces: libmirwayland-dev (<< 1.4.0+dev20)
-Description: Mir Wayland Compositor - generator for Wayland protocol extension wrappers.
+Description: Mir Wayland Compositor - generator for Wayland protocol extension wrappers
  Contains the tool used for generating the Mir-style wrappers for Wayland
  protocol extensions found in libmirwayland
  .
