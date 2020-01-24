@@ -79,7 +79,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - RPC definitions
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared library containing the Google Protobuf definitions
@@ -95,7 +95,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - server library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared library needed by server applications for Mir.
@@ -108,7 +108,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - platform library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -121,7 +121,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
 Description: Mir Wayland Compositor - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required for server and/or client development.
@@ -139,7 +139,7 @@ Depends: libmircommon7 (= ${binary:Version}),
 Breaks: mircommon-dev (<< 0.6)
 Replaces: mircommon-dev (<< 0.6)
 Description: Mir Wayland Compositor - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required for server and/or client development.
@@ -156,7 +156,7 @@ Depends: libmirplatform17 (= ${binary:Version}),
 Breaks: libmirplatform (<< 0.6)
 Replaces: libmirplatform (<< 0.6)
 Description: Mir Wayland Compositor - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required for hardware/driver support development.
@@ -173,7 +173,7 @@ Depends: libmirserver53 (= ${binary:Version}),
          uuid-dev,
          ${misc:Depends},
 Description: Mir Wayland Compositor - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required to build Mir servers.
@@ -191,7 +191,7 @@ Depends: libmircommon-dev (= ${binary:Version}),
          libboost-system-dev,
          ${misc:Depends},
 Description: Mir Wayland Compositor - test development headers and library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files and static library for testing of server and/or client
@@ -205,7 +205,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - client library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared library needed by client applications for Mir.
@@ -224,7 +224,7 @@ Depends: libmirclient9 (= ${binary:Version}),
          libprotobuf-dev (>= 2.4.1),
          ${misc:Depends},
 Description: Mir Wayland Compositor - development headers
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required to develop against Mir.
@@ -239,7 +239,7 @@ Depends: ${misc:Depends},
 Recommends: dmz-cursor-theme,
             fonts-liberation
 Description: Mir Wayland Compositor - demonstration programs
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains demo applications that use the Mir display server
@@ -249,7 +249,7 @@ Architecture: linux-any
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - utility programs
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains utility programs for probing and controling a Mir server.
@@ -273,7 +273,7 @@ Recommends: mir-demos,
             glmark2-es2-mir,
             glmark2-es2-wayland
 Description: Mir Wayland Compositor - stress tests and other test tools
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains a tool for stress testing the Mir display server
@@ -286,7 +286,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - shared library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server and client.
@@ -299,7 +299,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - shared library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server and client.
@@ -313,7 +313,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - platform library for X11 Mesa
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -327,7 +327,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - platform library for KMS Mesa
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -341,7 +341,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - platform library for NVIDIA
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -356,7 +356,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - platform library for Wayland
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -372,7 +372,7 @@ Depends: ${misc:Depends},
          mir-platform-graphics-mesa-x16,
          mir-platform-input-evdev7,
 Description: Mir Wayland Compositor - Nvidia driver metapackage
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  This package depends on a full set of graphics drivers for Nvidia systems.
@@ -385,7 +385,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Wayland Compositor - input platform library
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir server to interact with
@@ -399,7 +399,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends}
 Description: Mir Wayland Compositor - client platform library for Mesa
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the shared libraries required for the Mir clients to interact with
@@ -413,7 +413,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: libmirclient-dev (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir Wayland Compositor - client platform library for Mesa development files
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required to use the platform specific capabilities of
@@ -431,7 +431,7 @@ Depends: ${misc:Depends},
          mir-client-platform-mesa5,
          mir-platform-input-evdev7,
 Description: Mir Wayland Compositor - desktop driver metapackage
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  This package depends on a full set of graphics drivers for traditional desktop
@@ -475,7 +475,7 @@ Depends: ${misc:Depends},
          python3-babeltrace,
          mir-demos
 Description: Mir Wayland Compositor - performance testing framework
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  This package contains a python3 framework to facilitate writing performance
@@ -491,7 +491,7 @@ Depends: ${misc:Depends},
          libmircommon-dev (= ${binary:Version}),
          libmirplatform-dev (= ${binary:Version})
 Description: Mir Wayland Compositor - Renderer development files
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required for renderer development.
@@ -503,7 +503,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
 Description: Mir Wayland Compositor - GL Renderer development files
- Mir is a display server running on linux systems, with a focus on efficiency,
+ Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files that define the interfaces through which platforms and
