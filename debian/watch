@@ -1,4 +1,3 @@
 version=3
-opts=filenamemangle=s/.*\/v?([\d\.-]+)\.tar\.gz/uif-$1.tar.gz/ \
+opts=filenamemangle=s/.*\/v?([\d\.-]+)\.tar\.gz/mir-$1.tar.gz/ \
 https://github.com/MirServer/mir/tags .*/archive/v?([\d\.]+).tar.gz
-
