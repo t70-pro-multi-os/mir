@@ -96,6 +96,12 @@ override_dh_install:
 	find debian/tmp/usr/share/doc/mir-doc/html/ -name "*.md5" -delete
 	dh_install
 
+# Get rid of duplicate files and replace them by symlinks
+	rdfind -makesymlinks true "$(CURDIR)/debian/mir-doc/usr/share/doc/mir-doc/"
+	symlinks -rc "$(CURDIR)/debian/mir-doc/usr/share/doc/mir-doc/"
+
+
+
 override_dh_missing:
 	dh_missing --fail-missing
 
