@@ -1,4 +1,5 @@
 libmiral.so.3 libmiral3 #MINVER#
+*Build-Depends-Package: libmiral-dev
  MIRAL_2.0@MIRAL_2.0 2.0.0
  (c++)"miral::AddInitCallback::~AddInitCallback()@MIRAL_2.0" 2.0.0
  (c++)"miral::AddInitCallback::AddInitCallback(std::function<void ()> const&)@MIRAL_2.0" 2.0.0
