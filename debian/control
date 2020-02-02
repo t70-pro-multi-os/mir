@@ -63,6 +63,8 @@ Build-Depends: cmake,
                libwayland-dev,
                libnvidia-egl-wayland-dev [amd64 i386],
                eglexternalplatform-dev [amd64 i386],
+               rdfind,
+               symlinks,
                systemtap-sdt-dev,
                wlcs
 Standards-Version: 4.4.1
