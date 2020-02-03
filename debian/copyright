@@ -2006,7 +2006,6 @@ Files: .clang-format
  benchmarks/mir_perf_framework_setup.py.in
  benchmarks/nested_client_to_display_buffer_latency.py
  benchmarks/touch_event_latency.py
- bors.toml
  cmake/CMakeLists.txt
  cmake/Debian.cmake
  cmake/FindEGL.cmake
@@ -2063,9 +2062,6 @@ Files: .clang-format
  guides/styleguide.xsl
  playground/CMakeLists.txt
  playground/README
- spread.yaml
- spread/build/fedora/task.yaml
- spread/build/ubuntu/task.yaml
  src/CMakeLists.txt
  src/client/CMakeLists.txt
  src/client/lttng/CMakeLists.txt
@@ -2382,7 +2378,6 @@ Files: cmake/Doxygen.cmake
  src/wayland/generated/xdg-shell_wrapper.h
  tests/miral/generated/server-decoration_wrapper.cpp
  tests/miral/generated/server-decoration_wrapper.h
- tests/unit-tests/shared-libraries/README
  tools/process_doxygen_xml.py
  tools/valgrind_suppressions_glibc_2.23
 Copyright: 2012-2020, Canonical Ltd.
@@ -2575,7 +2570,7 @@ Copyright: 2012-2020, Canonical Ltd.
   2020, Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
 License: GPL-3-or-GPL-2 or LGPL-3-or-LGPL-2 or GPL-2+ or LGPL-3 or LGPL-2.1+ or ISC or MIT~X11 or Expat or BSD-3-clause
 Comment:
- Allowing all licenses occuring in the upstream
+ Allowing all licenses occurring in the upstream
  code base.
 
 License: GPL-3-or-GPL-2
