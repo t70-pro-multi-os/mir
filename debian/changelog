@@ -1,4 +1,4 @@
-mir (1.7.0-1) UNRELEASED; urgency=medium
+mir (1.7.0+dfsg1-1) UNRELEASED; urgency=medium
 
   * Initial upload to Debian. (Closes: 904305).
 
