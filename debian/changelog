@@ -1,5 +1,5 @@
-mir (1.7.0+dfsg1-1) UNRELEASED; urgency=medium
+mir (1.7.0+dfsg1-1) unstable; urgency=medium
 
-  * Initial upload to Debian. (Closes: 904305).
+  * Initial upload to Debian. (Closes: #904305).
 
- -- Mike Gabriel <sunweaver@debian.org>  Tue, 17 Jul 2018 10:01:38 -0500
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 03 Feb 2020 15:03:35 +0100
