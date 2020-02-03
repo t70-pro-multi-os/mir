@@ -1,0 +1,4 @@
+# TODO: this needs to be discussed with upstream
+pkg-config-references-unknown-shared-library usr/lib/x86_64-linux-gnu/pkgconfig/mirtest.pc -lboost_filesystem (line 9)
+pkg-config-references-unknown-shared-library usr/lib/x86_64-linux-gnu/pkgconfig/mirtest.pc -lboost_system (line 9)
+
