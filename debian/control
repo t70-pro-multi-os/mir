@@ -126,7 +126,7 @@ Description: Mir Display Server - core library - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- Contains header files required for server and/or client development.
+ Contains core header files required for server and/or client development.
 
 Package: libmircommon-dev
 Section: libdevel
@@ -144,7 +144,8 @@ Description: Mir Display Server - common library - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- Contains header files required for server and/or client development.
+ Contains common header files required for server and/or client development.
+
 
 Package: libmirplatform-dev
 Section: libdevel
@@ -295,7 +296,7 @@ Description: Mir Display Server - core library
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- Contains the shared libraries required for the Mir server and client.
+ Contains the 'core' shared library required for the Mir server and client.
 
 Package: libmircommon7
 Section: libs
@@ -308,7 +309,7 @@ Description: Mir Display Server - common library
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- Contains the shared libraries required for the Mir server and client.
+ Contains the 'common' shared library required for the Mir server and client.
 
 # Longer-term these drivers should move out-of-tree
 Package: mir-platform-graphics-mesa-x16
