@@ -8,9 +8,7 @@ Files-Excluded:
  debian/*
  spread.yaml
  spread/*
- tests/unit-tests/shared-libraries/libarm64.so
- tests/unit-tests/shared-libraries/libarmhf.so
- tests/unit-tests/shared-libraries/libpowerpc.so
+ tests/unit-tests/shared-libraries/*
  tools/bot-data.tar.xz.enc
 
 Files: CMakeLists.txt
