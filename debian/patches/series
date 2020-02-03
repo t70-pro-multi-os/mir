@@ -1,1 +1,2 @@
 1001_typo-fixes.patch
+0001_Correct-logic-to-locate-gmock-when-gtest-has-package.patch
