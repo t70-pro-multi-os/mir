@@ -1985,7 +1985,10 @@ Copyright: 2012, 2014, Canonical Ltd.
   2019, Canonical Ltd.
 License: LGPL-3-or-LGPL-2
 
-Files: HACKING.md
+Files: .clang-format
+ .gitignore
+ .gitmodules
+ HACKING.md
  benchmarks/CMakeLists.txt
  benchmarks/commit_to_present.py
  benchmarks/cpu/CMakeLists.txt
@@ -2047,6 +2050,8 @@ Files: HACKING.md
  examples/miral-shell/miral-run.sh
  examples/miral-shell/miral-screencast.sh
  examples/miral-shell/miral-xrun.sh
+ examples/miral-shell/spinner/spinner-glow.png
+ examples/miral-shell/spinner/spinner-logo.png
  examples/miral-system-compositor/CMakeLists.txt
  examples/mirclient/CMakeLists.txt
  examples/mirclient/README
@@ -2183,13 +2188,18 @@ Files: HACKING.md
  tests/mir_test_framework/testing-cursor-theme/CMakeLists.txt
  tests/mir_test_framework/testing-cursor-theme/default/cursors/arrow
  tests/mir_test_framework/testing-cursor-theme/default/cursors/arrow.in
+ tests/mir_test_framework/testing-cursor-theme/default/cursors/arrow.png
  tests/mir_test_framework/testing-cursor-theme/default/cursors/blue
  tests/mir_test_framework/testing-cursor-theme/default/cursors/blue.in
+ tests/mir_test_framework/testing-cursor-theme/default/cursors/blue.png
  tests/mir_test_framework/testing-cursor-theme/default/cursors/generate-theme.sh
  tests/mir_test_framework/testing-cursor-theme/default/cursors/green
  tests/mir_test_framework/testing-cursor-theme/default/cursors/green.in
+ tests/mir_test_framework/testing-cursor-theme/default/cursors/green.png
  tests/mir_test_framework/testing-cursor-theme/default/cursors/red
  tests/mir_test_framework/testing-cursor-theme/default/cursors/red.in
+ tests/mir_test_framework/testing-cursor-theme/default/cursors/red.png
+ tests/mir_test_framework/udev-recordings/CMakeLists.txt
  tests/mir_test_framework/udev-recordings/bluetooth-magic-trackpad.ioctl
  tests/mir_test_framework/udev-recordings/bluetooth-magic-trackpad.umockdev
  tests/mir_test_framework/udev-recordings/joystick-detection.ioctl
@@ -2241,6 +2251,7 @@ Files: HACKING.md
  tests/unit-tests/options/CMakeLists.txt
  tests/unit-tests/platforms/CMakeLists.txt
  tests/unit-tests/platforms/eglstream-kms/CMakeLists.txt
+ tests/unit-tests/platforms/eglstream-kms/client/CMakeLists.txt
  tests/unit-tests/platforms/eglstream-kms/server/CMakeLists.txt
  tests/unit-tests/platforms/mesa/CMakeLists.txt
  tests/unit-tests/platforms/mesa/kms-utils/CMakeLists.txt
@@ -2272,7 +2283,7 @@ Files: HACKING.md
  tools/valgrind_suppressions_armhf
  tools/valgrind_suppressions_generic
  tools/valgrind_suppressions_libhybris
-Copyright: 2012-2020, Canonical Ltd. 
+Copyright: 2012-2020, Canonical Ltd.
 License: GPL-3-or-GPL-2
 Comment:
  No license headers. Assuming license and copyright
@@ -2378,7 +2389,7 @@ Copyright: 2012-2020, Canonical Ltd.
 License: GPL-3-or-GPL-2
 Comment:
  Auto-generated files without license headers.
-
+ .
  Assuming license and copyright holdership from
  majority of code files.
  .
@@ -2398,7 +2409,7 @@ Comment:
  Licensed under the same license as the DBus interface
  description.
  .
- See debian/changelog of the Debian dbus src:pkg. 
+ See debian/changelog of the Debian dbus src:pkg.
 
 Files: src/server/frontend_xwayland/xwayland_connector.cpp
  src/server/frontend_xwayland/xwayland_connector.h
@@ -2420,7 +2431,7 @@ Files: src/server/frontend_xwayland/xwayland_default_configuration.cpp
  src/server/frontend_xwayland/xwayland_wm_shellsurface.cpp
  src/server/frontend_xwayland/xwayland_wm_surface.h
 Copyright: 2018, Marius Gripsgard <marius@ubports.com>
-License: GPL-3-or-GPL-2 
+License: GPL-3-or-GPL-2
 
 Files: examples/mirclient/mir_image.h
  src/miral/version.h.in
@@ -2449,12 +2460,12 @@ Files: src/platforms/wayland/displayclient.cpp
  src/platforms/wayland/displayclient.h
 Copyright: 2018-2019, Octopull Ltd.
   2019, Canonical Ltd.
-License: LGPL-3-or (v2 or v3)
+License: LGPL-3-or-LGPL-2
 
 Files: src/miral/xcursor.c
  src/miral/xcursor.h
 Copyright: 2002, Keith Packard
-License: MIT~X11 
+License: MIT~X11
 
 Files: benchmarks/text_histogram/__init__.py
 Copyright: 2010, bit.ly
@@ -2463,8 +2474,7 @@ License: Apache-2.0
 Files: tests/include/mir/test/gmock_fixes.h
 Copyright: 2012, Canonical Ltd.
   2007, Google Inc.
-License: BSD-3-clause)
- FIXME
+License: BSD-3-clause
 
 Files: cmake/EnableCoverageReport.cmake
 Copyright: 2010, Johannes Wienke <jwienke at techfak dot uni-bielefeld dot de>
@@ -2553,6 +2563,7 @@ License: Expat
 Files: design/Architecture.dia
 Copyright: 2013, Canonical Ltd.
 License: GPL-3-or-GPL-2
+Comment:
  Assuming license from the majority of
  project files.
  .
@@ -2561,8 +2572,11 @@ License: GPL-3-or-GPL-2
 
 Files: debian/*
 Copyright: 2012-2020, Canonical Ltd.
- 2020, Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
-License: GPL-3-or-GPL-2 or LGPL-3-or-LGPL-2 or GPL-2+ or ISC or MIT~X11 or Expat or BSD-3-clause
+  2020, Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+License: GPL-3-or-GPL-2 or LGPL-3-or-LGPL-2 or GPL-2+ or LGPL-3 or LGPL-2.1+ or ISC or MIT~X11 or Expat or BSD-3-clause
+Comment:
+ Allowing all licenses occuring in the upstream
+ code base.
 
 License: GPL-3-or-GPL-2
  This program is free software: you can redistribute it and/or modify
@@ -2581,24 +2595,6 @@ License: GPL-3-or-GPL-2
  On Debian systems, the full text of the GNU General Public
  License version 2 can be found in the file
  `/usr/share/common-licenses/GPL-2'.
-
-License: LGPL-3-or-LGPL-2
- This program is free software: you can redistribute it and/or modify it
- under the terms of the GNU Lesser General Public License version 2 or 3
- as published by the Free Software Foundation.
- .
- This program is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU Lesser General Public License for more details.
- .
- On Debian systems, the full text of the GNU Lesser General Public
- License version 3 can be found in the file
- `/usr/share/common-licenses/LGPL-3'.
- .
- On Debian systems, the full text of the GNU Lesser General Public
- License version 2 can be found in the file
- `/usr/share/common-licenses/LGPL-2'.
 
 License: GPL-3
  This program is free software; you can redistribute it and/or modify it
@@ -2629,6 +2625,24 @@ License: GPL-2+
  License version 2 can be found in the file
  `/usr/share/common-licenses/GPL-2'.
 
+License: LGPL-3-or-LGPL-2
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU Lesser General Public License version 2 or 3
+ as published by the Free Software Foundation.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU Lesser General Public License for more details.
+ .
+ On Debian systems, the full text of the GNU Lesser General Public
+ License version 3 can be found in the file
+ `/usr/share/common-licenses/LGPL-3'.
+ .
+ On Debian systems, the full text of the GNU Lesser General Public
+ License version 2 can be found in the file
+ `/usr/share/common-licenses/LGPL-2'.
+
 License: LGPL-2.1+
  This program is free software: you can redistribute it and/or modify
  it under the terms of the GNU Lesser General Public License as published by
@@ -2640,9 +2654,23 @@ License: LGPL-2.1+
  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  GNU Lesser General Public License for more details.
  .
- On Debian systems, the full text of the GNU General Public
- License version 2 can be found in the file
+ On Debian systems, the full text of the GNU Lesser General Public
+ License version 2.1 can be found in the file
  `/usr/share/common-licenses/LGPL-2.1'.
+
+License: LGPL-3
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU Lesser General Public License version 3 as
+ published by the Free Software Foundation.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU Lesser General Public License for more details.
+ .
+ On Debian systems, the full text of the GNU Lesser General Public
+ License version 3 can be found in the file
+ `/usr/share/common-licenses/LGPL-3'.
 
 License: BSD-3-clause
  Redistribution and use in source and binary forms, with or without
@@ -2894,9 +2922,9 @@ License: Apache-2.0
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
  You may obtain a copy of the License at
-
+ .
    http://www.apache.org/licenses/LICENSE-2.0
-
+ .
  Unless required by applicable law or agreed to in writing, software
  distributed under the License is distributed on an "AS IS" BASIS,
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
