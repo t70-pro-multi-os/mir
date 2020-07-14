@@ -102,7 +102,7 @@ Description: Mir Display Server - server library
  .
  Contains the shared library needed by server applications for Mir.
 
-Package: libmirplatform17
+Package: libmirplatform18
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -152,7 +152,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirplatform17 (= ${binary:Version}),
+Depends: libmirplatform18 (= ${binary:Version}),
          libmircommon-dev (= ${binary:Version}),
          libboost-program-options-dev,
          ${misc:Depends},
