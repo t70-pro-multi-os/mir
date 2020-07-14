@@ -1173,8 +1173,8 @@ Files: CMakeLists.txt
  tests/unit-tests/geometry/test-rectangle.cpp
  tests/unit-tests/geometry/test-rectangles.cpp
  tests/unit-tests/geometry/test-size.cpp
- tests/unit-tests/gl/test_gl_texture_cache.cpp
  tests/unit-tests/gl/test_program_factory.cpp
+ tests/unit-tests/gl/test_tessellation_helpers.cpp
  tests/unit-tests/graphics/egl_mock/egl_mock_test.cpp
  tests/unit-tests/graphics/test_anonymous_shm_file.cpp
  tests/unit-tests/graphics/test_buffer_id.cpp
@@ -1337,11 +1337,15 @@ Copyright: 2012, 2014, Canonical Ltd.
   2016-2017, Canonical Ltd.
   2016-2018, Canonical Ltd.
   2016-2019, Canonical Ltd.
+  2016-2020, Canonical Ltd.
   2017, Canonical Ltd.
   2017-2018, Canonical Ltd.
   2018, Canonical Ltd.
   2018-2019, Canonical Ltd.
+  2018-2020, Canonical Ltd.
   2019, Canonical Ltd.
+  2019-2020, Canonical Ltd.
+  2020, Canonical Ltd.
 License: GPL (v2)
  FIXME
 
@@ -1970,6 +1974,7 @@ Copyright: 2012, 2014, Canonical Ltd.
   2014-2017, Canonical Ltd.
   2015, Canonical Ltd.
   2015-2016, Canonical Ltd.
+  2015-2020, Canonical Ltd.
   2016, Canonical Ltd.
   2016-2017, Canonical Ltd.
   2017, Canonical Ltd.
@@ -1996,7 +2001,6 @@ Files: HACKING.md
  benchmarks/mir_perf_framework_setup.py.in
  benchmarks/nested_client_to_display_buffer_latency.py
  benchmarks/touch_event_latency.py
- bors.toml
  cmake/CMakeLists.txt
  cmake/Debian.cmake
  cmake/FindEGL.cmake
@@ -2019,11 +2023,13 @@ Files: HACKING.md
  cmake/src/mir/mir_test_tmpfile.cpp
  debian/changelog
  debian/control
+ debian/files
  debian/libmiral-dev.install
  debian/libmiral3.install
  debian/libmiral3.symbols
  debian/libmirclient-dev.install
  debian/libmirclient9.install
+ debian/libmirclient9.lintian-overrides
  debian/libmircommon-dev.install
  debian/libmircommon7.install
  debian/libmircommon7.lintian-overrides
@@ -2034,8 +2040,8 @@ Files: HACKING.md
  debian/libmircore1.install
  debian/libmircore1.lintian-overrides
  debian/libmirplatform-dev.install
- debian/libmirplatform17.install
  debian/libmirplatform17.lintian-overrides
+ debian/libmirplatform18.install
  debian/libmirprotobuf3.install
  debian/libmirprotobuf3.lintian-overrides
  debian/libmirrenderer-dev.install
@@ -2087,12 +2093,14 @@ Files: HACKING.md
  debian/mir-platform-input-evdev7.install
  debian/mir-renderer-gl-dev.install
  debian/mir-test-tools.install
+ debian/mir-test-tools.lintian-overrides
  debian/mir-test-tools.manpages
  debian/mir-utils.install
  debian/mir-utils.manpages
  debian/mirtest-dev.install
- debian/patches/0001_Correct-logic-to-locate-gmock-when-gtest-has-package.patch
+ debian/mirtest-dev.lintian-overrides
  debian/patches/1001_typo-fixes.patch
+ debian/patches/2001_dfsg-disable-shared-libraries-tests.patch
  debian/patches/README
  debian/patches/series
  debian/python3-mir-perf-framework.install
@@ -2116,13 +2124,12 @@ Files: HACKING.md
  examples/miral-kiosk/CMakeLists.txt
  examples/miral-shell/CMakeLists.txt
  examples/miral-shell/desktop/CMakeLists.txt
+ examples/miral-shell/desktop/mir-shell.desktop.in
+ examples/miral-shell/desktop/mir-shell.sh
  examples/miral-shell/desktop/miral-shell.desktop.in
  examples/miral-shell/desktop/ubuntu-logo.svg
  examples/miral-shell/miral-app.sh
- examples/miral-shell/miral-desktop.sh
- examples/miral-shell/miral-run.sh
- examples/miral-shell/miral-screencast.sh
- examples/miral-shell/miral-xrun.sh
+ examples/miral-shell/miral-terminal.sh
  examples/miral-system-compositor/CMakeLists.txt
  examples/mirclient/CMakeLists.txt
  examples/mirclient/README
@@ -2134,9 +2141,6 @@ Files: HACKING.md
  guides/styleguide.xsl
  playground/CMakeLists.txt
  playground/README
- spread.yaml
- spread/build/fedora/task.yaml
- spread/build/ubuntu/task.yaml
  src/CMakeLists.txt
  src/client/CMakeLists.txt
  src/client/lttng/CMakeLists.txt
@@ -2325,9 +2329,6 @@ Files: HACKING.md
  tests/unit-tests/platforms/nested/CMakeLists.txt
  tests/unit-tests/renderers/gl/CMakeLists.txt
  tests/unit-tests/scene/CMakeLists.txt
- tests/unit-tests/shared-libraries/libamd64.so
- tests/unit-tests/shared-libraries/libi386.so
- tests/unit-tests/shared-libraries/libppc64el.so
  tests/unit-tests/shell/CMakeLists.txt
  tests/unit-tests/thread/CMakeLists.txt
  tests/unit-tests/wayland/CMakeLists.txt
@@ -2382,6 +2383,8 @@ Files: examples/example-server-lib/splash_session.h
  src/server/frontend_wayland/wayland_connector.h
  src/server/frontend_wayland/wayland_executor.cpp
  src/server/frontend_wayland/wayland_executor.h
+ src/server/frontend_wayland/wayland_input_dispatcher.cpp
+ src/server/frontend_wayland/wayland_input_dispatcher.h
  src/server/frontend_wayland/wayland_surface_observer.cpp
  src/server/frontend_wayland/wayland_surface_observer.h
  src/server/frontend_wayland/wayland_utils.h
@@ -2406,11 +2409,18 @@ Files: examples/example-server-lib/splash_session.h
  src/server/frontend_wayland/xdg_shell_stable.h
  src/server/frontend_wayland/xdg_shell_v6.cpp
  src/server/frontend_wayland/xdg_shell_v6.h
+ src/server/frontend_xwayland/xwayland_surface_observer.cpp
+ src/server/frontend_xwayland/xwayland_surface_observer.h
+ src/server/frontend_xwayland/xwayland_surface_observer_surface.h
+ src/server/frontend_xwayland/xwayland_surface_role.cpp
+ src/server/frontend_xwayland/xwayland_surface_role.h
+ src/server/frontend_xwayland/xwayland_surface_role_surface.h
  src/server/report/logging/default_configuration.cpp
  tests/acceptance-tests/wayland/miral_integration.cpp
  tests/integration-tests/graphics/android/testdraw/mesa_graphics_region_factory.cpp
  tests/mir_test_framework/input_device_faker.cpp
  tests/mir_test_framework/test_wlcs_display_server.cpp
+ tests/miral/external_client.cpp
  tests/miral/ignored_requests.cpp
  tests/miral/modify_window_specification.cpp
  tests/miral/static_display_config.cpp
@@ -2425,6 +2435,7 @@ Copyright: 2013, Canonical Ltd.
   2018, Canonical Ltd.
   2018-2019, Canonical Ltd.
   2019, Canonical Ltd.
+  2020, Canonical Ltd.
 License: GPL (v3)
  FIXME
 
@@ -2450,34 +2461,27 @@ Files: cmake/Doxygen.cmake
  src/wayland/generated/xdg-shell_wrapper.h
  tests/miral/generated/server-decoration_wrapper.cpp
  tests/miral/generated/server-decoration_wrapper.h
- tests/unit-tests/shared-libraries/README
  tools/process_doxygen_xml.py
  tools/valgrind_suppressions_glibc_2.23
 Copyright: NONE
 License: GENERATED FILE
  FIXME
 
-Files: src/server/frontend_xwayland/xwayland_connector.cpp
+Files: src/server/frontend_xwayland/xcb_connection.cpp
+ src/server/frontend_xwayland/xcb_connection.h
+ src/server/frontend_xwayland/xwayland_connector.cpp
  src/server/frontend_xwayland/xwayland_connector.h
  src/server/frontend_xwayland/xwayland_server.cpp
  src/server/frontend_xwayland/xwayland_server.h
+ src/server/frontend_xwayland/xwayland_surface.cpp
+ src/server/frontend_xwayland/xwayland_surface.h
  src/server/frontend_xwayland/xwayland_wm.cpp
  src/server/frontend_xwayland/xwayland_wm.h
- src/server/frontend_xwayland/xwayland_wm_shellsurface.h
- src/server/frontend_xwayland/xwayland_wm_surface.cpp
+ src/server/frontend_xwayland/xwayland_wm_shell.cpp
+ src/server/frontend_xwayland/xwayland_wm_shell.h
 Copyright: 2018, Marius Gripsgard <marius@ubports.com>
   2019, Canonical Ltd.
   2020, Canonical Ltd.
-License: GPL (v2)
- FIXME
-
-Files: src/server/frontend_xwayland/xwayland_default_configuration.cpp
- src/server/frontend_xwayland/xwayland_log.h
- src/server/frontend_xwayland/xwayland_wm_shell.cpp
- src/server/frontend_xwayland/xwayland_wm_shell.h
- src/server/frontend_xwayland/xwayland_wm_shellsurface.cpp
- src/server/frontend_xwayland/xwayland_wm_surface.h
-Copyright: 2018, Marius Gripsgard <marius@ubports.com>
 License: GPL (v2)
  FIXME
 
@@ -2492,18 +2496,17 @@ Copyright: 2012, Canonical Ltd.
 License: GPL (v2) GENERATED FILE
  FIXME
 
-Files: tests/unit-tests/shared-libraries/libarm64.so
- tests/unit-tests/shared-libraries/libarmhf.so
- tests/unit-tests/shared-libraries/libpowerpc.so
-Copyright: 
-License: UNKNOWN
- FIXME
-
 Files: cmake/FindLcov.cmake
  cmake/Findgcovr.cmake
 Copyright: 2010, Johannes Wienke <jwienke at techfak dot uni-bielefeld dot de>
   2011, Johannes Wienke <jwienke at techfak dot uni-bielefeld dot de>
 License: GPL (v2 or later)
+ FIXME
+
+Files: src/server/frontend_xwayland/xwayland_default_configuration.cpp
+ src/server/frontend_xwayland/xwayland_log.h
+Copyright: 2018, Marius Gripsgard <marius@ubports.com>
+License: GPL (v2)
  FIXME
 
 Files: src/cookie/const_memcmp.cpp
@@ -2533,16 +2536,6 @@ License: Apache (v2.0)
 Files: tests/include/mir/test/gmock_fixes.h
 Copyright: 2012, Canonical Ltd. Copyright 2007, Google Inc.
 License: BSD (3 clause)
- FIXME
-
-Files: debian/copyright
-Copyright: -format/1.0/
-License: BSD (3 clause)
- FIXME
-
-Files: debian/copyright.new
-Copyright: -format/1.0/
-License: GENERATED FILE
  FIXME
 
 Files: cmake/EnableCoverageReport.cmake
@@ -2662,6 +2655,11 @@ Copyright: 2017, Red Hat Inc.
 License: UNKNOWN
  FIXME
 
+Files: debian/copyright
+Copyright: -format/1.0/
+License: UNKNOWN
+ FIXME
+
 Files: design/Architecture.dia
 Copyright: à$00ä97rf©J )Ëf	lTz¶ñÇ'DÏRï³Õ4á>­j~kªm7ÁtN¦Oñ$'P¥¨O I)Q§18ú½>Ú6[ï³
   ¿"Â3w¯²}ö;§ðL3}·ÓÉ*¦|ùëã çªç9ÞIÚÓnÎÉ³ïÇYGuä¼¶wé
@@ -2669,19 +2667,6 @@ Copyright: à$00ä97rf©J )Ëf	lTz¶ñÇ'DÏRï³Õ4á>­j~kª
   ÆÏzõÈM"EyA	Å>ØûòQ_Ö"böõ(¼F¾CfF%+¢¶
   ÊG§É>À½ÜgUçq+éPë¢¦ëÚÚîxVh±Êîî¶Ô:UGí^Ú×ã<BgÑ¨EãÊ0/«YVït
   Õ	l[ÓìÔI82ãi¹N8óÝâVÏ!d¯z¢õ¤üÍx ÞmèJdþÈüù#óGæÌ?2dþÈüù#óGæ"æÜ*ORÂybÉÐÝ¯Ì
-License: UNKNOWN
- FIXME
-
-Files: tools/bot-data.tar.xz.enc
-Copyright: «¬«Ëø~CZ'$
-  Ó}ÆGá°TRµÐßðR-×CV(Ä²þÅÕJ`¸¦£¸ÀçoZXèÁ6#o°:aÜØla4_¿ÌF>Âo;­5®¦+À-.úrqä°sLÖHn3jÖ<)bòÔVX
-  Ó­Õ£|Sù'ã®þ2xÄ}-ÅP¿Bå_üRt)µ
-  âê}táÊL!-dÑyËeõüË­;»°üÓ}Ä1ã¬vñÈÞfVØâÊ$1ÊÔlç¨Þ£tãV~Ê©¤µç
-  ç;ùÍwx;Î{­ë(QÂ5ÂHçØ`
-  èNÜ2gÐÍ`ß`zCu¯ü|d<6³"óxÒV¾}«¡}xIxÉÒauCå<%Uþ?ûMtt;ñ!¿²ÆÇ1TzÕ¬ýñi
-  ìcc=á
-  òÖO'¢è¿ÍXTþÉZå²°èííH_&Bp¼¡5
-  óZä:ÃÔ>AS1"x§i¹jFX¿"OtîP óS-ºDiôdÛV?¼·æ.2yCyy!_â[ºÆ"¨´£x(qâ¦uMÙÙþÀÜ 2â¦
 License: UNKNOWN
  FIXME
 
