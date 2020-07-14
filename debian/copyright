@@ -4,7 +4,6 @@ Upstream-Contact: Alan Griffiths <alan.griffiths@canonical.com>
 Source: https://github.com/MirServer/mir
 Files-Excluded:
  .travis.yml
- bors.toml
  debian/*
  spread.yaml
  spread/*
@@ -1181,8 +1180,8 @@ Files: CMakeLists.txt
  tests/unit-tests/geometry/test-rectangle.cpp
  tests/unit-tests/geometry/test-rectangles.cpp
  tests/unit-tests/geometry/test-size.cpp
- tests/unit-tests/gl/test_gl_texture_cache.cpp
  tests/unit-tests/gl/test_program_factory.cpp
+ tests/unit-tests/gl/test_tessellation_helpers.cpp
  tests/unit-tests/graphics/egl_mock/egl_mock_test.cpp
  tests/unit-tests/graphics/test_anonymous_shm_file.cpp
  tests/unit-tests/graphics/test_buffer_id.cpp
@@ -1346,11 +1345,14 @@ Copyright: 2012, 2014, Canonical Ltd.
   2016-2017, Canonical Ltd.
   2016-2018, Canonical Ltd.
   2016-2019, Canonical Ltd.
+  2016-2020, Canonical Ltd.
   2017, Canonical Ltd.
   2017-2018, Canonical Ltd.
   2018, Canonical Ltd.
   2018-2019, Canonical Ltd.
+  2018-2020, Canonical Ltd.
   2019, Canonical Ltd.
+  2020, Canonical Ltd.
 License: GPL-3-or-GPL-2
 
 Files: include/client/mir/client/blob.h
@@ -1978,6 +1980,7 @@ Copyright: 2012, 2014, Canonical Ltd.
   2014-2017, Canonical Ltd.
   2015, Canonical Ltd.
   2015-2016, Canonical Ltd.
+  2015-2020, Canonical Ltd.
   2016, Canonical Ltd.
   2016-2017, Canonical Ltd.
   2017, Canonical Ltd.
@@ -2042,13 +2045,12 @@ Files: .clang-format
  examples/miral-kiosk/CMakeLists.txt
  examples/miral-shell/CMakeLists.txt
  examples/miral-shell/desktop/CMakeLists.txt
+ examples/miral-shell/desktop/mir-shell.desktop.in
+ examples/miral-shell/desktop/mir-shell.sh
  examples/miral-shell/desktop/miral-shell.desktop.in
  examples/miral-shell/desktop/ubuntu-logo.svg
  examples/miral-shell/miral-app.sh
- examples/miral-shell/miral-desktop.sh
- examples/miral-shell/miral-run.sh
- examples/miral-shell/miral-screencast.sh
- examples/miral-shell/miral-xrun.sh
+ examples/miral-shell/miral-terminal.sh
  examples/miral-shell/spinner/spinner-glow.png
  examples/miral-shell/spinner/spinner-logo.png
  examples/miral-system-compositor/CMakeLists.txt
@@ -2098,6 +2100,7 @@ Files: .clang-format
  src/platforms/common/CMakeLists.txt
  src/platforms/common/client/mir/CMakeLists.txt
  src/platforms/common/server/CMakeLists.txt
+ src/platforms/common/server/buffer_from_wl_shm.cpp
  src/platforms/common/server/kms-utils/CMakeLists.txt
  src/platforms/eglstream-kms/CMakeLists.txt
  src/platforms/eglstream-kms/server/CMakeLists.txt
@@ -2315,6 +2318,8 @@ Files: examples/example-server-lib/splash_session.h
  src/server/frontend_wayland/wayland_connector.h
  src/server/frontend_wayland/wayland_executor.cpp
  src/server/frontend_wayland/wayland_executor.h
+ src/server/frontend_wayland/wayland_input_dispatcher.cpp
+ src/server/frontend_wayland/wayland_input_dispatcher.h
  src/server/frontend_wayland/wayland_surface_observer.cpp
  src/server/frontend_wayland/wayland_surface_observer.h
  src/server/frontend_wayland/wayland_utils.h
@@ -2339,11 +2344,18 @@ Files: examples/example-server-lib/splash_session.h
  src/server/frontend_wayland/xdg_shell_stable.h
  src/server/frontend_wayland/xdg_shell_v6.cpp
  src/server/frontend_wayland/xdg_shell_v6.h
+ src/server/frontend_xwayland/xwayland_surface_observer.cpp
+ src/server/frontend_xwayland/xwayland_surface_observer.h
+ src/server/frontend_xwayland/xwayland_surface_observer_surface.h
+ src/server/frontend_xwayland/xwayland_surface_role.cpp
+ src/server/frontend_xwayland/xwayland_surface_role.h
+ src/server/frontend_xwayland/xwayland_surface_role_surface.h
  src/server/report/logging/default_configuration.cpp
  tests/acceptance-tests/wayland/miral_integration.cpp
  tests/integration-tests/graphics/android/testdraw/mesa_graphics_region_factory.cpp
  tests/mir_test_framework/input_device_faker.cpp
  tests/mir_test_framework/test_wlcs_display_server.cpp
+ tests/miral/external_client.cpp
  tests/miral/ignored_requests.cpp
  tests/miral/modify_window_specification.cpp
  tests/miral/static_display_config.cpp
@@ -2358,6 +2370,7 @@ Copyright: 2013, Canonical Ltd.
   2018, Canonical Ltd.
   2018-2019, Canonical Ltd.
   2019, Canonical Ltd.
+  2020, Canonical Ltd.
 License: GPL-3
 
 Files: cmake/Doxygen.cmake
@@ -2406,26 +2419,21 @@ Comment:
  .
  See debian/changelog of the Debian dbus src:pkg.
 
-Files: src/server/frontend_xwayland/xwayland_connector.cpp
+Files: src/server/frontend_xwayland/xcb_connection.cpp
+ src/server/frontend_xwayland/xcb_connection.h
+ src/server/frontend_xwayland/xwayland_connector.cpp
  src/server/frontend_xwayland/xwayland_connector.h
  src/server/frontend_xwayland/xwayland_server.cpp
  src/server/frontend_xwayland/xwayland_server.h
+ src/server/frontend_xwayland/xwayland_surface.cpp
+ src/server/frontend_xwayland/xwayland_surface.h
  src/server/frontend_xwayland/xwayland_wm.cpp
  src/server/frontend_xwayland/xwayland_wm.h
- src/server/frontend_xwayland/xwayland_wm_shellsurface.h
- src/server/frontend_xwayland/xwayland_wm_surface.cpp
+ src/server/frontend_xwayland/xwayland_wm_shell.cpp
+ src/server/frontend_xwayland/xwayland_wm_shell.h
 Copyright: 2018, Marius Gripsgard <marius@ubports.com>
   2019, Canonical Ltd.
   2020, Canonical Ltd.
-License: GPL-3-or-GPL-2
-
-Files: src/server/frontend_xwayland/xwayland_default_configuration.cpp
- src/server/frontend_xwayland/xwayland_log.h
- src/server/frontend_xwayland/xwayland_wm_shell.cpp
- src/server/frontend_xwayland/xwayland_wm_shell.h
- src/server/frontend_xwayland/xwayland_wm_shellsurface.cpp
- src/server/frontend_xwayland/xwayland_wm_surface.h
-Copyright: 2018, Marius Gripsgard <marius@ubports.com>
 License: GPL-3-or-GPL-2
 
 Files: examples/mirclient/mir_image.h
@@ -2445,6 +2453,11 @@ Files: cmake/FindLcov.cmake
 Copyright: 2010, Johannes Wienke <jwienke at techfak dot uni-bielefeld dot de>
   2011, Johannes Wienke <jwienke at techfak dot uni-bielefeld dot de>
 License: GPL-2+
+
+Files: src/server/frontend_xwayland/xwayland_default_configuration.cpp
+ src/server/frontend_xwayland/xwayland_log.h
+Copyright: 2018, Marius Gripsgard <marius@ubports.com>
+License: GPL-3-or-GPL-2
 
 Files: src/cookie/const_memcmp.cpp
  src/cookie/const_memcmp.h
