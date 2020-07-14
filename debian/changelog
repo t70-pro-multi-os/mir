@@ -1,3 +1,38 @@
+mir (1.8.0+dfsg1-1) unstable; urgency=medium
+
+  * New upstream release. (Closes: #965019).
+  * debian/copyright:
+    + Update auto-generated copyright.in file.
+    + Update copyright attributions.
+  * debian/patches:
+    + Drop 0001_Correct-logic-to-locate-gmock-when-gtest-has-package.patch.
+    + Rebase 2001_dfsg-disable-shared-libraries-tests.patch.
+      Applied upstream.
+  * debian/{control,libmirplatform*.install}:
+    + Bump SOVERSION (17 -> 18).
+  * debian/control:
+    + Bump Standards-Version: to 4.5.0. No changes needed.
+    + Bump DH compat level to version 13.
+    + Add to R (miral-demos): qtwayland5, xwayland.
+    + Don't let libmiral-dev depend on bin:pkg version of libmirclient-dev,
+      rather on the same source version.
+  * debian/mir-*.install:
+    + Update for 1.8.0 release.
+  * debian/man/:
+    + Drop man pages that no longer have executables.
+    + Add mir-shell and miral-terminal man pages.
+    + Adapt man page date to 1.8.0 release date.
+  * debian/*.manpages:
+    + Adjust to added/removed man pages.
+  * debian/libmiral3.symbols:
+    + Update symbols.
+  * debian/rules:
+    + Add MIR_FATAL_COMPILE_WARNINGS to COMMON_COMPILE_FLAGS and set it to
+      'off'.
+  * lintian: Several minor adaptations.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Tue, 14 Jul 2020 08:17:04 +0200
+
 mir (1.7.0+dfsg1-1) unstable; urgency=medium
 
   * Initial upload to Debian. (Closes: #904305).
