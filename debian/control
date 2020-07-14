@@ -67,7 +67,7 @@ Build-Depends: cmake,
                symlinks,
                systemtap-sdt-dev,
                wlcs
-Standards-Version: 4.4.1
+Standards-Version: 4.5.0
 Rules-Requires-Root: no
 Homepage: https://mir-server.io/
 Vcs-Browser: https://salsa.debian.org/mir-server-team/mir
