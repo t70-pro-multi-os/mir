@@ -12,7 +12,7 @@ Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
    test_lockable_callback.cpp
    test_module_deleter.cpp
    test_mir_cookie.cpp
-@@ -227,20 +227,20 @@
+@@ -228,20 +228,20 @@
    mir_discover_tests_with_fd_leak_detection(mir_umock_unit_tests LD_PRELOAD=libumockdev-preload.so.0 G_SLICE=always-malloc G_DEBUG=gc-friendly)
  endif (MIR_RUN_UNIT_TESTS)
  
