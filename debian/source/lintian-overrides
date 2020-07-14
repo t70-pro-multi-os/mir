@@ -1,0 +1,2 @@
+# upstream is informed about the man pages
+mir source: maintainer-manual-page debian/man/man1/*.1
