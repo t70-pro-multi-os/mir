@@ -8,7 +8,7 @@ Uploaders:
  Mike Gabriel <sunweaver@debian.org>,
 Build-Depends: cmake,
                pkg-config,
-               debhelper-compat (= 12),
+               debhelper-compat (= 13),
                doxygen,
                xsltproc,
                graphviz,
