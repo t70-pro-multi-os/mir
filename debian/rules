@@ -78,6 +78,10 @@ endif
 override_dh_auto_build-indep:
 	dh_auto_build -- doc
 
+override_dh_auto_install-indep:
+	dh_auto_build -- DESTDIR=$(CURDIR)/debian/tmp doc-install
+	dh_auto_build -- DESTDIR=$(CURDIR)/debian/tmp py-install
+
 # Reconstruct the MirAL version
 MIRAL_VERSION_MAJOR = $(shell perl -n -e '/^set\(MIRAL_VERSION_MAJOR ([0-9]*)\)$$/ && print $$1' src/CMakeLists.txt)
 MIRAL_VERSION_MINOR = $(shell perl -n -e '/^set\(MIRAL_VERSION_MINOR ([0-9]*)\)$$/ && print $$1' src/CMakeLists.txt)
