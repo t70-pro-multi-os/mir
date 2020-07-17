@@ -6,8 +6,8 @@ mir (1.8.0+dfsg1-1) unstable; urgency=medium
     + Update copyright attributions.
   * debian/patches:
     + Drop 0001_Correct-logic-to-locate-gmock-when-gtest-has-package.patch.
-    + Rebase 2001_dfsg-disable-shared-libraries-tests.patch.
       Applied upstream.
+    + Rebase 2001_dfsg-disable-shared-libraries-tests.patch.
   * debian/{control,libmirplatform*.install}:
     + Bump SOVERSION (17 -> 18).
   * debian/control:
