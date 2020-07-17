@@ -94,7 +94,7 @@ override_dh_install:
 # accidentally.
 	-rm debian/tmp/usr/lib/*/libmirprotobuf.so
 
-	find debian/tmp/usr/share/doc/mir-doc/html/ -name "*.md5" -delete
+	-find debian/tmp/usr/share/doc/mir-doc/html/ -name "*.md5" -delete
 	dh_install
 
 # Get rid of duplicate files and replace them by symlinks
