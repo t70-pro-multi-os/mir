@@ -1,3 +1,14 @@
+mir (1.8.0+dfsg1-3) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 1002_arch-indep-only-install-target.patch. Fully support
+      arch-indep-only builds (esp. the install target).
+  * debian/rules:
+    + Don't run unit tests on arch-indep-only builds.
+    + Define an arch-indep-only dh_auto_install override target.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 17 Jul 2020 21:47:46 +0200
+
 mir (1.8.0+dfsg1-2) unstable; urgency=medium
 
   * d/changelog:
