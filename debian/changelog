@@ -1,3 +1,15 @@
+mir (1.8.0+dfsg1-2) unstable; urgency=medium
+
+  * d/changelog:
+    + Fix changelog entry under debian/patches for previous upload stanza.
+  * debian/mir-demos.lintian-overrides:
+    + Override desktop-command-not-in-package for miral-shell.desktop.
+  * debian/rules:
+    + Ignore missing doc files on binary-only builds. Fixes FTBFS for
+      'dpkg-buildpackage -B' builds.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 17 Jul 2020 15:30:18 +0000
+
 mir (1.8.0+dfsg1-1) unstable; urgency=medium
 
   * New upstream release. (Closes: #965019).
