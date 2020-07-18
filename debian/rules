@@ -74,6 +74,11 @@ endif
 	# Run cmake again to pick up wlcs tests, because reasons?
 	cmake build-$(DEB_HOST_ARCH)
 
+# binary-only builds still need the doc files, otherwise the
+# install target fails
+override_dh_auto_build-arch: override_dh_auto_build-indep
+	dh_auto_build
+
 # Only build the docs when we need them
 override_dh_auto_build-indep:
 	dh_auto_build -- doc
