@@ -1,3 +1,11 @@
+mir (1.8.0+dfsg1-4) unstable; urgency=medium
+
+  * debian/rules:
+    + Binary-only builds require Doxygen run still, so requiring
+      override_dh_auto_build-indep for override_dh_auto_build-arch.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 18 Jul 2020 00:47:56 +0000
+
 mir (1.8.0+dfsg1-3) unstable; urgency=medium
 
   * debian/patches:
