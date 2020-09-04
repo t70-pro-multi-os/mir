@@ -44,6 +44,10 @@ else
 	COMMON_CONFIGURE_OPTIONS += -DMIR_LINK_TIME_OPTIMIZATION=ON
 endif
 
+ifneq (,$(filter noinsttest,$(DEB_BUILD_PROFILES)))
+	COMMON_CONFIGURE_OPTIONS += -DMIR_ENABLE_TESTS=OFF
+endif
+
 # Disable LTO on s390x, due to failing to build
 ifeq ($(DEB_HOST_ARCH),s390x)
 	COMMON_CONFIGURE_OPTIONS += -DMIR_LINK_TIME_OPTIMIZATION=OFF
@@ -93,7 +97,9 @@ override_dh_auto_build-indep:
 
 override_dh_auto_install-indep:
 	dh_auto_build -- DESTDIR=$(CURDIR)/debian/tmp doc-install
+ifeq (,$(filter noinsttest,$(DEB_BUILD_PROFILES)))
 	dh_auto_build -- DESTDIR=$(CURDIR)/debian/tmp py-install
+endif
 
 # Reconstruct the MirAL version
 MIRAL_VERSION_MAJOR = $(shell perl -n -e '/^set\(MIRAL_VERSION_MAJOR ([0-9]*)\)$$/ && print $$1' src/CMakeLists.txt)

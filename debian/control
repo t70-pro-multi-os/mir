@@ -13,8 +13,8 @@ Build-Depends: cmake,
                doxygen,
                xsltproc,
                graphviz,
-               gcovr,
-               lcov,
+               gcovr <!noinsttest>,
+               lcov <!noinsttest>,
                libboost-dev,
                libboost-date-time-dev,
                libboost-iostreams-dev,
@@ -33,14 +33,14 @@ Build-Depends: cmake,
                libgoogle-glog-dev,
                liblttng-ust-dev,
                libxkbcommon-dev (>= 0.5),
-               libumockdev-dev (>= 0.6),
-               umockdev (>= 0.8.7),
+               libumockdev-dev (>= 0.6) <!noinsttest>,
+               umockdev (>= 0.8.7) <!noinsttest>,
                libudev-dev,
-               libgtest-dev,
-               google-mock (>= 1.6.0+svn437),
+               libgtest-dev <!noinsttest>,
+               google-mock (>= 1.6.0+svn437) <!noinsttest>,
                libxml++2.6-dev,
 # only enable valgrind once it's been tested to work on each architecture:
-               valgrind [amd64 i386 armhf arm64],
+               valgrind [amd64 i386 armhf arm64] <!noinsttest>,
                libglib2.0-dev,
                libfreetype6-dev,
                libevdev-dev,
@@ -55,7 +55,7 @@ Build-Depends: cmake,
                python3-pil:native,
                linux-libc-dev,
                dbus,
-               python3-dbusmock,
+               python3-dbusmock <!noinsttest>,
                libxcb-composite0-dev,
                libxcb-xfixes0-dev,
                libxcb-render0-dev,
@@ -67,7 +67,7 @@ Build-Depends: cmake,
                rdfind,
                symlinks,
                systemtap-sdt-dev,
-               wlcs,
+               wlcs <!noinsttest>,
                pkg-kde-tools,
 Standards-Version: 4.5.1
 Rules-Requires-Root: no
@@ -184,6 +184,7 @@ Description: Mir Display Server - server library - development headers
  Contains header files required to build Mir servers.
 
 Package: mirtest-dev
+Build-Profiles: <!noinsttest>
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
@@ -273,6 +274,7 @@ Description: Mir Display Server - API documentation for Mir
  This package installs the mir API documentation.
 
 Package: mir-test-tools
+Build-Profiles: <!noinsttest>
 Architecture: linux-any
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
@@ -483,6 +485,7 @@ Description: Mir Display Server - spoof-resistant timestamps - cookie developmen
  generate or verify the attestable timestamps.
 
 Package: python3-mir-perf-framework
+Build-Profiles: <!noinsttest>
 Section: python
 Architecture: all
 Pre-Depends: ${misc:Pre-Depends}
