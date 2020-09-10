@@ -1,3 +1,16 @@
+mir (1.8.0+dfsg1-5) unstable; urgency=medium
+
+  * debian/control:
+    + Add UBports team to Uploaders: field.
+    + Add B-D pkg-kde-tools.
+  * debian/rules:
+    + Set -DMIR_USE_LD=ld configure flag.
+    + Enable pkgkde_symbolshelper DH add-on.
+  * debian/*.symbols:
+    + Create/update symbols files with pkgkde_symbolshelper tool.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 10 Sep 2020 08:45:06 +0200
+
 mir (1.8.0+dfsg1-4) unstable; urgency=medium
 
   * debian/rules:
