@@ -67,7 +67,8 @@ Build-Depends: cmake,
                rdfind,
                symlinks,
                systemtap-sdt-dev,
-               wlcs
+               wlcs,
+               pkg-kde-tools,
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
 Homepage: https://mir-server.io/
