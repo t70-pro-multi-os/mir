@@ -10,7 +10,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
 
 %:
-	dh $@ -Bbuild-$(DEB_HOST_ARCH) --with python3
+	dh $@ -Bbuild-$(DEB_HOST_ARCH) --with python3 --with pkgkde_symbolshelper
 
 # Enable verbose debugging output from the testsuite
 export MIR_SERVER_LOGGING = on
