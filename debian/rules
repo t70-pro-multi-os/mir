@@ -49,6 +49,9 @@ ifneq ($(filter xenial,$(DEB_DISTRIBUTION)),)
 	COMMON_CONFIGURE_OPTIONS += -DMIR_USE_LD=ld
 endif
 
+# see, if this prevents from build failures on some exotic architectures (like e.g. mips64el):
+COMMON_CONFIGURE_OPTIONS += -DMIR_USE_LD=ld
+
 $(info COMMON_CONFIGURE_OPTIONS: ${COMMON_CONFIGURE_OPTIONS})
 
 ifneq ($(filter amd64 i386,$(DEB_HOST_ARCH)),)
