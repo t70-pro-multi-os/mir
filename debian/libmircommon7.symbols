@@ -1,4 +1,4 @@
-# SymbolsHelper-Confirmed: 1.7 amd64
+# SymbolsHelper-Confirmed: 1.8.0+dfsg1 arm64 armel armhf hppa i386 m68k powerpc ppc64el s390x sh4 sparc64 x32
 libmircommon.so.7 libmircommon7 #MINVER#
 * Build-Depends-Package: libmircommon-dev
  MIR_COMMON_0.25@MIR_COMMON_0.25 1.7
@@ -9,29 +9,29 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN13MirInputEvent10set_cookieERKSt6vectorIhSaIhEE@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN13MirInputEvent10to_pointerEv@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN13MirInputEvent11to_keyboardEv@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirInputEvent13set_device_idEl@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirInputEvent13set_device_idE{int64_t}@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN13MirInputEvent13set_modifiersEj@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN13MirInputEvent13set_window_idEi@MIR_COMMON_0.27 1.7
- _ZN13MirInputEvent14set_event_timeERKNSt6chrono8durationIlSt5ratioILl1ELl1000000000EEEE@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirInputEvent14set_event_timeERKNSt6chrono8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEE@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN13MirInputEvent8to_touchEv@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent10set_actionEm14MirTouchAction@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent12set_pressureEmf@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent13set_tool_typeEm16MirTouchTooltype@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent15set_orientationEmf@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent15set_touch_majorEmf@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent15set_touch_minorEmf@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent17set_pointer_countEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent5set_xEmf@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent5set_yEmf@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEvent6set_idEmi@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEventC1ElNSt6chrono8durationIlSt5ratioILl1ELl1000000000EEEERKSt6vectorIhSaIhEEjRKS5_IN3mir6events12ContactStateESaISC_EE@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent10set_actionE{size_t}14MirTouchAction@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent12set_pressureE{size_t}f@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent13set_tool_typeE{size_t}16MirTouchTooltype@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent15set_orientationE{size_t}f@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent15set_touch_majorE{size_t}f@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent15set_touch_minorE{size_t}f@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent17set_pointer_countE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent5set_xE{size_t}f@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent5set_yE{size_t}f@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEvent6set_idE{size_t}i@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN13MirTouchEventC1Ev@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN13MirTouchEventC2ElNSt6chrono8durationIlSt5ratioILl1ELl1000000000EEEERKSt6vectorIhSaIhEEjRKS5_IN3mir6events12ContactStateESaISC_EE@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEventC1E{int64_t}NSt6chrono8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEERKSt6vectorIhSaIhEEjRKS5_IN3mir6events12ContactStateESaISC_EE@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN13MirTouchEventC2Ev@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN13MirTouchEventC2E{int64_t}NSt6chrono8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEERKSt6vectorIhSaIhEEjRKS5_IN3mir6events12ContactStateESaISC_EE@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN14MirInputConfig17add_device_configERK14MirInputDevice@MIR_COMMON_0.26 1.7
- _ZN14MirInputConfig19remove_device_by_idEl@MIR_COMMON_0.26 1.7
- _ZN14MirInputConfig23get_device_config_by_idEl@MIR_COMMON_0.26 1.7
- _ZN14MirInputConfig26get_device_config_by_indexEm@MIR_COMMON_0.26 1.7
+ (subst)_ZN14MirInputConfig19remove_device_by_idE{int64_t}@MIR_COMMON_0.26 1.7
+ (subst)_ZN14MirInputConfig23get_device_config_by_idE{int64_t}@MIR_COMMON_0.26 1.7
+ (subst)_ZN14MirInputConfig26get_device_config_by_indexE{size_t}@MIR_COMMON_0.26 1.7
  _ZN14MirInputConfig8for_eachERKSt8functionIFvR14MirInputDeviceEE@MIR_COMMON_0.26 1.7
  _ZN14MirInputConfigC1EOS_@MIR_COMMON_0.26 1.7
  _ZN14MirInputConfigC1ERKS_@MIR_COMMON_0.26 1.7
@@ -52,17 +52,17 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN14MirInputDevice22set_touchscreen_configERK20MirTouchscreenConfig@MIR_COMMON_0.26 1.7
  _ZN14MirInputDeviceC1EOS_@MIR_COMMON_0.26 1.7
  _ZN14MirInputDeviceC1ERKS_@MIR_COMMON_0.26 1.7
- _ZN14MirInputDeviceC1ElN3mir5FlagsINS0_5input16DeviceCapabilityEEERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESC_@MIR_COMMON_0.26 1.7
  _ZN14MirInputDeviceC1Ev@MIR_COMMON_0.26 1.7
+ (subst)_ZN14MirInputDeviceC1E{int64_t}N3mir5FlagsINS0_5input16DeviceCapabilityEEERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESC_@MIR_COMMON_0.26 1.7
  _ZN14MirInputDeviceC2EOS_@MIR_COMMON_0.26 1.7
  _ZN14MirInputDeviceC2ERKS_@MIR_COMMON_0.26 1.7
- _ZN14MirInputDeviceC2ElN3mir5FlagsINS0_5input16DeviceCapabilityEEERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESC_@MIR_COMMON_0.26 1.7
  _ZN14MirInputDeviceC2Ev@MIR_COMMON_0.26 1.7
+ (subst)_ZN14MirInputDeviceC2E{int64_t}N3mir5FlagsINS0_5input16DeviceCapabilityEEERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESC_@MIR_COMMON_0.26 1.7
  _ZN14MirInputDeviceD1Ev@MIR_COMMON_0.26 1.7
  _ZN14MirInputDeviceD2Ev@MIR_COMMON_0.26 1.7
  _ZN14MirInputDeviceaSERKS_@MIR_COMMON_0.26 1.7
  _ZN14MirKeymapEvent10set_bufferEPKc@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN14MirKeymapEvent13set_device_idEl@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN14MirKeymapEvent13set_device_idE{int64_t}@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN14MirKeymapEvent14set_surface_idEi@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN14MirKeymapEventC1Ev@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN14MirKeymapEventC2Ev@MIR_COMMON_0.27_PRIVATE 1.7
@@ -80,10 +80,10 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN15MirPointerEvent5set_yEf@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN15MirPointerEvent6set_dxEf@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN15MirPointerEvent6set_dyEf@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN15MirPointerEventC1ElNSt6chrono8durationIlSt5ratioILl1ELl1000000000EEEEjRKSt6vectorIhSaIhEE16MirPointerActionjffffff@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN15MirPointerEventC1Ev@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN15MirPointerEventC2ElNSt6chrono8durationIlSt5ratioILl1ELl1000000000EEEEjRKSt6vectorIhSaIhEE16MirPointerActionjffffff@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN15MirPointerEventC1E{int64_t}NSt6chrono8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEEjRKSt6vectorIhSaIhEE16MirPointerActionjffffff@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN15MirPointerEventC2Ev@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN15MirPointerEventC2E{int64_t}NSt6chrono8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEEjRKSt6vectorIhSaIhEE16MirPointerActionjffffff@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN15MirSurfaceEvent10set_attribE15MirWindowAttrib@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN15MirSurfaceEvent14set_dnd_handleERKSt6vectorIhSaIhEE@MIR_COMMON_0.27 1.7
  _ZN15MirSurfaceEvent6set_idEi@MIR_COMMON_0.27_PRIVATE 1.7
@@ -179,7 +179,7 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN24MirInputDeviceStateEvent16set_pointer_axisEjf@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN24MirInputDeviceStateEvent17set_device_statesERKSt6vectorIN3mir6events16InputDeviceStateESaIS3_EE@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN24MirInputDeviceStateEvent19set_pointer_buttonsEj@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN24MirInputDeviceStateEvent8set_whenERKNSt6chrono8durationIlSt5ratioILl1ELl1000000000EEEE@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN24MirInputDeviceStateEvent8set_whenERKNSt6chrono8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEE@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN24MirInputDeviceStateEventC1Ev@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN24MirInputDeviceStateEventC2Ev@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN24MirSurfacePlacementEvent13set_placementERK12MirRectangle@MIR_COMMON_0.27_PRIVATE 1.7
@@ -187,8 +187,8 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN24MirSurfacePlacementEventC1Ev@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN24MirSurfacePlacementEventC2Ev@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN26MirInputConfigurationEvent10set_actionE27MirInputConfigurationAction@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN26MirInputConfigurationEvent6set_idEl@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN26MirInputConfigurationEvent8set_whenERKNSt6chrono8durationIlSt5ratioILl1ELl1000000000EEEE@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN26MirInputConfigurationEvent6set_idE{int64_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZN26MirInputConfigurationEvent8set_whenERKNSt6chrono8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEE@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN26MirInputConfigurationEventC1Ev@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN26MirInputConfigurationEventC2Ev@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN3mir12PosixRWMutex11lock_sharedEv@MIR_COMMON_0.27_PRIVATE 1.7
@@ -203,7 +203,7 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN3mir12PosixRWMutexC2Ev@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN3mir12PosixRWMutexD1Ev@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN3mir12PosixRWMutexD2Ev@MIR_COMMON_0.27_PRIVATE 1.7
- _ZN3mir12receive_dataERKNS_2FdEPvmRSt6vectorIS0_SaIS0_EE@MIR_COMMON_0.25 1.7
+ (subst)_ZN3mir12receive_dataERKNS_2FdEPv{size_t}RSt6vectorIS0_SaIS0_EE@MIR_COMMON_0.25 1.7
  _ZN3mir12socket_errorC1ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir12socket_errorC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir13SharedLibraryC1EPKc@MIR_COMMON_0.25 1.7
@@ -229,11 +229,18 @@ libmircommon.so.7 libmircommon7 #MINVER#
  (optional=templinst)_ZN3mir25select_libraries_for_pathERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERKSt8functionIFNS_9SelectionERKSt10shared_ptrINS_13SharedLibraryEEEERNS_25SharedLibraryProberReportE@MIR_COMMON_0.25 1.7
  _ZN3mir25socket_disconnected_errorC1ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir25socket_disconnected_errorC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
+ (arch=s390x)_ZN3mir25socket_disconnected_errorD0Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=s390x)_ZN3mir25socket_disconnected_errorD1Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=s390x)_ZN3mir25socket_disconnected_errorD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir25socket_error_is_transientEi@MIR_COMMON_0.25 1.7
  _ZN3mir3logENS_7logging8SeverityEPKcRKNSt15__exception_ptr13exception_ptrERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir3logENS_7logging8SeverityEPKcRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir3logENS_7logging8SeverityEPKcS3_z@MIR_COMMON_0.25 1.7
- _ZN3mir4logvENS_7logging8SeverityEPKcS3_P13__va_list_tag@MIR_COMMON_0.25 1.7
+ (arch=sh4)_ZN3mir4logvENS_7logging8SeverityEPKcS3_13__va_list_tag@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=powerpc s390x x32)_ZN3mir4logvENS_7logging8SeverityEPKcS3_P13__va_list_tag@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=i386 ppc64el)_ZN3mir4logvENS_7logging8SeverityEPKcS3_Pc@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=hppa m68k sparc64)_ZN3mir4logvENS_7logging8SeverityEPKcS3_Pv@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=arm64 armel armhf)_ZN3mir4logvENS_7logging8SeverityEPKcS3_St9__va_list@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir5input22serialize_input_configB5cxx11ERK14MirInputConfig@MIR_COMMON_0.26 1.7
  _ZN3mir5input24deserialize_input_configERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.26 1.7
  _ZN3mir6detail12libname_implEPv@MIR_COMMON_0.27_PRIVATE 1.7
@@ -249,14 +256,20 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN3mir6report5lttng18TracepointProviderD1Ev@MIR_COMMON_0.25 1.7
  _ZN3mir6report5lttng18TracepointProviderD2Ev@MIR_COMMON_0.25 1.7
  _ZN3mir7logging10set_loggerERKSt10shared_ptrINS0_6LoggerEE@MIR_COMMON_0.25 1.7
- _ZN3mir7logging15input_timestampB5cxx11ENSt6chrono8durationIlSt5ratioILl1ELl1000000000EEEE@MIR_COMMON_0.25 1.7
+ (subst)_ZN3mir7logging15input_timestampB5cxx11ENSt6chrono8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging17DumbConsoleLogger3logENS0_8SeverityERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESA_@MIR_COMMON_0.25 1.7
+ (arch=s390x)_ZN3mir7logging17DumbConsoleLoggerD0Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=s390x)_ZN3mir7logging17DumbConsoleLoggerD1Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=s390x)_ZN3mir7logging17DumbConsoleLoggerD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir7logging25SharedLibraryProberReport12probing_pathERKN5boost10filesystem4pathE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReport14loading_failedERKN5boost10filesystem4pathERKSt9exception@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReport14probing_failedERKN5boost10filesystem4pathERKSt9exception@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReport15loading_libraryERKN5boost10filesystem4pathE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReportC1ERKSt10shared_ptrINS0_6LoggerEE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReportC2ERKSt10shared_ptrINS0_6LoggerEE@MIR_COMMON_0.25 1.7
+ (arch=s390x)_ZN3mir7logging25SharedLibraryProberReportD0Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=s390x)_ZN3mir7logging25SharedLibraryProberReportD1Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=s390x)_ZN3mir7logging25SharedLibraryProberReportD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir7logging3logENS0_8SeverityERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging3logENS0_8SeverityERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEES9_@MIR_COMMON_0.25 1.7
  _ZN3mir7logging6Logger3logEPKcNS0_8SeverityES3_z@MIR_COMMON_0.25 1.7
@@ -316,18 +329,18 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZNK13MirInputEvent9device_idEv@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK13MirInputEvent9modifiersEv@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK13MirInputEvent9window_idEv@MIR_COMMON_0.27 1.7
- _ZNK13MirTouchEvent11orientationEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK13MirTouchEvent11touch_majorEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK13MirTouchEvent11touch_minorEm@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK13MirTouchEvent11orientationE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK13MirTouchEvent11touch_majorE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK13MirTouchEvent11touch_minorE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK13MirTouchEvent13pointer_countEv@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK13MirTouchEvent1xEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK13MirTouchEvent1yEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK13MirTouchEvent2idEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK13MirTouchEvent6actionEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK13MirTouchEvent8pressureEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK13MirTouchEvent9tool_typeEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK14MirInputConfig23get_device_config_by_idEl@MIR_COMMON_0.26 1.7
- _ZNK14MirInputConfig26get_device_config_by_indexEm@MIR_COMMON_0.26 1.7
+ (subst)_ZNK13MirTouchEvent1xE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK13MirTouchEvent1yE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK13MirTouchEvent2idE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK13MirTouchEvent6actionE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK13MirTouchEvent8pressureE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK13MirTouchEvent9tool_typeE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK14MirInputConfig23get_device_config_by_idE{int64_t}@MIR_COMMON_0.26 1.7
+ (subst)_ZNK14MirInputConfig26get_device_config_by_indexE{size_t}@MIR_COMMON_0.26 1.7
  _ZNK14MirInputConfig4sizeEv@MIR_COMMON_0.26 1.7
  _ZNK14MirInputConfig8for_eachERKSt8functionIFvRK14MirInputDeviceEE@MIR_COMMON_0.26 1.7
  _ZNK14MirInputConfigeqERKS_@MIR_COMMON_0.26 1.7
@@ -406,11 +419,11 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZNK24MirInputDeviceStateEvent12device_countEv@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK24MirInputDeviceStateEvent12pointer_axisE14MirPointerAxis@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK24MirInputDeviceStateEvent15pointer_buttonsEv@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK24MirInputDeviceStateEvent22device_pointer_buttonsEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK24MirInputDeviceStateEvent25device_pressed_keys_countEm@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK24MirInputDeviceStateEvent29device_pressed_keys_for_indexEmm@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK24MirInputDeviceStateEvent22device_pointer_buttonsE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK24MirInputDeviceStateEvent25device_pressed_keys_countE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK24MirInputDeviceStateEvent29device_pressed_keys_for_indexE{size_t}{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK24MirInputDeviceStateEvent4whenEv@MIR_COMMON_0.27_PRIVATE 1.7
- _ZNK24MirInputDeviceStateEvent9device_idEm@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK24MirInputDeviceStateEvent9device_idE{size_t}@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK24MirInputDeviceStateEvent9modifiersEv@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK24MirInputDeviceStateEvent9window_idEv@MIR_COMMON_0.27 1.7
  _ZNK24MirSurfacePlacementEvent2idEv@MIR_COMMON_0.27_PRIVATE 1.7
@@ -420,7 +433,7 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZNK26MirInputConfigurationEvent6actionEv@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK3mir13SharedLibrary11load_symbolEPKc@MIR_COMMON_0.25 1.7
  _ZNK3mir13SharedLibrary11load_symbolEPKcS2_@MIR_COMMON_0.25 1.7
- _ZNK3mir4time11SteadyClock14min_wait_untilENSt6chrono10time_pointINS2_3_V212steady_clockENS2_8durationIlSt5ratioILl1ELl1000000000EEEEEE@MIR_COMMON_0.27_PRIVATE 1.7
+ (subst)_ZNK3mir4time11SteadyClock14min_wait_untilENSt6chrono10time_pointINS2_3_V212steady_clockENS2_8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEEEE@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK3mir4time11SteadyClock3nowEv@MIR_COMMON_0.27_PRIVATE 1.7
  _ZNK3mir8dispatch10ReadableFd15relevant_eventsEv@MIR_COMMON_0.25 1.7
  _ZNK3mir8dispatch10ReadableFd8watch_fdEv@MIR_COMMON_0.25 1.7

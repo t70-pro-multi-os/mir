@@ -1,12 +1,12 @@
-# SymbolsHelper-Confirmed: 1.7 amd64
+# SymbolsHelper-Confirmed: 1.8.0+dfsg1 armel armhf hppa i386 m68k powerpc sh4 x32
 libmircore.so.1 libmircore1 #MINVER#
 * Build-Depends-Package: libmircore-dev
  MIR_CORE_0.25@MIR_CORE_0.25 1.7
  MIR_CORE_1.0@MIR_CORE_1.0 1.7
  MIR_CORE_1.1@MIR_CORE_1.1 1.7
  _ZN3mir11fatal_errorE@MIR_CORE_0.25 1.7
- _ZN3mir16AnonymousShmFileC1Em@MIR_CORE_1.0 1.7
- _ZN3mir16AnonymousShmFileC2Em@MIR_CORE_1.0 1.7
+ (subst)_ZN3mir16AnonymousShmFileC1E{size_t}@MIR_CORE_1.0 1.7
+ (subst)_ZN3mir16AnonymousShmFileC2E{size_t}@MIR_CORE_1.0 1.7
  _ZN3mir16AnonymousShmFileD0Ev@MIR_CORE_1.0 1.7
  _ZN3mir16AnonymousShmFileD1Ev@MIR_CORE_1.0 1.7
  _ZN3mir16AnonymousShmFileD2Ev@MIR_CORE_1.0 1.7
