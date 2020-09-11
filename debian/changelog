@@ -1,3 +1,16 @@
+mir (1.8.0+dfsg1-6) unstable; urgency=medium
+
+  * debian/control:
+    + Make sure, we don't build on non-Linux architectures. (Two bin:pkgs were
+      still arch:any instead of arch:linux-any).
+  * debian/*.symbols:
+    + Update symbols files using pkgkde-symbolshelper script.
+  * debian/rules:
+    + Disable unit tests on mispel and riscv64. They simply take to long on
+      these architectures and encounter a googletest timeout (600s).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 11 Sep 2020 12:22:58 +0200
+
 mir (1.8.0+dfsg1-5) unstable; urgency=medium
 
   * debian/control:
