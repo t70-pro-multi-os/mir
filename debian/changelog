@@ -1,3 +1,10 @@
+mir (1.8.0+dfsg1-7) unstable; urgency=medium
+
+  * debian/*.symbols:
+    + Update symbols files using pkgkde-symbolshelper script (next iteration).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 14 Sep 2020 21:58:47 +0200
+
 mir (1.8.0+dfsg1-6) unstable; urgency=medium
 
   * debian/control:
