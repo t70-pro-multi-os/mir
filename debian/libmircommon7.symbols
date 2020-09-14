@@ -1,4 +1,4 @@
-# SymbolsHelper-Confirmed: 1.8.0+dfsg1 arm64 armel armhf hppa i386 m68k powerpc ppc64el s390x sh4 sparc64 x32
+# SymbolsHelper-Confirmed: 1.8.0+dfsg1 amd64 arm64 armel armhf hppa i386 m68k mipsel powerpc ppc64el riscv64 s390x sh4 sparc64 x32
 libmircommon.so.7 libmircommon7 #MINVER#
 * Build-Depends-Package: libmircommon-dev
  MIR_COMMON_0.25@MIR_COMMON_0.25 1.7
@@ -237,9 +237,9 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN3mir3logENS_7logging8SeverityEPKcRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir3logENS_7logging8SeverityEPKcS3_z@MIR_COMMON_0.25 1.7
  (arch=sh4)_ZN3mir4logvENS_7logging8SeverityEPKcS3_13__va_list_tag@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=powerpc s390x x32)_ZN3mir4logvENS_7logging8SeverityEPKcS3_P13__va_list_tag@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=amd64 powerpc s390x x32)_ZN3mir4logvENS_7logging8SeverityEPKcS3_P13__va_list_tag@MIR_COMMON_0.25 1.8.0+dfsg1
  (arch=i386 ppc64el)_ZN3mir4logvENS_7logging8SeverityEPKcS3_Pc@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=hppa m68k sparc64)_ZN3mir4logvENS_7logging8SeverityEPKcS3_Pv@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=hppa m68k mipsel riscv64 sparc64)_ZN3mir4logvENS_7logging8SeverityEPKcS3_Pv@MIR_COMMON_0.25 1.8.0+dfsg1
  (arch=arm64 armel armhf)_ZN3mir4logvENS_7logging8SeverityEPKcS3_St9__va_list@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir5input22serialize_input_configB5cxx11ERK14MirInputConfig@MIR_COMMON_0.26 1.7
  _ZN3mir5input24deserialize_input_configERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.26 1.7
@@ -298,11 +298,11 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN3mir8dispatch24MultiplexingDispatchable9add_watchERKSt10shared_ptrINS0_12DispatchableEENS0_18DispatchReentrancyE@MIR_COMMON_0.25 1.7
  _ZN3mir8dispatch24MultiplexingDispatchableC1ESt16initializer_listISt10shared_ptrINS0_12DispatchableEEE@MIR_COMMON_0.25 1.7
  _ZN3mir8dispatch24MultiplexingDispatchableC1Ev@MIR_COMMON_0.25 1.7
- _ZN3mir8dispatch24MultiplexingDispatchableC2ESt16initializer_listISt10shared_ptrINS0_12DispatchableEEE@MIR_COMMON_0.25 1.7
- _ZN3mir8dispatch24MultiplexingDispatchableC2Ev@MIR_COMMON_0.25 1.7
+ (arch=!riscv64)_ZN3mir8dispatch24MultiplexingDispatchableC2ESt16initializer_listISt10shared_ptrINS0_12DispatchableEEE@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=!riscv64)_ZN3mir8dispatch24MultiplexingDispatchableC2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir8dispatch24MultiplexingDispatchableD0Ev@MIR_COMMON_0.25 1.7
  _ZN3mir8dispatch24MultiplexingDispatchableD1Ev@MIR_COMMON_0.25 1.7
- _ZN3mir8dispatch24MultiplexingDispatchableD2Ev@MIR_COMMON_0.25 1.7
+ (arch=!riscv64)_ZN3mir8dispatch24MultiplexingDispatchableD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir8send_fdsERKNS_2FdERKSt6vectorIS0_SaIS0_EE@MIR_COMMON_0.25 1.7
  _ZN8MirEvent10to_surfaceEv@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN8MirEvent11deserializeERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.27_PRIVATE 1.7

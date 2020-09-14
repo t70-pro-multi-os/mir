@@ -1,4 +1,4 @@
-# SymbolsHelper-Confirmed: 1.8.0+dfsg1 armel armhf hppa i386 m68k powerpc s390x sh4 x32
+# SymbolsHelper-Confirmed: 1.8.0+dfsg1 armel armhf hppa i386 m68k powerpc riscv64 s390x sh4 x32
 libmirserver.so.53 libmirserver53 #MINVER#
 * Build-Depends-Package: libmirserver-dev
  MIR_SERVER_1.6.0@MIR_SERVER_1.6.0 1.7
@@ -236,9 +236,9 @@ libmirserver.so.53 libmirserver53 #MINVER#
  _ZN3mir5shell22PersistentSurfaceStore2IdC1ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_SERVER_1.6.0 1.7
  _ZN3mir5shell22PersistentSurfaceStore2IdC1ERKS2_@MIR_SERVER_1.6.0 1.7
  _ZN3mir5shell22PersistentSurfaceStore2IdC1Ev@MIR_SERVER_1.6.0 1.7
- _ZN3mir5shell22PersistentSurfaceStore2IdC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_SERVER_1.6.0 1.7
- _ZN3mir5shell22PersistentSurfaceStore2IdC2ERKS2_@MIR_SERVER_1.6.0 1.7
- _ZN3mir5shell22PersistentSurfaceStore2IdC2Ev@MIR_SERVER_1.6.0 1.7
+ (arch=!riscv64)_ZN3mir5shell22PersistentSurfaceStore2IdC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_SERVER_1.6.0 1.8.0+dfsg1
+ (arch=!riscv64)_ZN3mir5shell22PersistentSurfaceStore2IdC2ERKS2_@MIR_SERVER_1.6.0 1.8.0+dfsg1
+ (arch=!riscv64)_ZN3mir5shell22PersistentSurfaceStore2IdC2Ev@MIR_SERVER_1.6.0 1.8.0+dfsg1
  _ZN3mir5shell22PersistentSurfaceStore2IdaSERKS2_@MIR_SERVER_1.6.0 1.7
  _ZN3mir5shell29SystemCompositorWindowManager11add_displayERKNS_8geometry9RectangleE@MIR_SERVER_1.6.0 1.7
  _ZN3mir5shell29SystemCompositorWindowManager11add_sessionERKSt10shared_ptrINS_5scene7SessionEE@MIR_SERVER_1.6.0 1.7

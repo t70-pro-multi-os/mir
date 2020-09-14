@@ -1,4 +1,4 @@
-# SymbolsHelper-Confirmed: 1.8.0+dfsg1 s390x
+# SymbolsHelper-Confirmed: 1.8.0+dfsg1 amd64 arm64 armel armhf hppa i386 m68k mipsel powerpc ppc64el riscv64 s390x sh4 sparc64 x32
 libmirplatform.so.18 libmirplatform18 #MINVER#
 * Build-Depends-Package: libmirplatform-dev
  MIRPLATFORM_1.8@MIRPLATFORM_1.8 1.7
@@ -68,9 +68,9 @@ libmirplatform.so.18 libmirplatform18 #MINVER#
  _ZN3mir7options20DefaultConfigurationC2EiPPKcRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIRPLATFORM_1.8 1.7
  _ZN3mir7options20DefaultConfigurationC2EiPPKcRKSt8functionIFviPKS3_EE@MIRPLATFORM_1.8 1.7
  _ZN3mir7options20DefaultConfigurationC2EiPPKcRKSt8functionIFviPKS3_EERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIRPLATFORM_1.8 1.7
- _ZN3mir7options20DefaultConfigurationD0Ev@MIRPLATFORM_1.8 1.8.0+dfsg1
- _ZN3mir7options20DefaultConfigurationD1Ev@MIRPLATFORM_1.8 1.8.0+dfsg1
- _ZN3mir7options20DefaultConfigurationD2Ev@MIRPLATFORM_1.8 1.8.0+dfsg1
+ (arch=s390x)_ZN3mir7options20DefaultConfigurationD0Ev@MIRPLATFORM_1.8 1.8.0+dfsg1
+ (arch=s390x)_ZN3mir7options20DefaultConfigurationD1Ev@MIRPLATFORM_1.8 1.8.0+dfsg1
+ (arch=s390x)_ZN3mir7options20DefaultConfigurationD2Ev@MIRPLATFORM_1.8 1.8.0+dfsg1
  _ZN3mir7options20connector_report_optE@MIRPLATFORM_1.8 1.7
  _ZN3mir7options20enable_mirclient_optE@MIRPLATFORM_1.8 1.7
  _ZN3mir7options20no_server_socket_optE@MIRPLATFORM_1.8 1.7
@@ -198,10 +198,10 @@ libmirplatform.so.18 libmirplatform18 #MINVER#
  _ZTIN3mir8graphics2gl7ProgramE@MIRPLATFORM_1.8 1.7
  _ZTIN3mir8graphics2gl7TextureE@MIRPLATFORM_1.8 1.7
  _ZTIN3mir8graphics6BufferE@MIRPLATFORM_1.8 1.7
- _ZTVN3mir12AbnormalExitE@MIRPLATFORM_1.8 1.8.0+dfsg1
+ (arch=s390x)_ZTVN3mir12AbnormalExitE@MIRPLATFORM_1.8 1.8.0+dfsg1
  _ZTVN3mir7options13ProgramOptionE@MIRPLATFORM_1.8 1.7
  _ZTVN3mir7options20DefaultConfigurationE@MIRPLATFORM_1.8 1.7
- _ZTVN3mir8graphics11BufferBasicE@MIRPLATFORM_1.8 1.8.0+dfsg1
+ (arch=s390x)_ZTVN3mir8graphics11BufferBasicE@MIRPLATFORM_1.8 1.8.0+dfsg1
  _ZTVN3mir8graphics16WaylandAllocatorE@MIRPLATFORM_1.8 1.7
  _ZTVN3mir8graphics20DisplayConfigurationE@MIRPLATFORM_1.8 1.7
  _ZTVN3mir8graphics2gl14ProgramFactoryE@MIRPLATFORM_1.8 1.7
