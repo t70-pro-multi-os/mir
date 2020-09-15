@@ -1,3 +1,17 @@
+mir (1.8.0+dfsg1-8) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 2001_dont-dpkg-gensymbols-by-upstream.patch. Don't touch
+      debian/*.symbols files during build via upstream's CMakeLists.txt
+      configuration.
+  * debian/libmiral3.symbols:
+    + Fix upstream version numbers. The libmiral3 bin:pkg's version is different
+      from source:Version.
+    + Mark three symbols as MISSING since libmiral3 bin:pkg verison 2.9.
+      (Closes: #970232).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Tue, 15 Sep 2020 09:16:29 +0000
+
 mir (1.8.0+dfsg1-7) unstable; urgency=medium
 
   * debian/*.symbols:
