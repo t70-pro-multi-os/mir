@@ -298,11 +298,11 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN3mir8dispatch24MultiplexingDispatchable9add_watchERKSt10shared_ptrINS0_12DispatchableEENS0_18DispatchReentrancyE@MIR_COMMON_0.25 1.7
  _ZN3mir8dispatch24MultiplexingDispatchableC1ESt16initializer_listISt10shared_ptrINS0_12DispatchableEEE@MIR_COMMON_0.25 1.7
  _ZN3mir8dispatch24MultiplexingDispatchableC1Ev@MIR_COMMON_0.25 1.7
- (arch=!riscv64)_ZN3mir8dispatch24MultiplexingDispatchableC2ESt16initializer_listISt10shared_ptrINS0_12DispatchableEEE@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=!riscv64)_ZN3mir8dispatch24MultiplexingDispatchableC2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ _ZN3mir8dispatch24MultiplexingDispatchableC2ESt16initializer_listISt10shared_ptrINS0_12DispatchableEEE@MIR_COMMON_0.25 1.8.0+dfsg1
+ _ZN3mir8dispatch24MultiplexingDispatchableC2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir8dispatch24MultiplexingDispatchableD0Ev@MIR_COMMON_0.25 1.7
  _ZN3mir8dispatch24MultiplexingDispatchableD1Ev@MIR_COMMON_0.25 1.7
- (arch=!riscv64)_ZN3mir8dispatch24MultiplexingDispatchableD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ _ZN3mir8dispatch24MultiplexingDispatchableD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir8send_fdsERKNS_2FdERKSt6vectorIS0_SaIS0_EE@MIR_COMMON_0.25 1.7
  _ZN8MirEvent10to_surfaceEv@MIR_COMMON_0.27_PRIVATE 1.7
  _ZN8MirEvent11deserializeERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.27_PRIVATE 1.7
