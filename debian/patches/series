@@ -1,6 +1,1 @@
-1001_typo-fixes.patch
-2001_dfsg-disable-shared-libraries-tests.patch
-1002_arch-indep-only-install-target.patch
-2002_dont-dpkg-gensymbols-by-upstream.patch
-0001_Fix-Rawhide-FTBFS.patch
-0002_Delete-obsolete-gmock-hack.patch
+0003_Instantiate-parameterized-test-suite-DisplayOrientat.patch
