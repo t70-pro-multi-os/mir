@@ -3,3 +3,4 @@
 1002_arch-indep-only-install-target.patch
 2002_dont-dpkg-gensymbols-by-upstream.patch
 0001_Fix-Rawhide-FTBFS.patch
+0002_Delete-obsolete-gmock-hack.patch
