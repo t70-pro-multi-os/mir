@@ -2,3 +2,4 @@
 2001_dfsg-disable-shared-libraries-tests.patch
 1002_arch-indep-only-install-target.patch
 2002_dont-dpkg-gensymbols-by-upstream.patch
+0001_Fix-Rawhide-FTBFS.patch
