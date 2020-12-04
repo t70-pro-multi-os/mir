@@ -1,3 +1,18 @@
+mir (1.8.0+dfsg1-11) UNRELEASED; urgency=medium
+
+  * debian/patch:
+    + Add 0001_Fix-Rawhide-FTBFS.patch (cherry-picked from upstream). Fix FTBFS
+      against latest Mesa. (Closes: #973088).
+    + Add 0002_Delete-obsolete-gmock-hack.patch. Drop obsolete GMock hack
+      (causing an FTBFS against recent GMock versions).
+    + Add 0003_Instantiate-parameterized-test-suite-DisplayOrientat.patch.
+      Instantiate parameterized test suite DisplayOrientationSetting. Fix
+      test failure against recent GMock.
+  * debian/*.symbols:
+    + Update for building on arch:alpha.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Wed, 18 Nov 2020 08:39:40 +0000
+
 mir (1.8.0+dfsg1-10) unstable; urgency=medium
 
   * debian/libmiral3.symbols:
