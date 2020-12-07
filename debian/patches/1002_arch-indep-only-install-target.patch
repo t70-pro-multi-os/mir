@@ -1,3 +1,7 @@
+Description: Provide/fix arch:indep-only install target.
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+Forwarded: https://github.com/MirServer/mir/pull/1844
+
 --- a/cmake/Doxygen.cmake
 +++ b/cmake/Doxygen.cmake
 @@ -31,4 +31,12 @@

@@ -1,5 +1,6 @@
 Description: Typo fix
 Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+Forwarded: https://github.com/MirServer/mir/pull/1843
 
 --- a/examples/mir_demo_server/server_example_input_filter.cpp
 +++ b/examples/mir_demo_server/server_example_input_filter.cpp
