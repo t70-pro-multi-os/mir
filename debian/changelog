@@ -1,4 +1,4 @@
-mir (1.8.0+dfsg1-11) UNRELEASED; urgency=medium
+mir (1.8.0+dfsg1-11) unstable; urgency=medium
 
   * debian/patch:
     + Add 0001_Fix-Rawhide-FTBFS.patch (cherry-picked from upstream). Fix FTBFS
@@ -8,10 +8,25 @@ mir (1.8.0+dfsg1-11) UNRELEASED; urgency=medium
     + Add 0003_Instantiate-parameterized-test-suite-DisplayOrientat.patch.
       Instantiate parameterized test suite DisplayOrientationSetting. Fix
       test failure against recent GMock.
+    + Update patch headers of patches 1001 and 1002.
   * debian/*.symbols:
     + Update for building on arch:alpha.
+  * debian/rules:
+    + Set MIR_ENABLE_WLCS_TESTS option to off. As recommended by upstream for
+      wlcs 1.2.0 and older mir 1.8.0.
+    + Add include directive for buildflags.mk.
+  * debian/mir-test-tools.install:
+    + Drop miral_wlcs_integration.so. Not being built with
+      -DMIR_ENABLE_WLCS_TESTS=off.
+  * debian/control:
+    + Bump Standards-Version: to 4.5.1. No changes needed.
+  * debian/lib*.lintian-overrides:
+    + Drop files. All shared lib bin:pkgs now have .symbols files.
+  * debian/mirtest-dev.lintian-overrides:
+    + Drop file. Contains unknown lintian tag
+      pkg-config-references-unknown-shared-library.
 
- -- Mike Gabriel <sunweaver@debian.org>  Wed, 18 Nov 2020 08:39:40 +0000
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 07 Dec 2020 08:30:23 +0100
 
 mir (1.8.0+dfsg1-10) unstable; urgency=medium
 
