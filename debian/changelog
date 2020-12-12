@@ -1,3 +1,11 @@
+mir (1.8.0+dfsg1-12) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 0004_Add-missing-include.patch and 0005_Fix-compiler-errors.patch.
+      Fixes FTBFS after Boost 1.74 transition. (Closes: #977227).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 12 Dec 2020 20:14:00 +0100
+
 mir (1.8.0+dfsg1-11) unstable; urgency=medium
 
   * debian/patch:
