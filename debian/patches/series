@@ -5,3 +5,5 @@
 0001_Fix-Rawhide-FTBFS.patch
 0002_Delete-obsolete-gmock-hack.patch
 0003_Instantiate-parameterized-test-suite-DisplayOrientat.patch
+0004_Add-missing-include.patch
+0005_Fix-compiler-errors.patch
