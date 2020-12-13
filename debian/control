@@ -456,6 +456,9 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - spoof-resistant timestamps - runtime library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
  libmircookie provides a simple mechanism for a group of cooperating processes
  to hand out and verify difficult-to-forge timestamps to untrusted 3rd parties.
  .
@@ -470,6 +473,9 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: libmircookie2 (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir Display Server - spoof-resistant timestamps - cookie development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
  libmircookie provides a simple mechanism for a group of cooperating processes
  to hand out and verify difficult-to-forge timestamps to untrusted 3rd parties.
  .
@@ -528,6 +534,9 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - ABI preserving abstraction layer
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
  MirAL provides an ABI-stable abstraction layer for Mir based shells,
  insulating them from mirserver ABI breaks.
  .
@@ -542,6 +551,9 @@ Depends: libmiral3 (= ${binary:Version}),
          libmirclient-dev (>= ${source:Version}), libmirclient-dev (<< ${source:Version}.1~),
          ${misc:Depends},
 Description: Mir Display Server - ABI preserving abstraction layer - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
  MirAL provides an ABI-stable abstraction layer for Mir based shells,
  insulating them from mirserver ABI breaks.
  .
@@ -555,8 +567,9 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
-Description: Mir Display Server - generated wrappers for Wayland
- protocol extensions.
+Description: Mir Display Server - generated wrappers for Wayland protocol extensions
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
  .
  Contains the shared library containing generated wrappers for Wayland
  protocol extensions
@@ -570,8 +583,9 @@ Depends: libmirwayland0 (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          ${misc:Depends},
          libmirwayland-bin (= ${binary:Version})
-Description: Mir Display Server - generated wrappers for Wayland - development headers
- protocol extensions.
+Description: Mir Display Server - generated wrappers for Wayland - development headers protocol extensions
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
  .
  Contains the developer files for using the shared library containing generated
  wrappers for Wayland protocol extensions
@@ -586,6 +600,9 @@ Depends: ${shlibs:Depends},
 Breaks: libmirwayland-dev (<< 1.4.0+dev20)
 Replaces: libmirwayland-dev (<< 1.4.0+dev20)
 Description: Mir Display Server - generator for Wayland protocol extension wrappers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
  Contains the tool used for generating the Mir-style wrappers for Wayland
  protocol extensions found in libmirwayland
  .
