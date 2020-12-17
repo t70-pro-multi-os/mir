@@ -1,3 +1,24 @@
+mir (1.8.0+dfsg1-13) unstable; urgency=medium
+
+  [ Mike Gabriel ]
+  * debian/control:
+    + Drop line-wrappings in some SYNOPSIS fields, improve some LONG_DESCRIPTION
+      fields. (Closes: #977270).
+
+  [ Christopher James Halse Rogers ]
+  * debian/man/*:
+    + Update a few man pages
+
+  [ Alexander Volkov ]
+  * debian/{control,rules}:
+    + Don't build tests when noinsttest profile is enabled
+
+  [ Adrian Bunk ]
+  * debian/rules:
+    + Disable LTO also on mips64el and ppc64
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 17 Dec 2020 11:18:07 +0100
+
 mir (1.8.0+dfsg1-12) unstable; urgency=medium
 
   * debian/patches:
