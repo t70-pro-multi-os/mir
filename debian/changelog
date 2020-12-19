@@ -1,3 +1,10 @@
+mir (1.8.0+dfsg1-14) unstable; urgency=medium
+
+  * debian/*.symbols:
+    + Update for mips64el and ppc64 architectures.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 19 Dec 2020 17:01:46 +0100
+
 mir (1.8.0+dfsg1-13) unstable; urgency=medium
 
   [ Mike Gabriel ]
