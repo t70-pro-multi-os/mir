@@ -1,4 +1,4 @@
-# SymbolsHelper-Confirmed: 1.8.0+dfsg1 alpha amd64 arm64 armel armhf hppa i386 m68k mipsel powerpc ppc64el riscv64 s390x sh4 sparc64 x32
+# SymbolsHelper-Confirmed: 1.8.0+dfsg1 alpha amd64 arm64 armel armhf hppa i386 m68k mips64el mipsel powerpc ppc64 ppc64el riscv64 s390x sh4 sparc64 x32
 libmircommon.so.7 libmircommon7 #MINVER#
 * Build-Depends-Package: libmircommon-dev
  MIR_COMMON_0.25@MIR_COMMON_0.25 1.7
@@ -229,17 +229,17 @@ libmircommon.so.7 libmircommon7 #MINVER#
  (optional=templinst)_ZN3mir25select_libraries_for_pathERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERKSt8functionIFNS_9SelectionERKSt10shared_ptrINS_13SharedLibraryEEEERNS_25SharedLibraryProberReportE@MIR_COMMON_0.25 1.7
  _ZN3mir25socket_disconnected_errorC1ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir25socket_disconnected_errorC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
- (arch=s390x)_ZN3mir25socket_disconnected_errorD0Ev@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=s390x)_ZN3mir25socket_disconnected_errorD1Ev@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=s390x)_ZN3mir25socket_disconnected_errorD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir25socket_disconnected_errorD0Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir25socket_disconnected_errorD1Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir25socket_disconnected_errorD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir25socket_error_is_transientEi@MIR_COMMON_0.25 1.7
  _ZN3mir3logENS_7logging8SeverityEPKcRKNSt15__exception_ptr13exception_ptrERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir3logENS_7logging8SeverityEPKcRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir3logENS_7logging8SeverityEPKcS3_z@MIR_COMMON_0.25 1.7
  (arch=alpha sh4)_ZN3mir4logvENS_7logging8SeverityEPKcS3_13__va_list_tag@MIR_COMMON_0.25 1.8.0+dfsg1
  (arch=amd64 powerpc s390x x32)_ZN3mir4logvENS_7logging8SeverityEPKcS3_P13__va_list_tag@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=i386 ppc64el)_ZN3mir4logvENS_7logging8SeverityEPKcS3_Pc@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=hppa m68k mipsel riscv64 sparc64)_ZN3mir4logvENS_7logging8SeverityEPKcS3_Pv@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=i386 ppc64 ppc64el)_ZN3mir4logvENS_7logging8SeverityEPKcS3_Pc@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=hppa m68k mips64el mipsel riscv64 sparc64)_ZN3mir4logvENS_7logging8SeverityEPKcS3_Pv@MIR_COMMON_0.25 1.8.0+dfsg1
  (arch=arm64 armel armhf)_ZN3mir4logvENS_7logging8SeverityEPKcS3_St9__va_list@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir5input22serialize_input_configB5cxx11ERK14MirInputConfig@MIR_COMMON_0.26 1.7
  _ZN3mir5input24deserialize_input_configERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.26 1.7
@@ -258,18 +258,18 @@ libmircommon.so.7 libmircommon7 #MINVER#
  _ZN3mir7logging10set_loggerERKSt10shared_ptrINS0_6LoggerEE@MIR_COMMON_0.25 1.7
  (subst)_ZN3mir7logging15input_timestampB5cxx11ENSt6chrono8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging17DumbConsoleLogger3logENS0_8SeverityERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESA_@MIR_COMMON_0.25 1.7
- (arch=s390x)_ZN3mir7logging17DumbConsoleLoggerD0Ev@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=s390x)_ZN3mir7logging17DumbConsoleLoggerD1Ev@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=s390x)_ZN3mir7logging17DumbConsoleLoggerD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir7logging17DumbConsoleLoggerD0Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir7logging17DumbConsoleLoggerD1Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir7logging17DumbConsoleLoggerD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir7logging25SharedLibraryProberReport12probing_pathERKN5boost10filesystem4pathE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReport14loading_failedERKN5boost10filesystem4pathERKSt9exception@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReport14probing_failedERKN5boost10filesystem4pathERKSt9exception@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReport15loading_libraryERKN5boost10filesystem4pathE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReportC1ERKSt10shared_ptrINS0_6LoggerEE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging25SharedLibraryProberReportC2ERKSt10shared_ptrINS0_6LoggerEE@MIR_COMMON_0.25 1.7
- (arch=s390x)_ZN3mir7logging25SharedLibraryProberReportD0Ev@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=s390x)_ZN3mir7logging25SharedLibraryProberReportD1Ev@MIR_COMMON_0.25 1.8.0+dfsg1
- (arch=s390x)_ZN3mir7logging25SharedLibraryProberReportD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir7logging25SharedLibraryProberReportD0Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir7logging25SharedLibraryProberReportD1Ev@MIR_COMMON_0.25 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir7logging25SharedLibraryProberReportD2Ev@MIR_COMMON_0.25 1.8.0+dfsg1
  _ZN3mir7logging3logENS0_8SeverityERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE@MIR_COMMON_0.25 1.7
  _ZN3mir7logging3logENS0_8SeverityERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEES9_@MIR_COMMON_0.25 1.7
  _ZN3mir7logging6Logger3logEPKcNS0_8SeverityES3_z@MIR_COMMON_0.25 1.7

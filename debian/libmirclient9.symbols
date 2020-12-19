@@ -1,4 +1,4 @@
-# SymbolsHelper-Confirmed: 1.8.0+dfsg1 armel armhf hppa i386 m68k powerpc s390x sh4 x32
+# SymbolsHelper-Confirmed: 1.8.0+dfsg1 armel armhf hppa i386 m68k mips64el powerpc ppc64 s390x sh4 x32
 libmirclient.so.9 libmirclient9 #MINVER#
 * Build-Depends-Package: libmirclient-dev
  MIR_CLIENT_0.21@MIR_CLIENT_0.21 1.7
@@ -35,9 +35,9 @@ libmirclient.so.9 libmirclient9 #MINVER#
  _ZN3mir5input8receiver9XKBMapper9map_eventER8MirEvent@MIR_CLIENT_DETAIL_0.24 1.7
  _ZN3mir5input8receiver9XKBMapperC1Ev@MIR_CLIENT_DETAIL_0.24 1.7
  _ZN3mir5input8receiver9XKBMapperC2Ev@MIR_CLIENT_DETAIL_0.24 1.7
- (arch=s390x)_ZN3mir5input8receiver9XKBMapperD0Ev@MIR_CLIENT_DETAIL_0.24 1.8.0+dfsg1
- (arch=s390x)_ZN3mir5input8receiver9XKBMapperD1Ev@MIR_CLIENT_DETAIL_0.24 1.8.0+dfsg1
- (arch=s390x)_ZN3mir5input8receiver9XKBMapperD2Ev@MIR_CLIENT_DETAIL_0.24 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir5input8receiver9XKBMapperD0Ev@MIR_CLIENT_DETAIL_0.24 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir5input8receiver9XKBMapperD1Ev@MIR_CLIENT_DETAIL_0.24 1.8.0+dfsg1
+ (arch=mips64el ppc64 s390x)_ZN3mir5input8receiver9XKBMapperD2Ev@MIR_CLIENT_DETAIL_0.24 1.8.0+dfsg1
  _ZN3mir6client17to_client_contextEP13MirConnection@MIR_CLIENT_DETAIL_0.26 1.7
  _ZN3mir6client21render_surface_lookupEPv@MIR_CLIENT_DETAIL_0.26.1 1.7
  _ZN3mir6client30DefaultConnectionConfiguration10the_loggerEv@MIR_CLIENT_DETAIL_9 1.7
