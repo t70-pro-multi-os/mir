@@ -1,3 +1,11 @@
+mir (1.8.0+dfsg1-16) unstable; urgency=medium
+
+  * debian/control:
+    + Add missing D (libmircore-dev): libmircore1 (same binary version).
+      (Closes: #985503).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Tue, 30 Mar 2021 09:59:45 +0200
+
 mir (1.8.0+dfsg1-15) unstable; urgency=medium
 
   * debian/libmiral3.symbols:
