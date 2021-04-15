@@ -20,7 +20,7 @@
 #include <mir/time/types.h>
 #include <chrono>
 
-namespace usc
+namespace lsc
 {
 
 class Clock

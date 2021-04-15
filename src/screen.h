@@ -22,7 +22,7 @@
 #include <mir_toolkit/common.h>
 #include <functional>
 
-namespace usc
+namespace lsc
 {
 
 struct ActiveOutputs

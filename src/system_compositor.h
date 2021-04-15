@@ -30,7 +30,7 @@ class EventFilter;
 }
 }
 
-namespace usc
+namespace lsc
 {
 
 class Server;

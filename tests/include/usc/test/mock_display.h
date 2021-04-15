@@ -24,7 +24,7 @@
 #include <mir/version.h>
 #include <gmock/gmock.h>
 
-namespace usc
+namespace lsc
 {
 namespace test
 {
@@ -35,7 +35,7 @@ struct MockDisplay : mir::graphics::Display, mir::graphics::NativeDisplay
     }
 
     std::unique_ptr<mir::graphics::DisplayConfiguration> configuration() const override
-    { return std::make_unique<usc::test::StubDisplayConfiguration>(); }
+    { return std::make_unique<lsc::test::StubDisplayConfiguration>(); }
 
     MOCK_METHOD1(configure, void(mir::graphics::DisplayConfiguration const& conf));
 

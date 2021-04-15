@@ -33,7 +33,7 @@ class EventFilter;
 }
 }
 
-namespace usc
+namespace lsc
 {
 class Spinner;
 class SessionSwitcher;

@@ -21,7 +21,7 @@
 
 #include <string>
 
-namespace usc
+namespace lsc
 {
 
 class DMMessageHandler

@@ -22,7 +22,7 @@
 #include <functional>
 #include <chrono>
 
-namespace usc
+namespace lsc
 {
 namespace test
 {

@@ -22,7 +22,7 @@
 
 #include <stdexcept>
 
-namespace ut = usc::test;
+namespace ut = lsc::test;
 
 ut::DBusAsyncReply::DBusAsyncReply(DBusPendingCall* pending_reply)
     : pending_reply{pending_reply}
@@ -40,12 +40,12 @@ ut::DBusAsyncReply::~DBusAsyncReply()
     throw_on_error_reply(get());
 }
 
-usc::DBusMessageHandle ut::DBusAsyncReply::get()
+lsc::DBusMessageHandle ut::DBusAsyncReply::get()
 {
     if (pending_reply)
     {
         dbus_pending_call_block(pending_reply);
-        auto reply = usc::DBusMessageHandle{
+        auto reply = lsc::DBusMessageHandle{
             dbus_pending_call_steal_reply(pending_reply)};
         dbus_pending_call_unref(pending_reply);
         pending_reply = nullptr;
@@ -54,7 +54,7 @@ usc::DBusMessageHandle ut::DBusAsyncReply::get()
     }
     else
     {
-        return usc::DBusMessageHandle{nullptr};
+        return lsc::DBusMessageHandle{nullptr};
     }
 }
 
@@ -133,7 +133,7 @@ void ut::DBusClient::DBusClient::disconnect()
 
     va_list args;
     va_start(args, first_arg_type);
-    usc::DBusMessageHandle msg{
+    lsc::DBusMessageHandle msg{
         dbus_message_new_method_call(
             destination.c_str(),
             path.c_str(),

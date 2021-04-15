@@ -21,7 +21,7 @@
 
 #include <sys/types.h>
 
-namespace usc
+namespace lsc
 {
 
 class Spinner

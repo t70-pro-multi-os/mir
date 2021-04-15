@@ -38,27 +38,27 @@ namespace
 class FakeScene
 {
 public:
-    void add(usc::Session* session)
+    void add(lsc::Session* session)
     {
         sessions.emplace_back(session, false);
     }
 
-    void remove(usc::Session* session)
+    void remove(lsc::Session* session)
     {
         sessions.erase(find(session));
     }
 
-    void show(usc::Session* session)
+    void show(lsc::Session* session)
     {
         find(session)->second = true;
     }
 
-    void hide(usc::Session* session)
+    void hide(lsc::Session* session)
     {
         find(session)->second = false;
     }
 
-    void raise(usc::Session* session)
+    void raise(lsc::Session* session)
     {
         auto const iter = find(session);
         auto const pair = *iter;
@@ -80,9 +80,9 @@ public:
     }
 
 private:
-    std::vector<std::pair<usc::Session*,bool>> sessions;
+    std::vector<std::pair<lsc::Session*,bool>> sessions;
 
-    decltype(sessions)::iterator find(usc::Session* session)
+    decltype(sessions)::iterator find(lsc::Session* session)
     {
         return std::find_if(
             sessions.begin(), sessions.end(),
@@ -165,7 +165,7 @@ private:
     std::string const name_;
 };
 
-class StubSession : public usc::Session
+class StubSession : public lsc::Session
 {
 public:
     StubSession(FakeScene& fake_scene, std::string const& name)
@@ -215,7 +215,7 @@ private:
     FakeScene& fake_scene;
 };
 
-struct StubSpinner : usc::Spinner
+struct StubSpinner : lsc::Spinner
 {
     void ensure_running() override { is_running_ = true; }
     void kill() override { is_running_ = false; }
@@ -257,7 +257,7 @@ struct ASessionSwitcher : testing::Test
 
     FakeScene fake_scene;
     std::shared_ptr<StubSpinner> const stub_spinner{std::make_shared<StubSpinner>()};
-    usc::SessionSwitcher switcher{stub_spinner};
+    lsc::SessionSwitcher switcher{stub_spinner};
     std::string const active_name{"active"};
     std::string const next_name{"next"};
     std::string const spinner_name{"spinner"};
@@ -776,14 +776,14 @@ TEST_F(ASessionSwitcher, ignores_removal_of_untracked_session)
 TEST_F(ASessionSwitcher, hides_all_sessions_on_inactive_display)
 {
     using namespace testing;
-    namespace ust = usc::test;
+    namespace ust = lsc::test;
 
-    usc::ActiveOutputsHandler active_outputs_handler;
+    lsc::ActiveOutputsHandler active_outputs_handler;
 
     auto mock_screen = std::make_shared<ust::MockScreen>();
     ON_CALL(*mock_screen, register_active_outputs_handler(_, _))
         .WillByDefault(Invoke(
-            [&active_outputs_handler] (void * /* ownerKey */, usc::ActiveOutputsHandler const& handler)
+            [&active_outputs_handler] (void * /* ownerKey */, lsc::ActiveOutputsHandler const& handler)
                 { active_outputs_handler = handler; }));
     switcher.set_screen(mock_screen);
 
@@ -791,9 +791,9 @@ TEST_F(ASessionSwitcher, hides_all_sessions_on_inactive_display)
 
     auto original_displayed_sessions = fake_scene.displayed_sessions();
 
-    active_outputs_handler(usc::ActiveOutputs{0, 0});
+    active_outputs_handler(lsc::ActiveOutputs{0, 0});
     EXPECT_THAT(fake_scene.displayed_sessions(), IsEmpty());
 
-    active_outputs_handler(usc::ActiveOutputs{1, 0});
+    active_outputs_handler(lsc::ActiveOutputs{1, 0});
     EXPECT_EQ(fake_scene.displayed_sessions(), original_displayed_sessions);
 }

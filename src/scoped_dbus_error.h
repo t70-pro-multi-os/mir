@@ -22,7 +22,7 @@
 #include <dbus/dbus.h>
 #include <string>
 
-namespace usc
+namespace lsc
 {
 
 struct ScopedDBusError : ::DBusError

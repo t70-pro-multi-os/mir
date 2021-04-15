@@ -17,7 +17,7 @@
 #ifndef USC_POWER_BUTTON_EVENT_SINK_H_
 #define USC_POWER_BUTTON_EVENT_SINK_H_
 
-namespace usc
+namespace lsc
 {
 
 class PowerButtonEventSink

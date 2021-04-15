@@ -33,7 +33,7 @@
 #include "usc/test/mock_input_configuration.h"
 #include "usc/test/mock_screen.h"
 
-namespace ut = usc::test;
+namespace ut = lsc::test;
 using namespace testing;
 
 namespace
@@ -50,12 +50,12 @@ struct UnityServices : testing::Test
         std::make_shared<testing::NiceMock<ut::MockScreen>>();
     std::shared_ptr<ut::MockInputConfiguration> const mock_input_configuration =
         std::make_shared<testing::NiceMock<ut::MockInputConfiguration>>();
-    std::shared_ptr<usc::DBusEventLoop> const dbus_loop=
-        std::make_shared<usc::DBusEventLoop>();
-    usc::UnityDisplayService screen_service{dbus_loop, bus.address(), mock_screen};
-    usc::UnityInputService input_service{dbus_loop, bus.address(), mock_input_configuration};
-    std::shared_ptr<usc::DBusConnectionThread> const dbus_thread =
-        std::make_shared<usc::DBusConnectionThread>(dbus_loop);
+    std::shared_ptr<lsc::DBusEventLoop> const dbus_loop=
+        std::make_shared<lsc::DBusEventLoop>();
+    lsc::UnityDisplayService screen_service{dbus_loop, bus.address(), mock_screen};
+    lsc::UnityInputService input_service{dbus_loop, bus.address(), mock_input_configuration};
+    std::shared_ptr<lsc::DBusConnectionThread> const dbus_thread =
+        std::make_shared<lsc::DBusConnectionThread>(dbus_loop);
 };
 
 }

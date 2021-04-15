@@ -25,7 +25,7 @@
 #include <memory>
 #include <string>
 
-namespace usc
+namespace lsc
 {
 class Screen;
 class DBusEventLoop;
@@ -34,9 +34,9 @@ class UnityDisplayService
 {
 public:
     UnityDisplayService(
-        std::shared_ptr<usc::DBusEventLoop> const& loop,
+        std::shared_ptr<lsc::DBusEventLoop> const& loop,
         std::string const& address,
-        std::shared_ptr<usc::Screen> const& screen);
+        std::shared_ptr<lsc::Screen> const& screen);
     ~UnityDisplayService();
 
 private:
@@ -51,7 +51,7 @@ private:
     void dbus_properties_Get(DBusMessage* reply, std::string const& property);
     void dbus_properties_GetAll(DBusMessage* reply);
 
-    std::shared_ptr<usc::Screen> const screen;
+    std::shared_ptr<lsc::Screen> const screen;
     std::shared_ptr<DBusEventLoop> const loop;
     std::shared_ptr<DBusConnectionHandle> connection;
     ActiveOutputs active_outputs;

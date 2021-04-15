@@ -20,7 +20,7 @@
 #include "power_button_event_sink.h"
 #include "dbus_connection_handle.h"
 
-namespace usc
+namespace lsc
 {
 
 class UnityPowerButtonEventSink : public PowerButtonEventSink

@@ -25,7 +25,7 @@
 namespace ba = boost::asio;
 namespace bs = boost::system;
 
-usc::AsioDMConnection::AsioDMConnection(
+lsc::AsioDMConnection::AsioDMConnection(
     int from_dm_fd, int to_dm_fd,
     std::shared_ptr<DMMessageHandler> const& dm_message_handler)
     : from_dm_pipe{io_service, from_dm_fd},
@@ -34,14 +34,14 @@ usc::AsioDMConnection::AsioDMConnection(
 {
 }
 
-usc::AsioDMConnection::~AsioDMConnection()
+lsc::AsioDMConnection::~AsioDMConnection()
 {
     io_service.stop();
     if (io_thread.joinable())
         io_thread.join();
 }
 
-void usc::AsioDMConnection::start()
+void lsc::AsioDMConnection::start()
 {
     std::cerr << "dm_connection_start" << std::endl;
 
@@ -55,12 +55,12 @@ void usc::AsioDMConnection::start()
         }};
 }
 
-void usc::AsioDMConnection::send_ready()
+void lsc::AsioDMConnection::send_ready()
 {
     send(USCMessageID::ready, "");
 }
 
-void usc::AsioDMConnection::read_header()
+void lsc::AsioDMConnection::read_header()
 {
     ba::async_read(from_dm_pipe,
                    ba::buffer(message_header_bytes),
@@ -69,7 +69,7 @@ void usc::AsioDMConnection::read_header()
                              std::placeholders::_1));
 }
 
-void usc::AsioDMConnection::on_read_header(bs::error_code const& ec)
+void lsc::AsioDMConnection::on_read_header(bs::error_code const& ec)
 {
     if (!ec)
     {
@@ -85,7 +85,7 @@ void usc::AsioDMConnection::on_read_header(bs::error_code const& ec)
         std::cerr << "Failed to read header" << std::endl;
 }
 
-void usc::AsioDMConnection::on_read_payload(const bs::error_code& ec)
+void lsc::AsioDMConnection::on_read_payload(const bs::error_code& ec)
 {
     if (!ec)
     {
@@ -134,7 +134,7 @@ void usc::AsioDMConnection::on_read_payload(const bs::error_code& ec)
     read_header();
 }
 
-void usc::AsioDMConnection::send(USCMessageID id, std::string const& body)
+void lsc::AsioDMConnection::send(USCMessageID id, std::string const& body)
 {
     const size_t size = body.size();
     const uint16_t _id = (uint16_t) id;

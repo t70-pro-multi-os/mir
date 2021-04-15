@@ -21,7 +21,7 @@
 
 #include <memory>
 
-namespace usc
+namespace lsc
 {
 namespace test
 {

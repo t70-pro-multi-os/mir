@@ -34,7 +34,7 @@ namespace compositor { class Compositor; }
 namespace graphics {class Display; struct UserDisplayConfigurationOutput;}
 }
 
-namespace usc
+namespace lsc
 {
 
 class MirScreen: public Screen, public mir::graphics::DisplayConfigurationObserver

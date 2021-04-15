@@ -24,7 +24,7 @@
 #include <mutex>
 #include <chrono>
 
-namespace usc
+namespace lsc
 {
 class PowerButtonEventSink;
 class UserActivityEventSink;

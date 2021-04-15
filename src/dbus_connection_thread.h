@@ -21,7 +21,7 @@
 
 #include <thread>
 
-namespace usc
+namespace lsc
 {
 
 class DBusEventLoop;

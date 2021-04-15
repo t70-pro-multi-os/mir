@@ -26,7 +26,7 @@
 
 namespace mir { namespace scene { class Session; }};
 
-namespace usc
+namespace lsc
 {
 class Session
 {

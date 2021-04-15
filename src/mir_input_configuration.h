@@ -37,7 +37,7 @@ class InputDeviceObserver;
 }
 }
 
-namespace usc
+namespace lsc
 {
 
 struct MirInputConfiguration : InputConfiguration

@@ -21,7 +21,7 @@
 
 #include "dbus_client.h"
 
-namespace usc
+namespace lsc
 {
 namespace test
 {

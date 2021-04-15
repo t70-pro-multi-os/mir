@@ -24,11 +24,11 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
-namespace usc
+namespace lsc
 {
 namespace test
 {
-struct MockInputConfiguration : usc::InputConfiguration
+struct MockInputConfiguration : lsc::InputConfiguration
 {
 public:
     MOCK_METHOD1(set_mouse_primary_button, void(int32_t));

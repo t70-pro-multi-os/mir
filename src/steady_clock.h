@@ -19,7 +19,7 @@
 
 #include "clock.h"
 
-namespace usc
+namespace lsc
 {
 
 class SteadyClock : public Clock

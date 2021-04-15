@@ -25,7 +25,7 @@
 #include <boost/asio.hpp>
 #include <thread>
 
-namespace usc
+namespace lsc
 {
 
 class AsioDMConnection : public DMConnection

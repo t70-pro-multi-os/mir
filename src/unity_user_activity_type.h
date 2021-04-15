@@ -17,7 +17,7 @@
 #ifndef USC_UNITY_USER_ACTIVITY_TYPE_H_
 #define USC_UNITY_USER_ACTIVITY_TYPE_H_
 
-namespace usc
+namespace lsc
 {
 enum class UnityUserActivityType { changing_power_state = 0, extending_power_state = 1};
 }

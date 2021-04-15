@@ -26,7 +26,7 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
-namespace ut = usc::test;
+namespace ut = lsc::test;
 
 namespace
 {
@@ -60,12 +60,12 @@ public:
             DBUS_TYPE_INVALID);
     }
 
-    usc::DBusMessageHandle listen_for_signal()
+    lsc::DBusMessageHandle listen_for_signal()
     {
         while (true)
         {
             dbus_connection_read_write(connection, 1);
-            auto msg = usc::DBusMessageHandle{dbus_connection_pop_message(connection)};
+            auto msg = lsc::DBusMessageHandle{dbus_connection_pop_message(connection)};
 
             if (msg && dbus_message_is_signal(msg, test_service_interface, "signal"))
             {
@@ -111,7 +111,7 @@ struct ADBusEventLoop : testing::Test
     DBusHandlerResult handle_dbus_message(
         ::DBusConnection* connection, DBusMessage* message, void* user_data)
     {
-        usc::ScopedDBusError args_error;
+        lsc::ScopedDBusError args_error;
 
         if (dbus_message_is_method_call(message, test_service_interface, "add"))
         {
@@ -126,7 +126,7 @@ struct ADBusEventLoop : testing::Test
             if (!args_error)
             {
                 int32_t const result{a + b};
-                usc::DBusMessageHandle reply{
+                lsc::DBusMessageHandle reply{
                     dbus_message_new_method_return(message),
                     DBUS_TYPE_INT32, &result,
                     DBUS_TYPE_INVALID};
@@ -142,8 +142,8 @@ struct ADBusEventLoop : testing::Test
 
     ut::DBusBus bus;
 
-    std::shared_ptr<usc::DBusConnectionHandle> connection{std::make_shared<usc::DBusConnectionHandle>(bus.address())};
-    usc::DBusEventLoop dbus_event_loop{};
+    std::shared_ptr<lsc::DBusConnectionHandle> connection{std::make_shared<lsc::DBusConnectionHandle>(bus.address())};
+    lsc::DBusEventLoop dbus_event_loop{};
     std::thread dbus_loop_thread;
     TestDBusClient client{bus.address()};
 };
@@ -167,7 +167,7 @@ TEST_F(ADBusEventLoop, enqueues_send_requests)
     dbus_event_loop.enqueue(
         [this]
         {
-            usc::DBusMessageHandle msg{
+            lsc::DBusMessageHandle msg{
                 dbus_message_new_signal(
                     test_service_path,
                     test_service_interface,
@@ -206,7 +206,7 @@ TEST_F(ADBusEventLoop, handles_reply_timeouts)
     dbus_event_loop.enqueue(
         [this,&pending_promise]
         {
-            usc::DBusMessageHandle msg{
+            lsc::DBusMessageHandle msg{
                 dbus_message_new_signal(
                     test_service_path,
                     test_service_interface,

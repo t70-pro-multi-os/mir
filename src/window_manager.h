@@ -28,7 +28,7 @@ namespace scene { class PlacementStrategy; class SessionCoordinator; }
 namespace shell { class FocusController; class DisplayLayout; }
 }
 
-namespace usc
+namespace lsc
 {
 class SessionMonitor;
 

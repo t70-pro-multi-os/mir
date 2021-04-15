@@ -22,7 +22,7 @@
 #include <string>
 #include <sys/types.h>
 
-namespace usc
+namespace lsc
 {
 namespace test
 {

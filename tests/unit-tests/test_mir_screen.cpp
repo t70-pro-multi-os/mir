@@ -33,7 +33,7 @@
 using namespace testing;
 
 namespace mg = mir::graphics;
-namespace ut = usc::test;
+namespace ut = lsc::test;
 
 namespace
 {
@@ -48,7 +48,7 @@ struct MockDisplayWithExternalOutputs : ut::MockDisplay
 {
     std::unique_ptr<mir::graphics::DisplayConfiguration> configuration() const override
     {
-        return std::make_unique<usc::test::StubDisplayConfiguration>(2, 3, 1);
+        return std::make_unique<lsc::test::StubDisplayConfiguration>(2, 3, 1);
     }
 };
 
@@ -56,19 +56,19 @@ struct AMirScreen : testing::Test
 {
     void turn_all_displays_off()
     {
-        mir_screen->turn_off(usc::OutputFilter::all);
+        mir_screen->turn_off(lsc::OutputFilter::all);
         verify_and_clear_expectations();
     }
 
     void turn_all_displays_on()
     {
-        mir_screen->turn_on(usc::OutputFilter::all);
+        mir_screen->turn_on(lsc::OutputFilter::all);
         verify_and_clear_expectations();
     }
 
     void turn_internal_displays_off()
     {
-        mir_screen->turn_off(usc::OutputFilter::internal);
+        mir_screen->turn_off(lsc::OutputFilter::internal);
         verify_and_clear_expectations();
     }
 
@@ -81,7 +81,7 @@ struct AMirScreen : testing::Test
     void use_mir_screen_with_external_outputs()
     {
         display = std::make_shared<testing::NiceMock<MockDisplayWithExternalOutputs>>();
-        mir_screen = std::make_shared<usc::MirScreen>(compositor, display);
+        mir_screen = std::make_shared<lsc::MirScreen>(compositor, display);
     }
 
     std::shared_ptr<MockCompositor> compositor{
@@ -89,22 +89,22 @@ struct AMirScreen : testing::Test
     std::shared_ptr<ut::MockDisplay> display{
         std::make_shared<testing::NiceMock<ut::MockDisplay>>()};
 
-    usc::ActiveOutputs const config_active_outputs{1, 3};
+    lsc::ActiveOutputs const config_active_outputs{1, 3};
     int const config_inactive_outputs = 2;
     ut::StubDisplayConfiguration stub_display_configuration{
         config_active_outputs.internal,
         config_active_outputs.external,
         config_inactive_outputs};
 
-    usc::ActiveOutputs active_outputs{-1,-1};
-    usc::ActiveOutputsHandler active_outputs_handler =
-        [this] (usc::ActiveOutputs const& active_outputs_arg)
+    lsc::ActiveOutputs active_outputs{-1,-1};
+    lsc::ActiveOutputsHandler active_outputs_handler =
+        [this] (lsc::ActiveOutputs const& active_outputs_arg)
         {
             active_outputs = active_outputs_arg;
         };
 
-    std::shared_ptr<usc::MirScreen> mir_screen{
-        std::make_shared<usc::MirScreen>(compositor, display)};
+    std::shared_ptr<lsc::MirScreen> mir_screen{
+        std::make_shared<lsc::MirScreen>(compositor, display)};
 };
 
 }
@@ -155,7 +155,7 @@ TEST_F(AMirScreen, registered_handler_is_called_immediately)
 {
     mir_screen->register_active_outputs_handler(this, active_outputs_handler);
 
-    EXPECT_THAT(active_outputs, Eq(usc::ActiveOutputs{1, 0}));
+    EXPECT_THAT(active_outputs, Eq(lsc::ActiveOutputs{1, 0}));
 }
 
 TEST_F(AMirScreen, initial_configuration_calls_handler)
@@ -182,7 +182,7 @@ TEST_F(AMirScreen, turning_on_calls_handler)
 
     turn_all_displays_on();
 
-    EXPECT_THAT(active_outputs, Eq(usc::ActiveOutputs{1, 0}));
+    EXPECT_THAT(active_outputs, Eq(lsc::ActiveOutputs{1, 0}));
 }
 
 TEST_F(AMirScreen, turning_off_calls_handler)
@@ -191,7 +191,7 @@ TEST_F(AMirScreen, turning_off_calls_handler)
 
     turn_all_displays_off();
 
-    EXPECT_THAT(active_outputs, Eq(usc::ActiveOutputs{0, 0}));
+    EXPECT_THAT(active_outputs, Eq(lsc::ActiveOutputs{0, 0}));
 }
 
 TEST_F(AMirScreen, support_multiple_handlers)
@@ -201,7 +201,7 @@ TEST_F(AMirScreen, support_multiple_handlers)
     mir_screen->register_active_outputs_handler(this, active_outputs_handler);
     // Use a different object as an owner for additional handler
     mir_screen->register_active_outputs_handler(&display,
-        [&another_handler_called](usc::ActiveOutputs const&)
+        [&another_handler_called](lsc::ActiveOutputs const&)
             { another_handler_called = true; });
 
     EXPECT_TRUE(another_handler_called);

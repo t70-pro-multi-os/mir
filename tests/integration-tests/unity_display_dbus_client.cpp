@@ -19,7 +19,7 @@
 #include "unity_display_dbus_client.h"
 #include "src/dbus_message_handle.h"
 
-namespace ut = usc::test;
+namespace ut = lsc::test;
 
 ut::UnityDisplayDBusClient::UnityDisplayDBusClient(std::string const& address)
     : ut::DBusClient{
@@ -86,12 +86,12 @@ ut::DBusAsyncReply ut::UnityDisplayDBusClient::request_all_properties()
         DBUS_TYPE_INVALID);
 }
 
-usc::DBusMessageHandle ut::UnityDisplayDBusClient::listen_for_properties_changed()
+lsc::DBusMessageHandle ut::UnityDisplayDBusClient::listen_for_properties_changed()
 {
     while (true)
     {
         dbus_connection_read_write(connection, 1);
-        auto msg = usc::DBusMessageHandle{dbus_connection_pop_message(connection)};
+        auto msg = lsc::DBusMessageHandle{dbus_connection_pop_message(connection)};
 
         if (msg && dbus_message_is_signal(msg, "org.freedesktop.DBus.Properties", "PropertiesChanged"))
         {

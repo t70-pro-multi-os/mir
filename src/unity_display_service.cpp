@@ -35,7 +35,7 @@ char const* const dbus_display_path = "/com/canonical/Unity/Display";
 char const* const dbus_display_service_name = "com.canonical.Unity.Display";
 
 void usc_dbus_message_iter_append_active_outputs_variant(
-    DBusMessageIter* iter, usc::ActiveOutputs const& active_outputs)
+    DBusMessageIter* iter, lsc::ActiveOutputs const& active_outputs)
 {
     DBusMessageIter iter_variant;
     dbus_message_iter_open_container(iter, DBUS_TYPE_VARIANT, "(ii)", &iter_variant);
@@ -54,7 +54,7 @@ void usc_dbus_message_iter_append_active_outputs_variant(
 }
 
 void usc_dbus_message_iter_append_active_outputs_dict_entry(
-    DBusMessageIter* iter, usc::ActiveOutputs const& active_outputs)
+    DBusMessageIter* iter, lsc::ActiveOutputs const& active_outputs)
 {
     char const* key = "ActiveOutputs";
     DBusMessageIter iter_entry;
@@ -66,22 +66,22 @@ void usc_dbus_message_iter_append_active_outputs_dict_entry(
     dbus_message_iter_close_container(iter, &iter_entry);
 }
 
-usc::OutputFilter output_filter_from_string(std::string const& filter_str)
+lsc::OutputFilter output_filter_from_string(std::string const& filter_str)
 {
     if (filter_str == "internal")
-        return usc::OutputFilter::internal;
+        return lsc::OutputFilter::internal;
     else if (filter_str == "external")
-        return usc::OutputFilter::external;
+        return lsc::OutputFilter::external;
 
-    return usc::OutputFilter::all;
+    return lsc::OutputFilter::all;
 }
 
 }
 
-usc::UnityDisplayService::UnityDisplayService(
-    std::shared_ptr<usc::DBusEventLoop> const& loop,
+lsc::UnityDisplayService::UnityDisplayService(
+    std::shared_ptr<lsc::DBusEventLoop> const& loop,
     std::string const& address,
-    std::shared_ptr<usc::Screen> const& screen)
+    std::shared_ptr<lsc::Screen> const& screen)
     : screen{screen},
       loop{loop},
       connection{std::make_shared<DBusConnectionHandle>(address.c_str())}
@@ -102,19 +102,19 @@ usc::UnityDisplayService::UnityDisplayService(
         });
 }
 
-usc::UnityDisplayService::~UnityDisplayService()
+lsc::UnityDisplayService::~UnityDisplayService()
 {
     screen->unregister_active_outputs_handler(this);
 }
 
-::DBusHandlerResult usc::UnityDisplayService::handle_dbus_message_thunk(
+::DBusHandlerResult lsc::UnityDisplayService::handle_dbus_message_thunk(
     ::DBusConnection* connection, DBusMessage* message, void* user_data)
 {
-    auto const dbus_display_service = static_cast<usc::UnityDisplayService*>(user_data);
+    auto const dbus_display_service = static_cast<lsc::UnityDisplayService*>(user_data);
     return dbus_display_service->handle_dbus_message(connection, message, user_data);
 }
 
-DBusHandlerResult usc::UnityDisplayService::handle_dbus_message(
+DBusHandlerResult lsc::UnityDisplayService::handle_dbus_message(
     ::DBusConnection* connection, DBusMessage* message, void* user_data)
 {
     ScopedDBusError args_error;
@@ -214,17 +214,17 @@ DBusHandlerResult usc::UnityDisplayService::handle_dbus_message(
     return DBUS_HANDLER_RESULT_HANDLED;
 }
 
-void usc::UnityDisplayService::dbus_TurnOn(std::string const& filter)
+void lsc::UnityDisplayService::dbus_TurnOn(std::string const& filter)
 {
     screen->turn_on(output_filter_from_string(filter));
 }
 
-void usc::UnityDisplayService::dbus_TurnOff(std::string const& filter)
+void lsc::UnityDisplayService::dbus_TurnOff(std::string const& filter)
 {
     screen->turn_off(output_filter_from_string(filter));
 }
 
-void usc::UnityDisplayService::dbus_emit_ActiveOutputs()
+void lsc::UnityDisplayService::dbus_emit_ActiveOutputs()
 {
     DBusMessageHandle signal{
         dbus_message_new_signal(
@@ -256,7 +256,7 @@ void usc::UnityDisplayService::dbus_emit_ActiveOutputs()
     dbus_connection_flush(*connection);
 }
 
-void usc::UnityDisplayService::dbus_properties_Get(DBusMessage* reply, std::string const& property)
+void lsc::UnityDisplayService::dbus_properties_Get(DBusMessage* reply, std::string const& property)
 {
     DBusMessageIter iter;
     dbus_message_iter_init_append(reply, &iter);
@@ -265,7 +265,7 @@ void usc::UnityDisplayService::dbus_properties_Get(DBusMessage* reply, std::stri
         usc_dbus_message_iter_append_active_outputs_variant(&iter, active_outputs);
 }
 
-void usc::UnityDisplayService::dbus_properties_GetAll(DBusMessage* reply)
+void lsc::UnityDisplayService::dbus_properties_GetAll(DBusMessage* reply)
 {
     DBusMessageIter iter;
     dbus_message_iter_init_append(reply, &iter);

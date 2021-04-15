@@ -26,12 +26,12 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
-namespace usc
+namespace lsc
 {
 namespace test
 {
 
-struct MockScreen : usc::Screen
+struct MockScreen : lsc::Screen
 {
     MOCK_METHOD1(turn_on, void(OutputFilter));
     MOCK_METHOD1(turn_off, void(OutputFilter));

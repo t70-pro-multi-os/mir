@@ -33,9 +33,9 @@ char const* const dbus_input_service_name = "com.canonical.Unity.Input";
 
 }
 
-usc::UnityInputService::UnityInputService(std::shared_ptr<usc::DBusEventLoop> const& loop,
+lsc::UnityInputService::UnityInputService(std::shared_ptr<lsc::DBusEventLoop> const& loop,
                                           std::string const& address,
-                                          std::shared_ptr<usc::InputConfiguration> const& input_config)
+                                          std::shared_ptr<lsc::InputConfiguration> const& input_config)
     : loop{loop}, connection{std::make_shared<DBusConnectionHandle>(address.c_str())}, input_config{input_config}
 {
     loop->add_connection(connection);
@@ -43,14 +43,14 @@ usc::UnityInputService::UnityInputService(std::shared_ptr<usc::DBusEventLoop> co
     connection->add_filter(handle_dbus_message_thunk, this);
 }
 
-::DBusHandlerResult usc::UnityInputService::handle_dbus_message_thunk(
+::DBusHandlerResult lsc::UnityInputService::handle_dbus_message_thunk(
     ::DBusConnection* connection, DBusMessage* message, void* user_data)
 {
-    auto const dbus_input_service = static_cast<usc::UnityInputService*>(user_data);
+    auto const dbus_input_service = static_cast<lsc::UnityInputService*>(user_data);
     return dbus_input_service->handle_dbus_message(connection, message, user_data);
 }
 
-void usc::UnityInputService::handle_message(DBusMessage* message, void (usc::InputConfiguration::* method)(bool))
+void lsc::UnityInputService::handle_message(DBusMessage* message, void (lsc::InputConfiguration::* method)(bool))
 {
     ScopedDBusError args_error;
     dbus_bool_t flag{true};
@@ -66,7 +66,7 @@ void usc::UnityInputService::handle_message(DBusMessage* message, void (usc::Inp
     }
 }
 
-void usc::UnityInputService::handle_message(DBusMessage* message, void (usc::InputConfiguration::* method)(double))
+void lsc::UnityInputService::handle_message(DBusMessage* message, void (lsc::InputConfiguration::* method)(double))
 {
     ScopedDBusError args_error;
     double value{true};
@@ -82,7 +82,7 @@ void usc::UnityInputService::handle_message(DBusMessage* message, void (usc::Inp
     }
 }
 
-void usc::UnityInputService::handle_message(DBusMessage* message, void (usc::InputConfiguration::* method)(int32_t))
+void lsc::UnityInputService::handle_message(DBusMessage* message, void (lsc::InputConfiguration::* method)(int32_t))
 {
     ScopedDBusError args_error;
     int32_t value{true};
@@ -98,7 +98,7 @@ void usc::UnityInputService::handle_message(DBusMessage* message, void (usc::Inp
     }
 }
 
-DBusHandlerResult usc::UnityInputService::handle_dbus_message(
+DBusHandlerResult lsc::UnityInputService::handle_dbus_message(
     ::DBusConnection* connection, DBusMessage* message, void* user_data)
 {
     ScopedDBusError args_error;

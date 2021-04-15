@@ -73,14 +73,14 @@ bool check_blacklist(
 
 }
 
-usc::SystemCompositor::SystemCompositor(
+lsc::SystemCompositor::SystemCompositor(
     std::shared_ptr<Server> const& server)
     : server{server},
       spinner{server->the_spinner()}
 {
 }
 
-void usc::SystemCompositor::run()
+void lsc::SystemCompositor::run()
 {
     if (server->show_version())
     {

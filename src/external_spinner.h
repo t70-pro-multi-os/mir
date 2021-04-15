@@ -25,7 +25,7 @@
 #include <sys/types.h>
 #include <mutex>
 
-namespace usc
+namespace lsc
 {
 
 class ExternalSpinner : public Spinner

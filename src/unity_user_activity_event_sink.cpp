@@ -25,14 +25,14 @@ char const* const unity_user_activity_path = "/com/canonical/Unity/UserActivity"
 char const* const unity_user_activity_iface = "com.canonical.Unity.UserActivity";
 }
 
-usc::UnityUserActivityEventSink::UnityUserActivityEventSink(
+lsc::UnityUserActivityEventSink::UnityUserActivityEventSink(
     std::string const& dbus_address)
     : dbus_connection{dbus_address}
 {
     dbus_connection.request_name(unity_user_activity_name);
 }
 
-void usc::UnityUserActivityEventSink::notify_activity_changing_power_state()
+void lsc::UnityUserActivityEventSink::notify_activity_changing_power_state()
 {
     int const changing_power_state =
         static_cast<int>(UnityUserActivityType::changing_power_state);
@@ -49,7 +49,7 @@ void usc::UnityUserActivityEventSink::notify_activity_changing_power_state()
     dbus_connection_flush(dbus_connection);
 }
 
-void usc::UnityUserActivityEventSink::notify_activity_extending_power_state()
+void lsc::UnityUserActivityEventSink::notify_activity_extending_power_state()
 {
     int const extending_power_state =
         static_cast<int>(UnityUserActivityType::extending_power_state);

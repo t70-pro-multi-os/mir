@@ -16,7 +16,7 @@
 
 #include "steady_clock.h"
 
-mir::time::Timestamp usc::SteadyClock::now() const
+mir::time::Timestamp lsc::SteadyClock::now() const
 {
     return clock.now();
 }

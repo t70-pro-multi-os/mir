@@ -22,7 +22,7 @@
 #include <dbus/dbus.h>
 #include <cstdarg>
 
-namespace usc
+namespace lsc
 {
 
 class DBusMessageHandle

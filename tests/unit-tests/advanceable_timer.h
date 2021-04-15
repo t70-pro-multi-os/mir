@@ -31,7 +31,7 @@ namespace detail
 class AdvanceableAlarm;
 }
 
-class AdvanceableTimer : public mir::time::AlarmFactory, public usc::Clock
+class AdvanceableTimer : public mir::time::AlarmFactory, public lsc::Clock
 {
 public:
     // mir::time::AlarmFactory
@@ -40,7 +40,7 @@ public:
     std::unique_ptr<mir::time::Alarm> create_alarm(
         std::unique_ptr<mir::LockableCallback> callback) override;
 
-    // usc::Clock
+    // lsc::Clock
     mir::time::Timestamp now() const override;
 
     void advance_by(std::chrono::milliseconds advance);

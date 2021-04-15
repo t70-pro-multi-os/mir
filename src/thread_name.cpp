@@ -23,7 +23,7 @@
 #endif
 #include <pthread.h>
 
-void usc::set_thread_name(std::string const& name)
+void lsc::set_thread_name(std::string const& name)
 {
     static size_t const max_name_len = 15;
     auto const proper_name = name.substr(0, max_name_len);

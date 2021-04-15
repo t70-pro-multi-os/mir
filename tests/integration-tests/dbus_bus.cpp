@@ -24,10 +24,10 @@
 
 #include <csignal>
 
-usc::test::DBusBus::DBusBus()
+lsc::test::DBusBus::DBusBus()
     : pid{0}
 {
-    auto launch = usc::test::run_command(
+    auto launch = lsc::test::run_command(
         "dbus-daemon --session --print-address=1 --print-pid=1 --fork");
     std::stringstream ss{launch};
 
@@ -41,12 +41,12 @@ usc::test::DBusBus::DBusBus()
         throw std::runtime_error("Failed to get dbus bus pid");
 }
 
-usc::test::DBusBus::~DBusBus()
+lsc::test::DBusBus::~DBusBus()
 {
     kill(pid, SIGTERM);
 }
 
-std::string usc::test::DBusBus::address()
+std::string lsc::test::DBusBus::address()
 {
     return address_;
 }

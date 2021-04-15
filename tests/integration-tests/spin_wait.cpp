@@ -20,7 +20,7 @@
 
 #include <thread>
 
-bool usc::test::spin_wait_for_condition_or_timeout(
+bool lsc::test::spin_wait_for_condition_or_timeout(
     std::function<bool()> const& condition,
     std::chrono::milliseconds timeout,
     std::chrono::milliseconds spin_period)

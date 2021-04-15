@@ -18,7 +18,7 @@
 
 #include "unity_input_dbus_client.h"
 
-namespace ut = usc::test;
+namespace ut = lsc::test;
 
 ut::UnityInputDBusClient::UnityInputDBusClient(std::string const& address)
     : ut::DBusClient{

@@ -25,7 +25,7 @@
 
 #include <dbus/dbus.h>
 
-namespace usc
+namespace lsc
 {
 class DBusMessageHandle;
 
@@ -43,7 +43,7 @@ public:
 
     ~DBusAsyncReply();
 
-    usc::DBusMessageHandle get();
+    lsc::DBusMessageHandle get();
 
 protected:
     void throw_on_error_reply(::DBusMessage* reply);
@@ -101,7 +101,7 @@ public:
 protected:
     DBusPendingCall* invoke_with_pending(
         char const* interface, char const* method, int first_arg_type, ...);
-    usc::DBusConnectionHandle connection;
+    lsc::DBusConnectionHandle connection;
     std::string const destination;
     std::string const path;
     std::string const interface;

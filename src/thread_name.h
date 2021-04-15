@@ -21,7 +21,7 @@
 
 #include <string>
 
-namespace usc
+namespace lsc
 {
 void set_thread_name(std::string const& name);
 }

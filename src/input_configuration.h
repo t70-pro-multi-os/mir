@@ -19,7 +19,7 @@
 
 #include <cstdint>
 
-namespace usc
+namespace lsc
 {
 class InputConfiguration
 {

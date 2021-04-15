@@ -25,7 +25,7 @@
 
 #include <future>
 
-namespace ut = usc::test;
+namespace ut = lsc::test;
 
 namespace
 {
@@ -39,12 +39,12 @@ struct AUnityUserActivityEventSink : testing::Test
             "interface='com.canonical.Unity.UserActivity'");
     }
 
-    usc::DBusMessageHandle listen_for_user_activity_signal()
+    lsc::DBusMessageHandle listen_for_user_activity_signal()
     {
         while (true)
         {
             dbus_connection_read_write(connection, 1);
-            auto msg = usc::DBusMessageHandle{dbus_connection_pop_message(connection)};
+            auto msg = lsc::DBusMessageHandle{dbus_connection_pop_message(connection)};
 
             if (msg && dbus_message_is_signal(msg, unity_power_button_iface, "Activity"))
             {
@@ -55,8 +55,8 @@ struct AUnityUserActivityEventSink : testing::Test
     }
 
     ut::DBusBus bus;
-    usc::UnityUserActivityEventSink sink{bus.address()};
-    usc::DBusConnectionHandle connection{bus.address().c_str()};
+    lsc::UnityUserActivityEventSink sink{bus.address()};
+    lsc::DBusConnectionHandle connection{bus.address().c_str()};
 
     char const* const unity_power_button_iface = "com.canonical.Unity.UserActivity";
 };
@@ -77,7 +77,7 @@ TEST_F(AUnityUserActivityEventSink, sends_activity_changing_power_state_signal)
         DBUS_TYPE_INT32, &type,
         DBUS_TYPE_INVALID);
 
-    EXPECT_EQ(static_cast<int32_t>(usc::UnityUserActivityType::changing_power_state), type);
+    EXPECT_EQ(static_cast<int32_t>(lsc::UnityUserActivityType::changing_power_state), type);
 }
 
 TEST_F(AUnityUserActivityEventSink, sends_activity_extending_power_state_signal)
@@ -94,6 +94,6 @@ TEST_F(AUnityUserActivityEventSink, sends_activity_extending_power_state_signal)
         DBUS_TYPE_INT32, &type,
         DBUS_TYPE_INVALID);
 
-    EXPECT_EQ(static_cast<int32_t>(usc::UnityUserActivityType::extending_power_state), type);
+    EXPECT_EQ(static_cast<int32_t>(lsc::UnityUserActivityType::extending_power_state), type);
 }
 

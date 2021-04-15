@@ -36,13 +36,13 @@ using namespace std::chrono_literals;
 namespace
 {
 
-struct MockPowerButtonEventSink : usc::PowerButtonEventSink
+struct MockPowerButtonEventSink : lsc::PowerButtonEventSink
 {
     MOCK_METHOD0(notify_press, void());
     MOCK_METHOD0(notify_release, void());
 };
 
-struct MockUserActivityEventSink : usc::UserActivityEventSink
+struct MockUserActivityEventSink : lsc::UserActivityEventSink
 {
     MOCK_METHOD0(notify_activity_changing_power_state, void());
     MOCK_METHOD0(notify_activity_extending_power_state, void());
@@ -151,10 +151,10 @@ struct AScreenEventHandler : testing::Test
     AdvanceableTimer timer;
     NiceMock<MockPowerButtonEventSink> mock_power_button_event_sink;
     NiceMock<MockUserActivityEventSink> mock_user_activity_event_sink;
-    usc::ScreenEventHandler screen_event_handler{
-        usc::test::fake_shared(mock_power_button_event_sink),
-        usc::test::fake_shared(mock_user_activity_event_sink),
-        usc::test::fake_shared(timer)};
+    lsc::ScreenEventHandler screen_event_handler{
+        lsc::test::fake_shared(mock_power_button_event_sink),
+        lsc::test::fake_shared(mock_user_activity_event_sink),
+        lsc::test::fake_shared(timer)};
 };
 
 }

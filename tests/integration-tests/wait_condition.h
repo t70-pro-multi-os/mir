@@ -25,7 +25,7 @@
 #include <mutex>
 #include <condition_variable>
 
-namespace usc
+namespace lsc
 {
 namespace test
 {

@@ -28,7 +28,7 @@
 #include <mutex>
 #include <future>
 
-namespace usc
+namespace lsc
 {
 class DBusConnectionHandle;
 

@@ -24,14 +24,14 @@ char const* const unity_power_button_path = "/com/canonical/Unity/PowerButton";
 char const* const unity_power_button_iface = "com.canonical.Unity.PowerButton";
 }
 
-usc::UnityPowerButtonEventSink::UnityPowerButtonEventSink(
+lsc::UnityPowerButtonEventSink::UnityPowerButtonEventSink(
     std::string const& dbus_address)
     : dbus_connection{dbus_address}
 {
     dbus_connection.request_name(unity_power_button_name);
 }
 
-void usc::UnityPowerButtonEventSink::notify_press()
+void lsc::UnityPowerButtonEventSink::notify_press()
 {
     DBusMessageHandle signal{
         dbus_message_new_signal(
@@ -43,7 +43,7 @@ void usc::UnityPowerButtonEventSink::notify_press()
     dbus_connection_flush(dbus_connection);
 }
 
-void usc::UnityPowerButtonEventSink::notify_release()
+void lsc::UnityPowerButtonEventSink::notify_release()
 {
     DBusMessageHandle signal{
         dbus_message_new_signal(

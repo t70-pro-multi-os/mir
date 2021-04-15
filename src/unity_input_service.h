@@ -23,7 +23,7 @@
 #include "dbus_connection_handle.h"
 #include <memory>
 
-namespace usc
+namespace lsc
 {
 class DBusEventLoop;
 class InputConfiguration;
@@ -32,9 +32,9 @@ class UnityInputService
 {
 public:
     UnityInputService(
-        std::shared_ptr<usc::DBusEventLoop> const& loop,
+        std::shared_ptr<lsc::DBusEventLoop> const& loop,
         std::string const& address,
-        std::shared_ptr<usc::InputConfiguration> const& input_config);
+        std::shared_ptr<lsc::InputConfiguration> const& input_config);
 
 private:
     static ::DBusHandlerResult handle_dbus_message_thunk(
@@ -42,13 +42,13 @@ private:
     ::DBusHandlerResult handle_dbus_message(
         DBusConnection* connection, DBusMessage* message, void* user_data);
 
-    void handle_message(DBusMessage* message, void (usc::InputConfiguration::* method)(bool));
-    void handle_message(DBusMessage* message, void (usc::InputConfiguration::* method)(int32_t));
-    void handle_message(DBusMessage* message, void (usc::InputConfiguration::* method)(double));
+    void handle_message(DBusMessage* message, void (lsc::InputConfiguration::* method)(bool));
+    void handle_message(DBusMessage* message, void (lsc::InputConfiguration::* method)(int32_t));
+    void handle_message(DBusMessage* message, void (lsc::InputConfiguration::* method)(double));
 
-    std::shared_ptr<usc::DBusEventLoop> const loop;
-    std::shared_ptr<usc::DBusConnectionHandle> connection;
-    std::shared_ptr<usc::InputConfiguration> const input_config;
+    std::shared_ptr<lsc::DBusEventLoop> const loop;
+    std::shared_ptr<lsc::DBusConnectionHandle> connection;
+    std::shared_ptr<lsc::InputConfiguration> const input_config;
 };
 
 }

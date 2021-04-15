@@ -27,7 +27,7 @@
 #include <map>
 #include <mutex>
 
-namespace usc
+namespace lsc
 {
 class Spinner;
 class Screen;

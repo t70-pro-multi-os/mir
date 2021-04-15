@@ -33,7 +33,7 @@ void wait_for_child(int)
 
 }
 
-usc::ExternalSpinner::ExternalSpinner(
+lsc::ExternalSpinner::ExternalSpinner(
     std::string const& executable,
     std::string const& mir_socket)
     : executable{executable},
@@ -47,12 +47,12 @@ usc::ExternalSpinner::ExternalSpinner(
     sigaction(SIGCHLD, &sa, nullptr);
 }
 
-usc::ExternalSpinner::~ExternalSpinner()
+lsc::ExternalSpinner::~ExternalSpinner()
 {
     kill();
 }
 
-void usc::ExternalSpinner::ensure_running()
+void lsc::ExternalSpinner::ensure_running()
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -71,7 +71,7 @@ void usc::ExternalSpinner::ensure_running()
     }
 }
 
-void usc::ExternalSpinner::kill()
+void lsc::ExternalSpinner::kill()
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -82,7 +82,7 @@ void usc::ExternalSpinner::kill()
     }
 }
 
-pid_t usc::ExternalSpinner::pid()
+pid_t lsc::ExternalSpinner::pid()
 {
     std::lock_guard<std::mutex> lock{mutex};
 

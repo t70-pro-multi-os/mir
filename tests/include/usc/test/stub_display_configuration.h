@@ -19,7 +19,7 @@
 
 #include <mir/graphics/display_configuration.h>
 
-namespace usc
+namespace lsc
 {
 namespace test
 {

@@ -17,7 +17,7 @@
 #ifndef USC_USER_ACTIVITY_EVENT_SINK_H_
 #define USC_USER_ACTIVITY_EVENT_SINK_H_
 
-namespace usc
+namespace lsc
 {
 
 class UserActivityEventSink

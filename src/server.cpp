@@ -152,7 +152,7 @@ const char* const dm_stub = "debug-without-dm";
 const char* const dm_stub_active = "debug-active-session-name";
 }
 
-usc::Server::Server(int argc, char** argv)
+lsc::Server::Server(int argc, char** argv)
 {
     add_configuration_option(dm_from_fd, "File descriptor of read end of pipe from display manager [int]",
         mir::OptionType::integer);
@@ -209,7 +209,7 @@ usc::Server::Server(int argc, char** argv)
     apply_settings();
 }
 
-std::shared_ptr<usc::Spinner> usc::Server::the_spinner()
+std::shared_ptr<lsc::Spinner> lsc::Server::the_spinner()
 {
     return spinner(
         [this]
@@ -220,7 +220,7 @@ std::shared_ptr<usc::Spinner> usc::Server::the_spinner()
         });
 }
 
-std::shared_ptr<usc::SessionSwitcher> usc::Server::the_session_switcher()
+std::shared_ptr<lsc::SessionSwitcher> lsc::Server::the_session_switcher()
 {
     return session_switcher(
         [this]
@@ -230,17 +230,17 @@ std::shared_ptr<usc::SessionSwitcher> usc::Server::the_session_switcher()
         });
 }
 
-std::shared_ptr<usc::DMMessageHandler> usc::Server::the_dm_message_handler()
+std::shared_ptr<lsc::DMMessageHandler> lsc::Server::the_dm_message_handler()
 {
     return the_session_switcher();
 }
 
 namespace
 {
-struct NullDMMessageHandler : usc::DMConnection
+struct NullDMMessageHandler : lsc::DMConnection
 {
     explicit NullDMMessageHandler(
-        std::shared_ptr<usc::DMMessageHandler> const& dm_message_handler,
+        std::shared_ptr<lsc::DMMessageHandler> const& dm_message_handler,
         std::string const& client_name) :
         dm_message_handler{dm_message_handler},
         client_name{client_name}
@@ -253,15 +253,15 @@ struct NullDMMessageHandler : usc::DMConnection
         dm_message_handler->set_active_session(client_name);
     };
 
-    std::shared_ptr<usc::DMMessageHandler> const dm_message_handler;
+    std::shared_ptr<lsc::DMMessageHandler> const dm_message_handler;
     std::string const client_name;
 };
 }
 
-std::shared_ptr<usc::DMConnection> usc::Server::the_dm_connection()
+std::shared_ptr<lsc::DMConnection> lsc::Server::the_dm_connection()
 {
     return dm_connection(
-        [this]() -> std::shared_ptr<usc::DMConnection>
+        [this]() -> std::shared_ptr<lsc::DMConnection>
         {
             if (the_options()->is_set(dm_from_fd) && the_options()->is_set(dm_to_fd))
             {
@@ -281,7 +281,7 @@ std::shared_ptr<usc::DMConnection> usc::Server::the_dm_connection()
         });
 }
 
-std::shared_ptr<usc::InputConfiguration> usc::Server::the_input_configuration()
+std::shared_ptr<lsc::InputConfiguration> lsc::Server::the_input_configuration()
 {
     return input_configuration(
         [this]
@@ -290,7 +290,7 @@ std::shared_ptr<usc::InputConfiguration> usc::Server::the_input_configuration()
         });
 }
 
-std::shared_ptr<usc::Screen> usc::Server::the_screen()
+std::shared_ptr<lsc::Screen> lsc::Server::the_screen()
 {
     return screen(
         [this]
@@ -308,7 +308,7 @@ std::shared_ptr<usc::Screen> usc::Server::the_screen()
         });
 }
 
-std::shared_ptr<mi::EventFilter> usc::Server::the_screen_event_handler()
+std::shared_ptr<mi::EventFilter> lsc::Server::the_screen_event_handler()
 {
     return screen_event_handler(
         [this]
@@ -320,7 +320,7 @@ std::shared_ptr<mi::EventFilter> usc::Server::the_screen_event_handler()
         });
 }
 
-std::shared_ptr<usc::Clock> usc::Server::the_clock()
+std::shared_ptr<lsc::Clock> lsc::Server::the_clock()
 {
     return clock(
         [this]
@@ -329,7 +329,7 @@ std::shared_ptr<usc::Clock> usc::Server::the_clock()
         });
 }
 
-std::shared_ptr<usc::DBusEventLoop> usc::Server::the_dbus_event_loop()
+std::shared_ptr<lsc::DBusEventLoop> lsc::Server::the_dbus_event_loop()
 {
     return dbus_loop(
         [this]
@@ -339,7 +339,7 @@ std::shared_ptr<usc::DBusEventLoop> usc::Server::the_dbus_event_loop()
 
 }
 
-std::shared_ptr<usc::DBusConnectionThread> usc::Server::the_dbus_connection_thread()
+std::shared_ptr<lsc::DBusConnectionThread> lsc::Server::the_dbus_connection_thread()
 {
     return dbus_thread(
         [this]
@@ -348,7 +348,7 @@ std::shared_ptr<usc::DBusConnectionThread> usc::Server::the_dbus_connection_thre
         });
 }
 
-std::shared_ptr<usc::UnityDisplayService> usc::Server::the_unity_display_service()
+std::shared_ptr<lsc::UnityDisplayService> lsc::Server::the_unity_display_service()
 {
     return unity_display_service(
         [this]
@@ -360,7 +360,7 @@ std::shared_ptr<usc::UnityDisplayService> usc::Server::the_unity_display_service
         });
 }
 
-std::shared_ptr<usc::PowerButtonEventSink> usc::Server::the_power_button_event_sink()
+std::shared_ptr<lsc::PowerButtonEventSink> lsc::Server::the_power_button_event_sink()
 {
     return power_button_event_sink(
         [this]
@@ -369,7 +369,7 @@ std::shared_ptr<usc::PowerButtonEventSink> usc::Server::the_power_button_event_s
         });
 }
 
-std::shared_ptr<usc::UserActivityEventSink> usc::Server::the_user_activity_event_sink()
+std::shared_ptr<lsc::UserActivityEventSink> lsc::Server::the_user_activity_event_sink()
 {
     return user_activity_event_sink(
         [this]
@@ -378,7 +378,7 @@ std::shared_ptr<usc::UserActivityEventSink> usc::Server::the_user_activity_event
         });
 }
 
-std::shared_ptr<usc::UnityInputService> usc::Server::the_unity_input_service()
+std::shared_ptr<lsc::UnityInputService> lsc::Server::the_unity_input_service()
 {
     return unity_input_service(
         [this]
@@ -390,7 +390,7 @@ std::shared_ptr<usc::UnityInputService> usc::Server::the_unity_input_service()
         });
 }
 
-std::string usc::Server::dbus_bus_address()
+std::string lsc::Server::dbus_bus_address()
 {
     static char const* const default_bus_address{"unix:path=/var/run/dbus/system_bus_socket"};
 

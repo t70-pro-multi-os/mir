@@ -20,7 +20,7 @@
 #include "user_activity_event_sink.h"
 #include "dbus_connection_handle.h"
 
-namespace usc
+namespace lsc
 {
 
 class UnityUserActivityEventSink : public UserActivityEventSink

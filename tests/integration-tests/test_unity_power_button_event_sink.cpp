@@ -24,7 +24,7 @@
 
 #include <future>
 
-namespace ut = usc::test;
+namespace ut = lsc::test;
 
 namespace
 {
@@ -38,12 +38,12 @@ struct AUnityPowerButtonEventSink : testing::Test
             "interface='com.canonical.Unity.PowerButton'");
     }
 
-    usc::DBusMessageHandle listen_for_power_button_signal(char const* name)
+    lsc::DBusMessageHandle listen_for_power_button_signal(char const* name)
     {
         while (true)
         {
             dbus_connection_read_write(connection, 1);
-            auto msg = usc::DBusMessageHandle{dbus_connection_pop_message(connection)};
+            auto msg = lsc::DBusMessageHandle{dbus_connection_pop_message(connection)};
 
             if (msg && dbus_message_is_signal(msg, unity_power_button_iface, name))
             {
@@ -54,8 +54,8 @@ struct AUnityPowerButtonEventSink : testing::Test
     }
 
     ut::DBusBus bus;
-    usc::UnityPowerButtonEventSink sink{bus.address()};
-    usc::DBusConnectionHandle connection{bus.address().c_str()};
+    lsc::UnityPowerButtonEventSink sink{bus.address()};
+    lsc::DBusConnectionHandle connection{bus.address().c_str()};
 
     char const* const unity_power_button_iface = "com.canonical.Unity.PowerButton";
 };
