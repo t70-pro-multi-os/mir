@@ -121,7 +121,7 @@ struct AnExternalSpinner : testing::Test
             timeout);
     }
 
-    std::string const spinner_cmd{executable_path() + "/usc_test_helper_wait_for_signal"};
+    std::string const spinner_cmd{executable_path() + "/lsc_test_helper_wait_for_signal"};
     std::string const mir_socket{"usc_mir_socket"};
     std::chrono::milliseconds const timeout{3000};
     usc::ExternalSpinner spinner{spinner_cmd, mir_socket};

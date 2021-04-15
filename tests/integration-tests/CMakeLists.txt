@@ -22,12 +22,12 @@ include_directories(
 )
 
 add_executable(
-  usc_test_helper_wait_for_signal
-  usc_test_helper_wait_for_signal.c
+  lsc_test_helper_wait_for_signal
+  lsc_test_helper_wait_for_signal.c
 )
 
 add_executable(
-  usc_integration_tests
+  lsc_integration_tests
 
   run_command.cpp
   dbus_bus.cpp
@@ -45,17 +45,17 @@ add_executable(
 )
 
 target_link_libraries(
-   usc_integration_tests
+   lsc_integration_tests
 
    lsc
    ${GTEST_BOTH_LIBRARIES}
    ${GMOCK_LIBRARIES}
 )
 
-add_test(usc_integration_tests ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/usc_integration_tests)
+add_test(lsc_integration_tests ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lsc_integration_tests)
 
-add_dependencies(usc_integration_tests GMock)
-add_dependencies(usc_integration_tests usc_test_helper_wait_for_signal)
+add_dependencies(lsc_integration_tests GMock)
+add_dependencies(lsc_integration_tests lsc_test_helper_wait_for_signal)
 
-install(TARGETS usc_integration_tests usc_test_helper_wait_for_signal
+install(TARGETS lsc_integration_tests lsc_test_helper_wait_for_signal
         RUNTIME DESTINATION bin)
