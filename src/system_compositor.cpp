@@ -114,13 +114,13 @@ void lsc::SystemCompositor::run()
 
             dm_connection->start();
             screen = server->the_screen();
-            unity_display_service = server->the_unity_display_service();
+            lsc_display_service = server->the_lsc_display_service();
             screen_event_handler = server->the_screen_event_handler();
 
             auto composite_filter = server->the_composite_event_filter();
             composite_filter->append(screen_event_handler);
 
-            unity_input_service = server->the_unity_input_service();
+            lsc_input_service = server->the_lsc_input_service();
             dbus_service_thread = server->the_dbus_connection_thread();
         });
 

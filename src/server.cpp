@@ -28,10 +28,10 @@
 #include "mir_screen.h"
 #include "mir_input_configuration.h"
 #include "screen_event_handler.h"
-#include "unity_display_service.h"
-#include "unity_input_service.h"
-#include "unity_power_button_event_sink.h"
-#include "unity_user_activity_event_sink.h"
+#include "lsc_display_service.h"
+#include "lsc_input_service.h"
+#include "lsc_power_button_event_sink.h"
+#include "lsc_user_activity_event_sink.h"
 #include "dbus_connection_thread.h"
 #include "dbus_event_loop.h"
 #include "display_configuration_policy.h"
@@ -348,12 +348,12 @@ std::shared_ptr<lsc::DBusConnectionThread> lsc::Server::the_dbus_connection_thre
         });
 }
 
-std::shared_ptr<lsc::UnityDisplayService> lsc::Server::the_unity_display_service()
+std::shared_ptr<lsc::LscDisplayService> lsc::Server::the_lsc_display_service()
 {
-    return unity_display_service(
+    return lsc_display_service(
         [this]
         {
-            return std::make_shared<UnityDisplayService>(
+            return std::make_shared<LscDisplayService>(
                     the_dbus_event_loop(),
                     dbus_bus_address(),
                     the_screen());
@@ -365,7 +365,7 @@ std::shared_ptr<lsc::PowerButtonEventSink> lsc::Server::the_power_button_event_s
     return power_button_event_sink(
         [this]
         {
-            return std::make_shared<UnityPowerButtonEventSink>(dbus_bus_address());
+            return std::make_shared<LscPowerButtonEventSink>(dbus_bus_address());
         });
 }
 
@@ -374,16 +374,16 @@ std::shared_ptr<lsc::UserActivityEventSink> lsc::Server::the_user_activity_event
     return user_activity_event_sink(
         [this]
         {
-            return std::make_shared<UnityUserActivityEventSink>(dbus_bus_address());
+            return std::make_shared<LscUserActivityEventSink>(dbus_bus_address());
         });
 }
 
-std::shared_ptr<lsc::UnityInputService> lsc::Server::the_unity_input_service()
+std::shared_ptr<lsc::LscInputService> lsc::Server::the_lsc_input_service()
 {
-    return unity_input_service(
+    return lsc_input_service(
         [this]
         {
-            return std::make_shared<UnityInputService>(
+            return std::make_shared<LscInputService>(
                     the_dbus_event_loop(),
                     dbus_bus_address(),
                     the_input_configuration());

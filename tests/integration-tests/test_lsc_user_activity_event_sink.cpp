@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "src/unity_user_activity_event_sink.h"
-#include "src/unity_user_activity_type.h"
+#include "src/lsc_user_activity_event_sink.h"
+#include "src/lsc_user_activity_type.h"
 #include "src/dbus_connection_handle.h"
 #include "src/dbus_message_handle.h"
 
@@ -30,9 +30,9 @@ namespace lt = lsc::test;
 namespace
 {
 
-struct AUnityUserActivityEventSink : testing::Test
+struct ALscUserActivityEventSink : testing::Test
 {
-    AUnityUserActivityEventSink()
+    ALscUserActivityEventSink()
     {
         connection.add_match(
             "type='signal',"
@@ -46,7 +46,7 @@ struct AUnityUserActivityEventSink : testing::Test
             dbus_connection_read_write(connection, 1);
             auto msg = lsc::DBusMessageHandle{dbus_connection_pop_message(connection)};
 
-            if (msg && dbus_message_is_signal(msg, unity_power_button_iface, "Activity"))
+            if (msg && dbus_message_is_signal(msg, lsc_power_button_iface, "Activity"))
             {
                 return msg;
             }
@@ -55,15 +55,15 @@ struct AUnityUserActivityEventSink : testing::Test
     }
 
     lt::DBusBus bus;
-    lsc::UnityUserActivityEventSink sink{bus.address()};
+    lsc::LscUserActivityEventSink sink{bus.address()};
     lsc::DBusConnectionHandle connection{bus.address().c_str()};
 
-    char const* const unity_power_button_iface = "com.lomiri.SystemCompositor.UserActivity";
+    char const* const lsc_power_button_iface = "com.lomiri.SystemCompositor.UserActivity";
 };
 
 }
 
-TEST_F(AUnityUserActivityEventSink, sends_activity_changing_power_state_signal)
+TEST_F(ALscUserActivityEventSink, sends_activity_changing_power_state_signal)
 {
      auto async_message = std::async(std::launch::async,
         [&] { return listen_for_user_activity_signal(); });
@@ -77,10 +77,10 @@ TEST_F(AUnityUserActivityEventSink, sends_activity_changing_power_state_signal)
         DBUS_TYPE_INT32, &type,
         DBUS_TYPE_INVALID);
 
-    EXPECT_EQ(static_cast<int32_t>(lsc::UnityUserActivityType::changing_power_state), type);
+    EXPECT_EQ(static_cast<int32_t>(lsc::LscUserActivityType::changing_power_state), type);
 }
 
-TEST_F(AUnityUserActivityEventSink, sends_activity_extending_power_state_signal)
+TEST_F(ALscUserActivityEventSink, sends_activity_extending_power_state_signal)
 {
      auto async_message = std::async(std::launch::async,
         [&] { return listen_for_user_activity_signal(); });
@@ -94,6 +94,6 @@ TEST_F(AUnityUserActivityEventSink, sends_activity_extending_power_state_signal)
         DBUS_TYPE_INT32, &type,
         DBUS_TYPE_INVALID);
 
-    EXPECT_EQ(static_cast<int32_t>(lsc::UnityUserActivityType::extending_power_state), type);
+    EXPECT_EQ(static_cast<int32_t>(lsc::LscUserActivityType::extending_power_state), type);
 }
 

@@ -14,41 +14,41 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "unity_power_button_event_sink.h"
+#include "lsc_power_button_event_sink.h"
 #include "dbus_message_handle.h"
 
 namespace
 {
-char const* const unity_power_button_name = "com.lomiri.SystemCompositor.PowerButton";
-char const* const unity_power_button_path = "/com/lomiri/SystemCompositor/PowerButton";
-char const* const unity_power_button_iface = "com.lomiri.SystemCompositor.PowerButton";
+char const* const lsc_power_button_name = "com.lomiri.SystemCompositor.PowerButton";
+char const* const lsc_power_button_path = "/com/lomiri/SystemCompositor/PowerButton";
+char const* const lsc_power_button_iface = "com.lomiri.SystemCompositor.PowerButton";
 }
 
-lsc::UnityPowerButtonEventSink::UnityPowerButtonEventSink(
+lsc::LscPowerButtonEventSink::LscPowerButtonEventSink(
     std::string const& dbus_address)
     : dbus_connection{dbus_address}
 {
-    dbus_connection.request_name(unity_power_button_name);
+    dbus_connection.request_name(lsc_power_button_name);
 }
 
-void lsc::UnityPowerButtonEventSink::notify_press()
+void lsc::LscPowerButtonEventSink::notify_press()
 {
     DBusMessageHandle signal{
         dbus_message_new_signal(
-            unity_power_button_path,
-            unity_power_button_iface,
+            lsc_power_button_path,
+            lsc_power_button_iface,
             "Press")};
 
     dbus_connection_send(dbus_connection, signal, nullptr);
     dbus_connection_flush(dbus_connection);
 }
 
-void lsc::UnityPowerButtonEventSink::notify_release()
+void lsc::LscPowerButtonEventSink::notify_release()
 {
     DBusMessageHandle signal{
         dbus_message_new_signal(
-            unity_power_button_path,
-            unity_power_button_iface,
+            lsc_power_button_path,
+            lsc_power_button_iface,
             "Release")};
 
     dbus_connection_send(dbus_connection, signal, nullptr);

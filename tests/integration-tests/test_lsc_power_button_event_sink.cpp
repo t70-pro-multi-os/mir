@@ -14,7 +14,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "src/unity_power_button_event_sink.h"
+#include "src/lsc_power_button_event_sink.h"
 #include "src/dbus_connection_handle.h"
 #include "src/dbus_message_handle.h"
 
@@ -29,9 +29,9 @@ namespace lt = lsc::test;
 namespace
 {
 
-struct AUnityPowerButtonEventSink : testing::Test
+struct ALscPowerButtonEventSink : testing::Test
 {
-    AUnityPowerButtonEventSink()
+    ALscPowerButtonEventSink()
     {
         connection.add_match(
             "type='signal',"
@@ -45,7 +45,7 @@ struct AUnityPowerButtonEventSink : testing::Test
             dbus_connection_read_write(connection, 1);
             auto msg = lsc::DBusMessageHandle{dbus_connection_pop_message(connection)};
 
-            if (msg && dbus_message_is_signal(msg, unity_power_button_iface, name))
+            if (msg && dbus_message_is_signal(msg, lsc_power_button_iface, name))
             {
                 return msg;
             }
@@ -54,15 +54,15 @@ struct AUnityPowerButtonEventSink : testing::Test
     }
 
     lt::DBusBus bus;
-    lsc::UnityPowerButtonEventSink sink{bus.address()};
+    lsc::LscPowerButtonEventSink sink{bus.address()};
     lsc::DBusConnectionHandle connection{bus.address().c_str()};
 
-    char const* const unity_power_button_iface = "com.lomiri.SystemCompositor.PowerButton";
+    char const* const lsc_power_button_iface = "com.lomiri.SystemCompositor.PowerButton";
 };
 
 }
 
-TEST_F(AUnityPowerButtonEventSink, sends_press_signal)
+TEST_F(ALscPowerButtonEventSink, sends_press_signal)
 {
      auto async_message = std::async(std::launch::async,
         [&] { return listen_for_power_button_signal("Press"); });
@@ -72,7 +72,7 @@ TEST_F(AUnityPowerButtonEventSink, sends_press_signal)
     async_message.get();         
 }
 
-TEST_F(AUnityPowerButtonEventSink, sends_release_signal)
+TEST_F(ALscPowerButtonEventSink, sends_release_signal)
 {
      auto async_message = std::async(std::launch::async,
         [&] { return listen_for_power_button_signal("Release"); });

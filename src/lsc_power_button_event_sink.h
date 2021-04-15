@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef LSC_UNITY_POWER_BUTTON_EVENT_SINK_H_
-#define LSC_UNITY_POWER_BUTTON_EVENT_SINK_H_
+#ifndef LSC_LSC_POWER_BUTTON_EVENT_SINK_H_
+#define LSC_LSC_POWER_BUTTON_EVENT_SINK_H_
 
 #include "power_button_event_sink.h"
 #include "dbus_connection_handle.h"
@@ -23,10 +23,10 @@
 namespace lsc
 {
 
-class UnityPowerButtonEventSink : public PowerButtonEventSink
+class LscPowerButtonEventSink : public PowerButtonEventSink
 {
 public:
-    UnityPowerButtonEventSink(std::string const& dbus_address);
+    LscPowerButtonEventSink(std::string const& dbus_address);
 
     void notify_press() override;
     void notify_release() override;

@@ -18,17 +18,17 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#include "src/unity_display_service.h"
+#include "src/lsc_display_service.h"
 #include "src/dbus_connection_handle.h"
 #include "src/dbus_connection_thread.h"
 #include "src/dbus_event_loop.h"
 #include "src/dbus_message_handle.h"
 #include "src/screen.h"
-#include "src/unity_display_service_introspection.h"
+#include "src/lsc_display_service_introspection.h"
 #include "wait_condition.h"
 #include "dbus_bus.h"
 #include "dbus_client.h"
-#include "unity_display_dbus_client.h"
+#include "lsc_display_dbus_client.h"
 
 #include "lsc/test/mock_screen.h"
 #include <gtest/gtest.h>
@@ -66,31 +66,31 @@ struct FakeScreen : lt::MockScreen
     lsc::ActiveOutputsHandler active_outputs_handler{[](lsc::ActiveOutputs const&){}};
 };
 
-struct AUnityDisplayService : testing::Test
+struct ALscDisplayService : testing::Test
 {
     lt::DBusBus bus;
 
     std::shared_ptr<FakeScreen> const fake_screen =
         std::make_shared<testing::NiceMock<FakeScreen>>();
-    lt::UnityDisplayDBusClient client{bus.address()};
+    lt::LscDisplayDBusClient client{bus.address()};
     std::shared_ptr<lsc::DBusEventLoop> const dbus_loop =
         std::make_shared<lsc::DBusEventLoop>();
-    lsc::UnityDisplayService service{dbus_loop, bus.address(), fake_screen};
+    lsc::LscDisplayService service{dbus_loop, bus.address(), fake_screen};
     std::shared_ptr<lsc::DBusConnectionThread> const dbus_thread =
         std::make_shared<lsc::DBusConnectionThread>(dbus_loop);
 };
 
 }
 
-TEST_F(AUnityDisplayService, replies_to_introspection_request)
+TEST_F(ALscDisplayService, replies_to_introspection_request)
 {
     using namespace testing;
 
     auto reply = client.request_introspection();
-    EXPECT_THAT(reply.get(), Eq(unity_display_service_introspection));
+    EXPECT_THAT(reply.get(), Eq(lsc_display_service_introspection));
 }
 
-TEST_F(AUnityDisplayService, forwards_turn_on_request)
+TEST_F(ALscDisplayService, forwards_turn_on_request)
 {
     using namespace testing;
 
@@ -104,7 +104,7 @@ TEST_F(AUnityDisplayService, forwards_turn_on_request)
     client.request_turn_on("external");
 }
 
-TEST_F(AUnityDisplayService, forwards_turn_off_request)
+TEST_F(ALscDisplayService, forwards_turn_off_request)
 {
     using namespace testing;
 
@@ -118,7 +118,7 @@ TEST_F(AUnityDisplayService, forwards_turn_off_request)
     client.request_turn_off("external");
 }
 
-TEST_F(AUnityDisplayService, emits_active_outputs_property_change)
+TEST_F(ALscDisplayService, emits_active_outputs_property_change)
 {
     using namespace testing;
 
@@ -158,7 +158,7 @@ TEST_F(AUnityDisplayService, emits_active_outputs_property_change)
     EXPECT_THAT(active_outputs, Eq(expected_active_outputs));
 }
 
-TEST_F(AUnityDisplayService, returns_active_outputs_property)
+TEST_F(ALscDisplayService, returns_active_outputs_property)
 {
     using namespace testing;
 
@@ -187,7 +187,7 @@ TEST_F(AUnityDisplayService, returns_active_outputs_property)
     EXPECT_THAT(active_outputs, Eq(expected_active_outputs));
 }
 
-TEST_F(AUnityDisplayService, returns_all_properties)
+TEST_F(ALscDisplayService, returns_all_properties)
 {
     using namespace testing;
 
@@ -225,7 +225,7 @@ TEST_F(AUnityDisplayService, returns_all_properties)
     EXPECT_THAT(active_outputs, Eq(expected_active_outputs));
 }
 
-TEST_F(AUnityDisplayService, returns_error_reply_for_unsupported_method)
+TEST_F(ALscDisplayService, returns_error_reply_for_unsupported_method)
 {
     using namespace testing;
 

@@ -16,8 +16,8 @@
  * Authored by: Andreas Pokorny <andreas.pokorny@canonical.com>
  */
 
-#ifndef LSC_UNITY_INPUT_SERVICE_H_
-#define LSC_UNITY_INPUT_SERVICE_H_
+#ifndef LSC_LSC_INPUT_SERVICE_H_
+#define LSC_LSC_INPUT_SERVICE_H_
 
 #include <dbus/dbus.h>
 #include "dbus_connection_handle.h"
@@ -28,10 +28,10 @@ namespace lsc
 class DBusEventLoop;
 class InputConfiguration;
 
-class UnityInputService
+class LscInputService
 {
 public:
-    UnityInputService(
+    LscInputService(
         std::shared_ptr<lsc::DBusEventLoop> const& loop,
         std::string const& address,
         std::shared_ptr<lsc::InputConfiguration> const& input_config);

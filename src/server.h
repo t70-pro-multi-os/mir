@@ -40,11 +40,11 @@ class SessionSwitcher;
 class DMMessageHandler;
 class DMConnection;
 class Screen;
-class UnityDisplayService;
+class LscDisplayService;
 class PowerButtonEventSink;
 class UserActivityEventSink;
 class InputConfiguration;
-class UnityInputService;
+class LscInputService;
 class DBusConnectionThread;
 class DBusEventLoop;
 class Clock;
@@ -68,8 +68,8 @@ public:
     virtual std::shared_ptr<Screen> the_screen();
     virtual std::shared_ptr<InputConfiguration> the_input_configuration();
     virtual std::shared_ptr<mir::input::EventFilter> the_screen_event_handler();
-    virtual std::shared_ptr<UnityDisplayService> the_unity_display_service();
-    virtual std::shared_ptr<UnityInputService> the_unity_input_service();
+    virtual std::shared_ptr<LscDisplayService> the_lsc_display_service();
+    virtual std::shared_ptr<LscInputService> the_lsc_input_service();
     virtual std::shared_ptr<PowerButtonEventSink> the_power_button_event_sink();
     virtual std::shared_ptr<UserActivityEventSink> the_user_activity_event_sink();
     virtual std::shared_ptr<DBusEventLoop> the_dbus_event_loop();
@@ -127,10 +127,10 @@ private:
     mir::CachedPtr<mir::input::EventFilter> screen_event_handler;
     mir::CachedPtr<DBusConnectionThread> dbus_thread;
     mir::CachedPtr<DBusEventLoop> dbus_loop;
-    mir::CachedPtr<UnityDisplayService> unity_display_service;
+    mir::CachedPtr<LscDisplayService> lsc_display_service;
     mir::CachedPtr<PowerButtonEventSink> power_button_event_sink;
     mir::CachedPtr<UserActivityEventSink> user_activity_event_sink;
-    mir::CachedPtr<UnityInputService> unity_input_service;
+    mir::CachedPtr<LscInputService> lsc_input_service;
     mir::CachedPtr<Clock> clock;
 };
 

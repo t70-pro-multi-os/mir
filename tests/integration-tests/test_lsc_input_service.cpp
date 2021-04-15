@@ -16,17 +16,17 @@
  * Authored by: Andreas Pokorny <andreas.pokorny@canonical.com>
  */
 
-#include "src/unity_input_service.h"
+#include "src/lsc_input_service.h"
 #include "src/dbus_connection_handle.h"
 #include "src/dbus_connection_thread.h"
 #include "src/dbus_event_loop.h"
 #include "src/dbus_message_handle.h"
-#include "src/unity_input_service_introspection.h"
+#include "src/lsc_input_service_introspection.h"
 
 #include "wait_condition.h"
 #include "dbus_bus.h"
 #include "dbus_client.h"
-#include "unity_input_dbus_client.h"
+#include "lsc_input_dbus_client.h"
 
 #include "lsc/test/mock_input_configuration.h"
 
@@ -38,32 +38,32 @@ namespace lt = lsc::test;
 namespace
 {
 
-struct AUnityInputService : testing::Test
+struct ALscInputService : testing::Test
 {
     std::chrono::seconds const default_timeout{3};
     lt::DBusBus bus;
 
     std::shared_ptr<lt::MockInputConfiguration> const mock_input_configuration =
         std::make_shared<testing::NiceMock<lt::MockInputConfiguration>>();
-    lt::UnityInputDBusClient client{bus.address()};
+    lt::LscInputDBusClient client{bus.address()};
     std::shared_ptr<lsc::DBusEventLoop> const dbus_loop=
         std::make_shared<lsc::DBusEventLoop>();
-    lsc::UnityInputService service{dbus_loop, bus.address(), mock_input_configuration};
+    lsc::LscInputService service{dbus_loop, bus.address(), mock_input_configuration};
     std::shared_ptr<lsc::DBusConnectionThread> const dbus_thread =
         std::make_shared<lsc::DBusConnectionThread>(dbus_loop);
 };
 
 }
 
-TEST_F(AUnityInputService, replies_to_introspection_request)
+TEST_F(ALscInputService, replies_to_introspection_request)
 {
     using namespace testing;
 
     auto reply = client.request_introspection();
-    EXPECT_THAT(reply.get(), Eq(unity_input_service_introspection));
+    EXPECT_THAT(reply.get(), Eq(lsc_input_service_introspection));
 }
 
-TEST_F(AUnityInputService, forwards_set_mouse_primary_button)
+TEST_F(ALscInputService, forwards_set_mouse_primary_button)
 {
     int32_t const primary_button = 2;
 
@@ -72,7 +72,7 @@ TEST_F(AUnityInputService, forwards_set_mouse_primary_button)
     client.request_set_mouse_primary_button(primary_button);
 }
 
-TEST_F(AUnityInputService, forwards_set_mouse_cursor_speed)
+TEST_F(ALscInputService, forwards_set_mouse_cursor_speed)
 {
     double const speed = 10.0;
 
@@ -81,7 +81,7 @@ TEST_F(AUnityInputService, forwards_set_mouse_cursor_speed)
     client.request_set_mouse_cursor_speed(speed);
 }
 
-TEST_F(AUnityInputService, forwards_set_mouse_scroll_speed)
+TEST_F(ALscInputService, forwards_set_mouse_scroll_speed)
 {
     double const speed = 8.0;
 
@@ -90,7 +90,7 @@ TEST_F(AUnityInputService, forwards_set_mouse_scroll_speed)
     client.request_set_mouse_scroll_speed(speed);
 }
 
-TEST_F(AUnityInputService, forwards_set_touchpad_primary_button)
+TEST_F(ALscInputService, forwards_set_touchpad_primary_button)
 {
     int32_t const primary_button = 1;
 
@@ -99,7 +99,7 @@ TEST_F(AUnityInputService, forwards_set_touchpad_primary_button)
     client.request_set_touchpad_primary_button(primary_button);
 }
 
-TEST_F(AUnityInputService, forwards_set_touchpad_cursor_speed)
+TEST_F(ALscInputService, forwards_set_touchpad_cursor_speed)
 {
     double const speed = 10.0;
 
@@ -108,7 +108,7 @@ TEST_F(AUnityInputService, forwards_set_touchpad_cursor_speed)
     client.request_set_touchpad_cursor_speed(speed);
 }
 
-TEST_F(AUnityInputService, forwards_set_touchpad_scroll_speed)
+TEST_F(ALscInputService, forwards_set_touchpad_scroll_speed)
 {
     double const speed = 8.0;
 
@@ -117,7 +117,7 @@ TEST_F(AUnityInputService, forwards_set_touchpad_scroll_speed)
     client.request_set_touchpad_scroll_speed(speed);
 }
 
-TEST_F(AUnityInputService, forwards_set_disable_touchpad_while_typing)
+TEST_F(ALscInputService, forwards_set_disable_touchpad_while_typing)
 {
     bool const disable_it = false;
 
@@ -126,7 +126,7 @@ TEST_F(AUnityInputService, forwards_set_disable_touchpad_while_typing)
     client.request_set_touchpad_disable_while_typing(disable_it);
 }
 
-TEST_F(AUnityInputService, forwards_set_disable_touchpad_with_mouse)
+TEST_F(ALscInputService, forwards_set_disable_touchpad_with_mouse)
 {
     bool const enable_it = true;
 
@@ -135,7 +135,7 @@ TEST_F(AUnityInputService, forwards_set_disable_touchpad_with_mouse)
     client.request_set_touchpad_disable_with_mouse(enable_it);
 }
 
-TEST_F(AUnityInputService, forwards_set_two_finger_scroll)
+TEST_F(ALscInputService, forwards_set_two_finger_scroll)
 {
     bool const enable_it = true;
 
@@ -144,7 +144,7 @@ TEST_F(AUnityInputService, forwards_set_two_finger_scroll)
     client.request_set_touchpad_two_finger_scroll(enable_it);
 }
 
-TEST_F(AUnityInputService, forwards_set_touchpad_tap_to_click)
+TEST_F(ALscInputService, forwards_set_touchpad_tap_to_click)
 {
     bool const enable_it = true;
 

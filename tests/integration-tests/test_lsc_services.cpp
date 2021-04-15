@@ -15,20 +15,20 @@
  *
  * Authored by: Andreas Pokorny <andreas.pokorny@canonical.com>
  */
-#include "src/unity_input_service.h"
+#include "src/lsc_input_service.h"
 #include "src/dbus_connection_handle.h"
 #include "src/dbus_connection_thread.h"
 #include "src/dbus_event_loop.h"
 #include "src/dbus_message_handle.h"
-#include "src/unity_display_service.h"
-#include "src/unity_input_service_introspection.h"
-#include "src/unity_display_service_introspection.h"
+#include "src/lsc_display_service.h"
+#include "src/lsc_input_service_introspection.h"
+#include "src/lsc_display_service_introspection.h"
 
 #include "wait_condition.h"
 #include "dbus_bus.h"
 #include "dbus_client.h"
-#include "unity_input_dbus_client.h"
-#include "unity_display_dbus_client.h"
+#include "lsc_input_dbus_client.h"
+#include "lsc_display_dbus_client.h"
 
 #include "lsc/test/mock_input_configuration.h"
 #include "lsc/test/mock_screen.h"
@@ -39,40 +39,40 @@ using namespace testing;
 namespace
 {
 
-struct UnityServices : testing::Test
+struct LscServices : testing::Test
 {
     std::chrono::seconds const default_timeout{3};
     lt::DBusBus bus;
 
-    lt::UnityDisplayDBusClient screen_client{bus.address()};
-    lt::UnityInputDBusClient input_client{bus.address()};
+    lt::LscDisplayDBusClient screen_client{bus.address()};
+    lt::LscInputDBusClient input_client{bus.address()};
     std::shared_ptr<lt::MockScreen> const mock_screen =
         std::make_shared<testing::NiceMock<lt::MockScreen>>();
     std::shared_ptr<lt::MockInputConfiguration> const mock_input_configuration =
         std::make_shared<testing::NiceMock<lt::MockInputConfiguration>>();
     std::shared_ptr<lsc::DBusEventLoop> const dbus_loop=
         std::make_shared<lsc::DBusEventLoop>();
-    lsc::UnityDisplayService screen_service{dbus_loop, bus.address(), mock_screen};
-    lsc::UnityInputService input_service{dbus_loop, bus.address(), mock_input_configuration};
+    lsc::LscDisplayService screen_service{dbus_loop, bus.address(), mock_screen};
+    lsc::LscInputService input_service{dbus_loop, bus.address(), mock_input_configuration};
     std::shared_ptr<lsc::DBusConnectionThread> const dbus_thread =
         std::make_shared<lsc::DBusConnectionThread>(dbus_loop);
 };
 
 }
 
-TEST_F(UnityServices, offer_display_introspection)
+TEST_F(LscServices, offer_display_introspection)
 {
     auto reply = screen_client.request_introspection();
-    EXPECT_THAT(reply.get(), Eq(unity_display_service_introspection));
+    EXPECT_THAT(reply.get(), Eq(lsc_display_service_introspection));
 }
 
-TEST_F(UnityServices, offer_input_introspection)
+TEST_F(LscServices, offer_input_introspection)
 {
     auto reply = input_client.request_introspection();
-    EXPECT_THAT(reply.get(), Eq(unity_input_service_introspection));
+    EXPECT_THAT(reply.get(), Eq(lsc_input_service_introspection));
 }
 
-TEST_F(UnityServices, provides_access_to_input_methods)
+TEST_F(LscServices, provides_access_to_input_methods)
 {
     double const speed = 8.0;
 

@@ -16,8 +16,8 @@
  * Authored by: Andreas Pokorny <andreas.pokorny@canonical.com>
  */
 
-#ifndef LSC_TEST_UNITY_INPUT_DBUS_CLIENT_H_
-#define LSC_TEST_UNITY_INPUT_DBUS_CLIENT_H_
+#ifndef LSC_TEST_LSC_INPUT_DBUS_CLIENT_H_
+#define LSC_TEST_LSC_INPUT_DBUS_CLIENT_H_
 
 #include "dbus_client.h"
 
@@ -25,10 +25,10 @@ namespace lsc
 {
 namespace test
 {
-class UnityInputDBusClient : public DBusClient
+class LscInputDBusClient : public DBusClient
 {
 public:
-    UnityInputDBusClient(std::string const& address);
+    LscInputDBusClient(std::string const& address);
     DBusAsyncReplyString request_introspection();
     DBusAsyncReplyVoid request(char const* requestName, int32_t value);
     DBusAsyncReplyVoid request_set_mouse_primary_button(int32_t button);
@@ -43,7 +43,7 @@ public:
     DBusAsyncReplyVoid request_set_touchpad_tap_to_click(bool enabled);
     DBusAsyncReplyVoid request_set_touchpad_disable_with_mouse(bool enabled);
     DBusAsyncReplyVoid request_set_touchpad_disable_while_typing(bool enabled);
-    char const* const unity_input_interface = "com.lomiri.SystemCompositor.Input";
+    char const* const lsc_input_interface = "com.lomiri.SystemCompositor.Input";
 };
 
 }

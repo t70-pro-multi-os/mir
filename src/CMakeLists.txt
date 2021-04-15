@@ -30,27 +30,27 @@ set(LSC_SRCS
   system_compositor.cpp
   thread_name.cpp
   dbus_connection_thread.cpp
-  unity_input_service.cpp
-  unity_input_service_introspection.h
-  unity_display_service.cpp
-  unity_display_service_introspection.h
-  unity_power_button_event_sink.cpp
-  unity_user_activity_event_sink.cpp
+  lsc_input_service.cpp
+  lsc_input_service_introspection.h
+  lsc_display_service.cpp
+  lsc_display_service_introspection.h
+  lsc_power_button_event_sink.cpp
+  lsc_user_activity_event_sink.cpp
   window_manager.cpp
 )
 
-# Generate unity_display_service_introspection.h from the introspection XML file
+# Generate lsc_display_service_introspection.h from the introspection XML file
 add_custom_command(
-  OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/unity_display_service_introspection.h
-  COMMAND sh generate_header_with_string_from_file.sh ${CMAKE_CURRENT_BINARY_DIR}/unity_display_service_introspection.h unity_display_service_introspection com.lomiri.SystemCompositor.Display.xml
+  OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/lsc_display_service_introspection.h
+  COMMAND sh generate_header_with_string_from_file.sh ${CMAKE_CURRENT_BINARY_DIR}/lsc_display_service_introspection.h lsc_display_service_introspection com.lomiri.SystemCompositor.Display.xml
   DEPENDS com.lomiri.SystemCompositor.Display.xml generate_header_with_string_from_file.sh
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   VERBATIM
 )
 
 add_custom_command(
-  OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/unity_input_service_introspection.h
-  COMMAND sh generate_header_with_string_from_file.sh ${CMAKE_CURRENT_BINARY_DIR}/unity_input_service_introspection.h unity_input_service_introspection com.lomiri.SystemCompositor.Input.xml
+  OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/lsc_input_service_introspection.h
+  COMMAND sh generate_header_with_string_from_file.sh ${CMAKE_CURRENT_BINARY_DIR}/lsc_input_service_introspection.h lsc_input_service_introspection com.lomiri.SystemCompositor.Input.xml
   DEPENDS com.lomiri.SystemCompositor.Input.xml generate_header_with_string_from_file.sh
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   VERBATIM

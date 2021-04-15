@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef LSC_UNITY_DISPLAY_SERVICE_H_
-#define LSC_UNITY_DISPLAY_SERVICE_H_
+#ifndef LSC_LSC_DISPLAY_SERVICE_H_
+#define LSC_LSC_DISPLAY_SERVICE_H_
 
 #include "dbus_connection_handle.h"
 #include "screen.h"
@@ -30,14 +30,14 @@ namespace lsc
 class Screen;
 class DBusEventLoop;
 
-class UnityDisplayService
+class LscDisplayService
 {
 public:
-    UnityDisplayService(
+    LscDisplayService(
         std::shared_ptr<lsc::DBusEventLoop> const& loop,
         std::string const& address,
         std::shared_ptr<lsc::Screen> const& screen);
-    ~UnityDisplayService();
+    ~LscDisplayService();
 
 private:
     static ::DBusHandlerResult handle_dbus_message_thunk(

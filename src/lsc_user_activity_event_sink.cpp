@@ -14,33 +14,33 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "unity_user_activity_event_sink.h"
-#include "unity_user_activity_type.h"
+#include "lsc_user_activity_event_sink.h"
+#include "lsc_user_activity_type.h"
 #include "dbus_message_handle.h"
 
 namespace
 {
-char const* const unity_user_activity_name = "com.lomiri.SystemCompositor.UserActivity";
-char const* const unity_user_activity_path = "/com/lomiri/SystemCompositor/UserActivity";
-char const* const unity_user_activity_iface = "com.lomiri.SystemCompositor.UserActivity";
+char const* const lsc_user_activity_name = "com.lomiri.SystemCompositor.UserActivity";
+char const* const lsc_user_activity_path = "/com/lomiri/SystemCompositor/UserActivity";
+char const* const lsc_user_activity_iface = "com.lomiri.SystemCompositor.UserActivity";
 }
 
-lsc::UnityUserActivityEventSink::UnityUserActivityEventSink(
+lsc::LscUserActivityEventSink::LscUserActivityEventSink(
     std::string const& dbus_address)
     : dbus_connection{dbus_address}
 {
-    dbus_connection.request_name(unity_user_activity_name);
+    dbus_connection.request_name(lsc_user_activity_name);
 }
 
-void lsc::UnityUserActivityEventSink::notify_activity_changing_power_state()
+void lsc::LscUserActivityEventSink::notify_activity_changing_power_state()
 {
     int const changing_power_state =
-        static_cast<int>(UnityUserActivityType::changing_power_state);
+        static_cast<int>(LscUserActivityType::changing_power_state);
 
     DBusMessageHandle signal{
         dbus_message_new_signal(
-            unity_user_activity_path,
-            unity_user_activity_iface,
+            lsc_user_activity_path,
+            lsc_user_activity_iface,
             "Activity"),
         DBUS_TYPE_INT32, &changing_power_state,
         DBUS_TYPE_INVALID};
@@ -49,15 +49,15 @@ void lsc::UnityUserActivityEventSink::notify_activity_changing_power_state()
     dbus_connection_flush(dbus_connection);
 }
 
-void lsc::UnityUserActivityEventSink::notify_activity_extending_power_state()
+void lsc::LscUserActivityEventSink::notify_activity_extending_power_state()
 {
     int const extending_power_state =
-        static_cast<int>(UnityUserActivityType::extending_power_state);
+        static_cast<int>(LscUserActivityType::extending_power_state);
 
     DBusMessageHandle signal{
         dbus_message_new_signal(
-            unity_user_activity_path,
-            unity_user_activity_iface,
+            lsc_user_activity_path,
+            lsc_user_activity_iface,
             "Activity"),
         DBUS_TYPE_INT32, &extending_power_state,
         DBUS_TYPE_INVALID};

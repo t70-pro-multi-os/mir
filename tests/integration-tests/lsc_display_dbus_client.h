@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef LSC_TEST_UNITY_DISPLAY_DBUS_CLIENT_H_
-#define LSC_TEST_UNITY_DISPLAY_DBUS_CLIENT_H_
+#ifndef LSC_TEST_LSC_DISPLAY_DBUS_CLIENT_H_
+#define LSC_TEST_LSC_DISPLAY_DBUS_CLIENT_H_
 
 #include "dbus_client.h"
 
@@ -26,10 +26,10 @@ namespace lsc
 namespace test
 {
 
-class UnityDisplayDBusClient : public DBusClient
+class LscDisplayDBusClient : public DBusClient
 {
 public:
-    UnityDisplayDBusClient(std::string const& address);
+    LscDisplayDBusClient(std::string const& address);
 
     DBusAsyncReplyString request_introspection();
     DBusAsyncReplyVoid request_turn_on(std::string const& filter);
@@ -40,7 +40,7 @@ public:
 
     DBusMessageHandle listen_for_properties_changed();
 
-    char const* const unity_display_interface = "com.lomiri.SystemCompositor.Display";
+    char const* const lsc_display_interface = "com.lomiri.SystemCompositor.Display";
 };
 
 }

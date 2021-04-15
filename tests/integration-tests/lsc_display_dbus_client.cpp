@@ -21,7 +21,7 @@
 
 namespace lt = lsc::test;
 
-lt::UnityDisplayDBusClient::UnityDisplayDBusClient(std::string const& address)
+lt::LscDisplayDBusClient::LscDisplayDBusClient(std::string const& address)
     : lt::DBusClient{
         address,
         "com.lomiri.SystemCompositor.Display",
@@ -32,61 +32,61 @@ lt::UnityDisplayDBusClient::UnityDisplayDBusClient(std::string const& address)
             "interface='org.freedesktop.DBus.Properties'");
 }
 
-lt::DBusAsyncReplyString lt::UnityDisplayDBusClient::request_introspection()
+lt::DBusAsyncReplyString lt::LscDisplayDBusClient::request_introspection()
 {
     return invoke_with_reply<lt::DBusAsyncReplyString>(
         "org.freedesktop.DBus.Introspectable", "Introspect",
         DBUS_TYPE_INVALID);
 }
 
-lt::DBusAsyncReplyVoid lt::UnityDisplayDBusClient::request_turn_on(
+lt::DBusAsyncReplyVoid lt::LscDisplayDBusClient::request_turn_on(
     std::string const& filter)
 {
     auto const filter_cstr = filter.c_str();
 
     return invoke_with_reply<lt::DBusAsyncReplyVoid>(
-        unity_display_interface, "TurnOn",
+        lsc_display_interface, "TurnOn",
         DBUS_TYPE_STRING, &filter_cstr,
         DBUS_TYPE_INVALID);
 }
 
-lt::DBusAsyncReplyVoid lt::UnityDisplayDBusClient::request_turn_off(
+lt::DBusAsyncReplyVoid lt::LscDisplayDBusClient::request_turn_off(
     std::string const& filter)
 {
     auto const filter_cstr = filter.c_str();
 
     return invoke_with_reply<lt::DBusAsyncReplyVoid>(
-        unity_display_interface, "TurnOff",
+        lsc_display_interface, "TurnOff",
         DBUS_TYPE_STRING, &filter_cstr,
         DBUS_TYPE_INVALID);
 }
 
-lt::DBusAsyncReply lt::UnityDisplayDBusClient::request_invalid_method()
+lt::DBusAsyncReply lt::LscDisplayDBusClient::request_invalid_method()
 {
     return invoke_with_reply<lt::DBusAsyncReply>(
-        unity_display_interface, "invalidMethod", DBUS_TYPE_INVALID);
+        lsc_display_interface, "invalidMethod", DBUS_TYPE_INVALID);
 }
 
-lt::DBusAsyncReply lt::UnityDisplayDBusClient::request_active_outputs_property()
+lt::DBusAsyncReply lt::LscDisplayDBusClient::request_active_outputs_property()
 {
     char const* const active_outputs_cstr = "ActiveOutputs";
 
     return invoke_with_reply<lt::DBusAsyncReply>(
         "org.freedesktop.DBus.Properties", "Get",
-        DBUS_TYPE_STRING, &unity_display_interface,
+        DBUS_TYPE_STRING, &lsc_display_interface,
         DBUS_TYPE_STRING, &active_outputs_cstr,
         DBUS_TYPE_INVALID);
 }
 
-lt::DBusAsyncReply lt::UnityDisplayDBusClient::request_all_properties()
+lt::DBusAsyncReply lt::LscDisplayDBusClient::request_all_properties()
 {
     return invoke_with_reply<lt::DBusAsyncReply>(
         "org.freedesktop.DBus.Properties", "GetAll",
-        DBUS_TYPE_STRING, &unity_display_interface,
+        DBUS_TYPE_STRING, &lsc_display_interface,
         DBUS_TYPE_INVALID);
 }
 
-lsc::DBusMessageHandle lt::UnityDisplayDBusClient::listen_for_properties_changed()
+lsc::DBusMessageHandle lt::LscDisplayDBusClient::listen_for_properties_changed()
 {
     while (true)
     {
