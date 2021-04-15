@@ -1,7 +1,7 @@
-unity-system-compositor versioning scheme
+lomiri-system-compositor versioning scheme
 -----------------------------------------
 
-unity-system-compositor (USC) is versioned using a standard x.y.z versioning
+lomiri-system-compositor (LSC) is versioned using a standard x.y.z versioning
 scheme, where x is the major version, y is the minor version and z is the patch
 version.
 
