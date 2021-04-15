@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef UNITYSYSTEMCOMPOSITOR_MIREGL_H
-#define UNITYSYSTEMCOMPOSITOR_MIREGL_H
+#ifndef LSC_MIREGL_H_
+#define LSC_MIREGL_H_
 
 #include <mir_toolkit/common.h>
 #include <mir_toolkit/client_types.h>
@@ -64,4 +64,4 @@ private:
     int height_;
 };
 
-#endif //UNITYSYSTEMCOMPOSITOR_MIREGL_H
+#endif //LSC_MIREGL_H_
