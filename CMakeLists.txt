@@ -14,7 +14,7 @@
 #
 # Authored by: Robert Ancell <robert.ancell@canonical.com>
 
-project(UnitySystemCompositor)
+project(LomiriSystemCompositor)
 set(USC_VERSION_MAJOR 0)
 set(USC_VERSION_MINOR 9)
 set(USC_VERSION_PATCH 0)
