@@ -16,8 +16,8 @@
  * Authored by: Andreas Pokorny <andreas.pokorny@canonical.com>
  */
 
-#ifndef USC_UNITY_INPUT_SERVICE_H_
-#define USC_UNITY_INPUT_SERVICE_H_
+#ifndef LSC_UNITY_INPUT_SERVICE_H_
+#define LSC_UNITY_INPUT_SERVICE_H_
 
 #include <dbus/dbus.h>
 #include "dbus_connection_handle.h"

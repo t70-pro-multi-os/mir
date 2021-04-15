@@ -16,8 +16,8 @@
  * Authored by: Alan Griffiths <alan.griffiths@canonical.com>
  */
 
-#ifndef USC_SESSION_MONITOR_H
-#define USC_SESSION_MONITOR_H
+#ifndef LSC_SESSION_MONITOR_H_
+#define LSC_SESSION_MONITOR_H_
 
 #include <sys/types.h>
 
@@ -60,4 +60,4 @@ protected:
 };
 }
 
-#endif //USC_SESSION_MONITOR_H
+#endif //LSC_SESSION_MONITOR_H_

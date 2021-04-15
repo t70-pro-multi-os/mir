@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_UNITY_DISPLAY_SERVICE_H_
-#define USC_UNITY_DISPLAY_SERVICE_H_
+#ifndef LSC_UNITY_DISPLAY_SERVICE_H_
+#define LSC_UNITY_DISPLAY_SERVICE_H_
 
 #include "dbus_connection_handle.h"
 #include "screen.h"

@@ -18,8 +18,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_SESSION_SWITCHER_H_
-#define USC_SESSION_SWITCHER_H_
+#ifndef LSC_SESSION_SWITCHER_H_
+#define LSC_SESSION_SWITCHER_H_
 
 #include "dm_connection.h"
 #include "session_monitor.h"

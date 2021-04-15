@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_SERVER_H_
-#define USC_SERVER_H_
+#ifndef LSC_SERVER_H_
+#define LSC_SERVER_H_
 
 #include <mir/server.h>
 #include <mir/cached_ptr.h>

@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_POWER_BUTTON_EVENT_SINK_H_
-#define USC_POWER_BUTTON_EVENT_SINK_H_
+#ifndef LSC_POWER_BUTTON_EVENT_SINK_H_
+#define LSC_POWER_BUTTON_EVENT_SINK_H_
 
 namespace lsc
 {

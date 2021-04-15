@@ -18,7 +18,7 @@ header=$1
 varname=$2
 filename=$3
 
-header_guard=$(echo "USC_$(basename $header)_" | tr '[a-z].' '[A-Z]_')
+header_guard=$(echo "LSC_$(basename $header)_" | tr '[a-z].' '[A-Z]_')
 
 echo "#ifndef $header_guard
 #define $header_guard

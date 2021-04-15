@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_MIR_INPUT_CONFIGRATION_H_
-#define USC_MIR_INPUT_CONFIGRATION_H_
+#ifndef LSC_MIR_INPUT_CONFIGRATION_H_
+#define LSC_MIR_INPUT_CONFIGRATION_H_
 
 #include "input_configuration.h"
 

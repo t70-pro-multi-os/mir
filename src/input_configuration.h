@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_INPUT_CONFIGURATION_H_
-#define USC_INPUT_CONFIGURATION_H_
+#ifndef LSC_INPUT_CONFIGURATION_H_
+#define LSC_INPUT_CONFIGURATION_H_
 
 #include <cstdint>
 

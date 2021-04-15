@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_SPINNER_H_
-#define USC_SPINNER_H_
+#ifndef LSC_SPINNER_H_
+#define LSC_SPINNER_H_
 
 #include <sys/types.h>
 

@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_SCREEN_EVENT_HANDLER_H_
-#define USC_SCREEN_EVENT_HANDLER_H_
+#ifndef LSC_SCREEN_EVENT_HANDLER_H_
+#define LSC_SCREEN_EVENT_HANDLER_H_
 
 #include <mir/input/event_filter.h>
 #include <mir/time/types.h>

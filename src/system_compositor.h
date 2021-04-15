@@ -17,8 +17,8 @@
  *              Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_SYSTEM_COMPOSITOR_H_
-#define USC_SYSTEM_COMPOSITOR_H_
+#ifndef LSC_SYSTEM_COMPOSITOR_H_
+#define LSC_SYSTEM_COMPOSITOR_H_
 
 #include <memory>
 
@@ -61,4 +61,4 @@ private:
 
 }
 
-#endif /* USC_SYSTEM_COMPOSITOR_H_ */
+#endif /* LSC_SYSTEM_COMPOSITOR_H_ */

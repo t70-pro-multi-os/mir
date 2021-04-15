@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_DM_CONNECTION_H_
-#define USC_DM_CONNECTION_H_
+#ifndef LSC_DM_CONNECTION_H_
+#define LSC_DM_CONNECTION_H_
 
 #include <string>
 
@@ -46,4 +46,4 @@ protected:
 
 }
 
-#endif /* USC_DM_CONNECTION_H_ */
+#endif /* LSC_DM_CONNECTION_H_ */

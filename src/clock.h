@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_CLOCK_H_
-#define USC_CLOCK_H_
+#ifndef LSC_CLOCK_H_
+#define LSC_CLOCK_H_
 
 #include <mir/time/types.h>
 #include <chrono>

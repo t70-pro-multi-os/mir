@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_SCOPED_DBUS_ERROR_H_
-#define USC_SCOPED_DBUS_ERROR_H_
+#ifndef LSC_SCOPED_DBUS_ERROR_H_
+#define LSC_SCOPED_DBUS_ERROR_H_
 
 #include <dbus/dbus.h>
 #include <string>

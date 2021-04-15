@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_UNITY_POWER_BUTTON_EVENT_SINK_H_
-#define USC_UNITY_POWER_BUTTON_EVENT_SINK_H_
+#ifndef LSC_UNITY_POWER_BUTTON_EVENT_SINK_H_
+#define LSC_UNITY_POWER_BUTTON_EVENT_SINK_H_
 
 #include "power_button_event_sink.h"
 #include "dbus_connection_handle.h"

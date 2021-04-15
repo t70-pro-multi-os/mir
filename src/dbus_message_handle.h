@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_DBUS_MESSAGE_HANDLE_H_
-#define USC_DBUS_MESSAGE_HANDLE_H_
+#ifndef LSC_DBUS_MESSAGE_HANDLE_H_
+#define LSC_DBUS_MESSAGE_HANDLE_H_
 
 #include <dbus/dbus.h>
 #include <cstdarg>
