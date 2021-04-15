@@ -12,9 +12,9 @@ from distutils.core import setup
 from setuptools import find_packages
 
 setup(
-    name='unity-system-compositor',
+    name='lomiri-system-compositor',
     version='1.0',
-    description='Unity 8 autopilot tests.',
+    description='Lomiri system compositor autopilot tests.',
     url='https://launchpad.net/unity-system-compositor',
     license='GPLv3',
     packages=find_packages(),

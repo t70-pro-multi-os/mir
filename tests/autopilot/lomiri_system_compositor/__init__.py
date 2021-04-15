@@ -17,4 +17,4 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 
-"""Test package for unity-system-compositor tests."""
+"""Test package for lomiri-system-compositor tests."""

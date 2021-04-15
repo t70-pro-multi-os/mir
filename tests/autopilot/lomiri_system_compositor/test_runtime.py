@@ -1,6 +1,6 @@
 # -*- Mode: Python; coding: utf-8; indent-tabs-mode: nil; tab-width: 4 -*-
 #
-# Unity System Compositor
+# Lomiri System Compositor
 # Copyright (C) 2013 Canonical
 #
 # This program is free software: you can redistribute it and/or modify
@@ -17,7 +17,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 
-"""Runtime Environment Tests for unity-system-compositor."""
+"""Runtime Environment Tests for lomiri-system-compositor."""
 
 from autopilot.testcase import AutopilotTestCase
 import logging
@@ -39,7 +39,7 @@ supported_hardware = {
 
 class RuntimeEnvironmentTests(AutopilotTestCase):
 
-    """Tests for the unity system compositor runtime environment."""
+    """Tests for the lomiri system compositor runtime environment."""
 
     def test_running_hardware_check(self):
         """Checks whether u-s-c is running if we're on supported hardware, and
@@ -68,7 +68,7 @@ class RuntimeEnvironmentTests(AutopilotTestCase):
 
 
         logger.info(
-            "Unity system compositor %s be running!",
+            "Lomiri system compositor %s be running!",
             "should" if should_be_running else "should not"
         )
         self.assertThat(
@@ -112,7 +112,7 @@ def _is_running_oss_driver(manufacturer, driver):
 
 def _is_system_compositor_running():
     try:
-        check_output(["pgrep", "unity-system"])
+        check_output(["pgrep", "lomiri-system"])
         return True
     except CalledProcessError:
         return False
