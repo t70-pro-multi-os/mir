@@ -34,7 +34,7 @@ char const* const dbus_display_interface = "com.canonical.Unity.Display";
 char const* const dbus_display_path = "/com/canonical/Unity/Display";
 char const* const dbus_display_service_name = "com.canonical.Unity.Display";
 
-void usc_dbus_message_iter_append_active_outputs_variant(
+void lsc_dbus_message_iter_append_active_outputs_variant(
     DBusMessageIter* iter, lsc::ActiveOutputs const& active_outputs)
 {
     DBusMessageIter iter_variant;
@@ -53,7 +53,7 @@ void usc_dbus_message_iter_append_active_outputs_variant(
     dbus_message_iter_close_container(iter, &iter_variant);
 }
 
-void usc_dbus_message_iter_append_active_outputs_dict_entry(
+void lsc_dbus_message_iter_append_active_outputs_dict_entry(
     DBusMessageIter* iter, lsc::ActiveOutputs const& active_outputs)
 {
     char const* key = "ActiveOutputs";
@@ -61,7 +61,7 @@ void usc_dbus_message_iter_append_active_outputs_dict_entry(
     dbus_message_iter_open_container(iter, DBUS_TYPE_DICT_ENTRY, nullptr, &iter_entry);
 
     dbus_message_iter_append_basic(&iter_entry, DBUS_TYPE_STRING, &key);
-    usc_dbus_message_iter_append_active_outputs_variant(&iter_entry, active_outputs);
+    lsc_dbus_message_iter_append_active_outputs_variant(&iter_entry, active_outputs);
 
     dbus_message_iter_close_container(iter, &iter_entry);
 }
@@ -241,7 +241,7 @@ void lsc::UnityDisplayService::dbus_emit_ActiveOutputs()
         DBusMessageIter iter_dict;
         dbus_message_iter_open_container(&iter, DBUS_TYPE_ARRAY, "{sv}", &iter_dict);
 
-        usc_dbus_message_iter_append_active_outputs_dict_entry(&iter_dict, active_outputs);
+        lsc_dbus_message_iter_append_active_outputs_dict_entry(&iter_dict, active_outputs);
 
         dbus_message_iter_close_container(&iter, &iter_dict);
     }
@@ -262,7 +262,7 @@ void lsc::UnityDisplayService::dbus_properties_Get(DBusMessage* reply, std::stri
     dbus_message_iter_init_append(reply, &iter);
 
     if (property == "ActiveOutputs")
-        usc_dbus_message_iter_append_active_outputs_variant(&iter, active_outputs);
+        lsc_dbus_message_iter_append_active_outputs_variant(&iter, active_outputs);
 }
 
 void lsc::UnityDisplayService::dbus_properties_GetAll(DBusMessage* reply)
@@ -274,7 +274,7 @@ void lsc::UnityDisplayService::dbus_properties_GetAll(DBusMessage* reply)
         DBusMessageIter iter_dict;
         dbus_message_iter_open_container(&iter, DBUS_TYPE_ARRAY, "{sv}", &iter_dict);
 
-        usc_dbus_message_iter_append_active_outputs_dict_entry(&iter_dict, active_outputs);
+        lsc_dbus_message_iter_append_active_outputs_dict_entry(&iter_dict, active_outputs);
 
         dbus_message_iter_close_container(&iter, &iter_dict);
     }

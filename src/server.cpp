@@ -176,7 +176,7 @@ lsc::Server::Server(int argc, char** argv)
         {
             // This is a workaround for u8 desktop preview in 14.04 for the lack of client cursor API.
             // We need to disable the cursor for XMir but leave it on for the desktop preview.
-            // Luckily as it stands they run inside seperate instances of USC. ~racarr
+            // Luckily as it stands they run inside seperate instances of LSC. ~racarr
             if (enable_hardware_cursor())
                 return default_;
             else

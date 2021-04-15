@@ -41,10 +41,10 @@ namespace msh = mir::shell;
 namespace
 {
 
-class UscSession : public lsc::Session
+class LscSession : public lsc::Session
 {
 public:
-    UscSession(
+    LscSession(
         std::shared_ptr<ms::Session> const& scene_session,
         msh::FocusController& focus_controller)
         : scene_session{scene_session},
@@ -100,9 +100,9 @@ void lsc::WindowManager::on_session_added(std::shared_ptr<mir::scene::Session> c
 {
     std::cerr << "Opening session " << session->name() << std::endl;
 
-    auto const usc_session = std::make_shared<UscSession>(session, *focus_controller);
+    auto const lsc_session = std::make_shared<LscSession>(session, *focus_controller);
 
-    session_monitor->add(usc_session, session->process_id());
+    session_monitor->add(lsc_session, session->process_id());
 }
 
 void lsc::WindowManager::on_session_removed(std::shared_ptr<mir::scene::Session> const& session) const

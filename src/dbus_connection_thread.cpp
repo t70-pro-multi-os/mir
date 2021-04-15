@@ -28,7 +28,7 @@ lsc::DBusConnectionThread::DBusConnectionThread(std::shared_ptr<DBusEventLoop> c
     dbus_loop_thread = std::thread(
         [this,&event_loop_started]
         {
-            lsc::set_thread_name("USC/DBus");
+            lsc::set_thread_name("LSC/DBus");
             dbus_event_loop->run(event_loop_started);
         });
 

@@ -39,7 +39,7 @@ public:
     void start() override;
 
 private:
-    enum class USCMessageID
+    enum class LSCMessageID
     {
         ping = 0,
         pong = 1,
@@ -53,7 +53,7 @@ private:
     void read_header();
     void on_read_header(const boost::system::error_code& ec);
     void on_read_payload(const boost::system::error_code& ec);
-    void send(USCMessageID id, std::string const& body);
+    void send(LSCMessageID id, std::string const& body);
 
     boost::asio::io_service io_service;
     boost::asio::posix::stream_descriptor from_dm_pipe;
