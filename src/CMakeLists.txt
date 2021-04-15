@@ -77,7 +77,7 @@ include_directories(
   ${DBUS_INCLUDE_DIRS}
 )
 add_definitions(
-  -DDEFAULT_SPINNER="${CMAKE_INSTALL_FULL_BINDIR}/unity-system-compositor-spinner"
+  -DDEFAULT_SPINNER="${CMAKE_INSTALL_FULL_BINDIR}/lomiri-system-compositor-spinner"
 )
 
 link_directories(${MIRSERVER_LIBRARY_DIRS})

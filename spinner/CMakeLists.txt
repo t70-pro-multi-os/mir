@@ -55,7 +55,7 @@ endif()
 
 link_directories(${MIRCLIENT_LIBRARY_DIRS})
 
-add_executable(unity-system-compositor-spinner
+add_executable(lomiri-system-compositor-spinner
   eglapp.cpp
   eglapp.h
   eglspinner.cpp
@@ -66,7 +66,7 @@ add_executable(unity-system-compositor-spinner
   ${CMAKE_CURRENT_BINARY_DIR}/orange_dot.h
 )
 
-target_link_libraries(unity-system-compositor-spinner
+target_link_libraries(lomiri-system-compositor-spinner
   EGL
   ${GDKPIXBUF_LDFLAGS}
   ${GLIB_LDFLAGS}
@@ -74,4 +74,4 @@ target_link_libraries(unity-system-compositor-spinner
   ${GLESv2_LIBRARIES}
   ${MIRCLIENT_LDFLAGS}
 )
-install(TARGETS unity-system-compositor-spinner RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS lomiri-system-compositor-spinner RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
