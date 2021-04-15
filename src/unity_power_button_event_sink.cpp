@@ -19,9 +19,9 @@
 
 namespace
 {
-char const* const unity_power_button_name = "com.canonical.Unity.PowerButton";
-char const* const unity_power_button_path = "/com/canonical/Unity/PowerButton";
-char const* const unity_power_button_iface = "com.canonical.Unity.PowerButton";
+char const* const unity_power_button_name = "com.lomiri.SystemCompositor.PowerButton";
+char const* const unity_power_button_path = "/com/lomiri/SystemCompositor/PowerButton";
+char const* const unity_power_button_iface = "com.lomiri.SystemCompositor.PowerButton";
 }
 
 lsc::UnityPowerButtonEventSink::UnityPowerButtonEventSink(

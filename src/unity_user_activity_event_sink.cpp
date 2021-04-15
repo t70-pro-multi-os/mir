@@ -20,9 +20,9 @@
 
 namespace
 {
-char const* const unity_user_activity_name = "com.canonical.Unity.UserActivity";
-char const* const unity_user_activity_path = "/com/canonical/Unity/UserActivity";
-char const* const unity_user_activity_iface = "com.canonical.Unity.UserActivity";
+char const* const unity_user_activity_name = "com.lomiri.SystemCompositor.UserActivity";
+char const* const unity_user_activity_path = "/com/lomiri/SystemCompositor/UserActivity";
+char const* const unity_user_activity_iface = "com.lomiri.SystemCompositor.UserActivity";
 }
 
 lsc::UnityUserActivityEventSink::UnityUserActivityEventSink(

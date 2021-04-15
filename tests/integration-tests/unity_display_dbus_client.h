@@ -40,7 +40,7 @@ public:
 
     DBusMessageHandle listen_for_properties_changed();
 
-    char const* const unity_display_interface = "com.canonical.Unity.Display";
+    char const* const unity_display_interface = "com.lomiri.SystemCompositor.Display";
 };
 
 }

@@ -42,16 +42,16 @@ set(LSC_SRCS
 # Generate unity_display_service_introspection.h from the introspection XML file
 add_custom_command(
   OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/unity_display_service_introspection.h
-  COMMAND sh generate_header_with_string_from_file.sh ${CMAKE_CURRENT_BINARY_DIR}/unity_display_service_introspection.h unity_display_service_introspection com.canonical.Unity.Display.xml
-  DEPENDS com.canonical.Unity.Display.xml generate_header_with_string_from_file.sh
+  COMMAND sh generate_header_with_string_from_file.sh ${CMAKE_CURRENT_BINARY_DIR}/unity_display_service_introspection.h unity_display_service_introspection com.lomiri.SystemCompositor.Display.xml
+  DEPENDS com.lomiri.SystemCompositor.Display.xml generate_header_with_string_from_file.sh
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   VERBATIM
 )
 
 add_custom_command(
   OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/unity_input_service_introspection.h
-  COMMAND sh generate_header_with_string_from_file.sh ${CMAKE_CURRENT_BINARY_DIR}/unity_input_service_introspection.h unity_input_service_introspection com.canonical.Unity.Input.xml
-  DEPENDS com.canonical.Unity.Input.xml generate_header_with_string_from_file.sh
+  COMMAND sh generate_header_with_string_from_file.sh ${CMAKE_CURRENT_BINARY_DIR}/unity_input_service_introspection.h unity_input_service_introspection com.lomiri.SystemCompositor.Input.xml
+  DEPENDS com.lomiri.SystemCompositor.Input.xml generate_header_with_string_from_file.sh
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   VERBATIM
 )
@@ -101,14 +101,14 @@ install(TARGETS lomiri-system-compositor
 
 # Install data files
 install(FILES 
-    com.canonical.Unity.conf
+    com.lomiri.SystemCompositor.conf
   DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/dbus-1/system.d
 )
 install(FILES
-    com.canonical.Unity.Display.xml
-    com.canonical.Unity.Input.xml
-    com.canonical.Unity.PowerButton.xml
-    com.canonical.Unity.UserActivity.xml
+    com.lomiri.SystemCompositor.Display.xml
+    com.lomiri.SystemCompositor.Input.xml
+    com.lomiri.SystemCompositor.PowerButton.xml
+    com.lomiri.SystemCompositor.UserActivity.xml
   DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/interfaces
 )
 

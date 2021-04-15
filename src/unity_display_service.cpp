@@ -30,9 +30,9 @@
 namespace
 {
 
-char const* const dbus_display_interface = "com.canonical.Unity.Display";
-char const* const dbus_display_path = "/com/canonical/Unity/Display";
-char const* const dbus_display_service_name = "com.canonical.Unity.Display";
+char const* const dbus_display_interface = "com.lomiri.SystemCompositor.Display";
+char const* const dbus_display_path = "/com/lomiri/SystemCompositor/Display";
+char const* const dbus_display_service_name = "com.lomiri.SystemCompositor.Display";
 
 void lsc_dbus_message_iter_append_active_outputs_variant(
     DBusMessageIter* iter, lsc::ActiveOutputs const& active_outputs)

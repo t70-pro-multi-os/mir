@@ -27,9 +27,9 @@
 namespace
 {
 
-char const* const dbus_input_interface = "com.canonical.Unity.Input";
-char const* const dbus_input_path = "/com/canonical/Unity/Input";
-char const* const dbus_input_service_name = "com.canonical.Unity.Input";
+char const* const dbus_input_interface = "com.lomiri.SystemCompositor.Input";
+char const* const dbus_input_path = "/com/lomiri/SystemCompositor/Input";
+char const* const dbus_input_service_name = "com.lomiri.SystemCompositor.Input";
 
 }
 

@@ -23,8 +23,8 @@ namespace lt = lsc::test;
 lt::UnityInputDBusClient::UnityInputDBusClient(std::string const& address)
     : lt::DBusClient{
         address,
-        "com.canonical.Unity.Input",
-        "/com/canonical/Unity/Input"}
+        "com.lomiri.SystemCompositor.Input",
+        "/com/lomiri/SystemCompositor/Input"}
 {
 }
 

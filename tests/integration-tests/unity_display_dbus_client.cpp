@@ -24,8 +24,8 @@ namespace lt = lsc::test;
 lt::UnityDisplayDBusClient::UnityDisplayDBusClient(std::string const& address)
     : lt::DBusClient{
         address,
-        "com.canonical.Unity.Display",
-        "/com/canonical/Unity/Display"}
+        "com.lomiri.SystemCompositor.Display",
+        "/com/lomiri/SystemCompositor/Display"}
 {
         connection.add_match(
             "type='signal',"

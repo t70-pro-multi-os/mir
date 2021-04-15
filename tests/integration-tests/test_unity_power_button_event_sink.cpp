@@ -35,7 +35,7 @@ struct AUnityPowerButtonEventSink : testing::Test
     {
         connection.add_match(
             "type='signal',"
-            "interface='com.canonical.Unity.PowerButton'");
+            "interface='com.lomiri.SystemCompositor.PowerButton'");
     }
 
     lsc::DBusMessageHandle listen_for_power_button_signal(char const* name)
@@ -57,7 +57,7 @@ struct AUnityPowerButtonEventSink : testing::Test
     lsc::UnityPowerButtonEventSink sink{bus.address()};
     lsc::DBusConnectionHandle connection{bus.address().c_str()};
 
-    char const* const unity_power_button_iface = "com.canonical.Unity.PowerButton";
+    char const* const unity_power_button_iface = "com.lomiri.SystemCompositor.PowerButton";
 };
 
 }

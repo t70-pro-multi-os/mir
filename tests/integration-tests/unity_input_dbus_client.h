@@ -43,7 +43,7 @@ public:
     DBusAsyncReplyVoid request_set_touchpad_tap_to_click(bool enabled);
     DBusAsyncReplyVoid request_set_touchpad_disable_with_mouse(bool enabled);
     DBusAsyncReplyVoid request_set_touchpad_disable_while_typing(bool enabled);
-    char const* const unity_input_interface = "com.canonical.Unity.Input";
+    char const* const unity_input_interface = "com.lomiri.SystemCompositor.Input";
 };
 
 }

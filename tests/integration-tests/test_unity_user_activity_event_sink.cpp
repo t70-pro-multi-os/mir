@@ -36,7 +36,7 @@ struct AUnityUserActivityEventSink : testing::Test
     {
         connection.add_match(
             "type='signal',"
-            "interface='com.canonical.Unity.UserActivity'");
+            "interface='com.lomiri.SystemCompositor.UserActivity'");
     }
 
     lsc::DBusMessageHandle listen_for_user_activity_signal()
@@ -58,7 +58,7 @@ struct AUnityUserActivityEventSink : testing::Test
     lsc::UnityUserActivityEventSink sink{bus.address()};
     lsc::DBusConnectionHandle connection{bus.address().c_str()};
 
-    char const* const unity_power_button_iface = "com.canonical.Unity.UserActivity";
+    char const* const unity_power_button_iface = "com.lomiri.SystemCompositor.UserActivity";
 };
 
 }
