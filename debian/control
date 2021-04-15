@@ -31,37 +31,37 @@ Homepage: https://launchpad.net/unity-system-compositor
 # upstream branch
 Vcs-Bzr: https://bazaar.launchpad.net/+branch/unity-system-compositor/
 
-Package: unity-system-compositor
+Package: lomiri-system-compositor
 Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends},
          ubports-wallpapers,
 Suggests: repowerd,
 Description: Mir System Compositor
- This is the system compositor using the Mir display server.  If the Unity
+ This is the system compositor using the Mir display server.  If the Lomiri
  System Compositor can't start, LightDM will fallback to plain Xorg display
  server.
 
-Package: unity-system-compositor-autopilot
+Package: lomiri-system-compositor-autopilot
 Architecture: all
 Depends: python3-autopilot,
-         unity-system-compositor (>= ${source:Version}),
+         lomiri-system-compositor (>= ${source:Version}),
          ${misc:Depends},
          ${python3:Depends},
 Description: Mir System Compositor autopilot integration tests
  This is the system compositor using the Mir display server.
  .
- This package contains the Autopilots integration tests for the Unity System
+ This package contains the Autopilots integration tests for the Lomiri System
  Compositor.
 
-Package: unity-system-compositor-tests
+Package: lomiri-system-compositor-tests
 Architecture: any
-Depends: unity-system-compositor (>= ${source:Version}),
+Depends: lomiri-system-compositor (>= ${source:Version}),
          ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir System Compositor unit tests
  This is the system compositor using the Mir display server.
  .
- General tests for Unity System Compositor targeted at autopkgtest runs when a
+ General tests for Lomiri System Compositor targeted at autopkgtest runs when a
  dependency has changed.
 
