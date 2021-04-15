@@ -18,7 +18,7 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#define MIR_LOG_COMPONENT "UnitySystemCompositor"
+#define MIR_LOG_COMPONENT "LomiriSystemCompositor"
 
 #include "server.h"
 #include "external_spinner.h"
@@ -161,7 +161,7 @@ lsc::Server::Server(int argc, char** argv)
     add_configuration_option(dm_stub, "Run without a display manager (only useful when debugging)", mir::OptionType::null);
     add_configuration_option(dm_stub_active, "Expected connection when run without a display manager (only useful when debugging)", "nested-mir@:/run/user/1000/mir_socket");
     add_configuration_option("blacklist", "Video blacklist regex to use",  mir::OptionType::string);
-    add_configuration_option("version", "Show version of Unity System Compositor",  mir::OptionType::null);
+    add_configuration_option("version", "Show version of Lomiri System Compositor",  mir::OptionType::null);
     add_configuration_option("spinner", "Path to spinner executable",  mir::OptionType::string);
     add_configuration_option("public-socket", "Make the socket file publicly writable",  mir::OptionType::boolean);
     add_configuration_option("enable-hardware-cursor", "Enable the hardware cursor (disabled by default)",  mir::OptionType::boolean);
@@ -204,7 +204,7 @@ lsc::Server::Server(int argc, char** argv)
         return std::make_unique<StubCookieAuthority>();
     });
 
-    set_config_filename("unity-system-compositor.conf");
+    set_config_filename("lomiri-system-compositor.conf");
 
     apply_settings();
 }

@@ -84,7 +84,7 @@ void lsc::SystemCompositor::run()
 {
     if (server->show_version())
     {
-        std::cerr << "unity-system-compositor " << LSC_VERSION << std::endl;
+        std::cerr << "lomiri-system-compositor " << LSC_VERSION << std::endl;
         return;
     }
 
