@@ -14,10 +14,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_TEST_MOCK_DISPLAY_H
-#define USC_TEST_MOCK_DISPLAY_H
+#ifndef LSC_TEST_MOCK_DISPLAY_H
+#define LSC_TEST_MOCK_DISPLAY_H
 
-#include "usc/test/stub_display_configuration.h"
+#include "lsc/test/stub_display_configuration.h"
 
 #include <mir/graphics/display.h>
 #include <mir/graphics/virtual_output.h>

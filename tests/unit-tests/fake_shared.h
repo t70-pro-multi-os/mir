@@ -16,8 +16,8 @@
  * Authored by: Alan Griffiths <alan@octopull.co.uk>
  */
 
-#ifndef USC_TEST_FAKE_SHARED_H_
-#define USC_TEST_FAKE_SHARED_H_
+#ifndef LSC_TEST_FAKE_SHARED_H_
+#define LSC_TEST_FAKE_SHARED_H_
 
 #include <memory>
 

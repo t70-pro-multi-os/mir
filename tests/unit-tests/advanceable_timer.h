@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_TESTS_ADVANCEABLE_TIMER_H_
-#define USC_TESTS_ADVANCEABLE_TIMER_H_
+#ifndef LSC_TESTS_ADVANCEABLE_TIMER_H_
+#define LSC_TESTS_ADVANCEABLE_TIMER_H_
 
 #include <mir/time/alarm_factory.h>
 #include "src/clock.h"

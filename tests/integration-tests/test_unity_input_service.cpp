@@ -28,7 +28,7 @@
 #include "dbus_client.h"
 #include "unity_input_dbus_client.h"
 
-#include "usc/test/mock_input_configuration.h"
+#include "lsc/test/mock_input_configuration.h"
 
 #include <stdexcept>
 #include <memory>

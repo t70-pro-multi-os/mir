@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_TEST_UNITY_DISPLAY_DBUS_CLIENT_H_
-#define USC_TEST_UNITY_DISPLAY_DBUS_CLIENT_H_
+#ifndef LSC_TEST_UNITY_DISPLAY_DBUS_CLIENT_H_
+#define LSC_TEST_UNITY_DISPLAY_DBUS_CLIENT_H_
 
 #include "dbus_client.h"
 

@@ -18,8 +18,8 @@
  * Authored by: Andreas Pokorny <andreas.pokorny@canonical.com>
  */
 
-#ifndef USC_TEST_MOCK_SCREEN_H_
-#define USC_TEST_MOCK_SCREEN_H_
+#ifndef LSC_TEST_MOCK_SCREEN_H_
+#define LSC_TEST_MOCK_SCREEN_H_
 
 #include "src/screen.h"
 

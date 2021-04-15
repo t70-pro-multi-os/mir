@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_TEST_DBUS_BUS_H_
-#define USC_TEST_DBUS_BUS_H_
+#ifndef LSC_TEST_DBUS_BUS_H_
+#define LSC_TEST_DBUS_BUS_H_
 
 #include <string>
 #include <sys/types.h>

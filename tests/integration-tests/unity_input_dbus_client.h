@@ -16,8 +16,8 @@
  * Authored by: Andreas Pokorny <andreas.pokorny@canonical.com>
  */
 
-#ifndef USC_TEST_UNITY_INPUT_DBUS_CLIENT_H_
-#define USC_TEST_UNITY_INPUT_DBUS_CLIENT_H_
+#ifndef LSC_TEST_UNITY_INPUT_DBUS_CLIENT_H_
+#define LSC_TEST_UNITY_INPUT_DBUS_CLIENT_H_
 
 #include "dbus_client.h"
 

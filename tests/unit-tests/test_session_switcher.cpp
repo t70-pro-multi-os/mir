@@ -20,7 +20,7 @@
 
 #include "src/session_switcher.h"
 #include "src/spinner.h"
-#include "usc/test/mock_screen.h"
+#include "lsc/test/mock_screen.h"
 
 #include "mir/scene/session.h"
 #include <mir/version.h>

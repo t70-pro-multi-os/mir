@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_SPIN_WAIT_H_
-#define USC_SPIN_WAIT_H_
+#ifndef LSC_SPIN_WAIT_H_
+#define LSC_SPIN_WAIT_H_
 
 #include <functional>
 #include <chrono>

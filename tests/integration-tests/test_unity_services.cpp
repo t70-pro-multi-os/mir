@@ -30,8 +30,8 @@
 #include "unity_input_dbus_client.h"
 #include "unity_display_dbus_client.h"
 
-#include "usc/test/mock_input_configuration.h"
-#include "usc/test/mock_screen.h"
+#include "lsc/test/mock_input_configuration.h"
+#include "lsc/test/mock_screen.h"
 
 namespace ut = lsc::test;
 using namespace testing;

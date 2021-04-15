@@ -20,8 +20,8 @@
 
 #include "src/mir_screen.h"
 
-#include "usc/test/mock_display.h"
-#include "usc/test/stub_display_configuration.h"
+#include "lsc/test/mock_display.h"
+#include "lsc/test/stub_display_configuration.h"
 #include "fake_shared.h"
 
 #include <mir/compositor/compositor.h>

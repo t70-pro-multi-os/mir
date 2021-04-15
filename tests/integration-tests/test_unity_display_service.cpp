@@ -30,7 +30,7 @@
 #include "dbus_client.h"
 #include "unity_display_dbus_client.h"
 
-#include "usc/test/mock_screen.h"
+#include "lsc/test/mock_screen.h"
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
