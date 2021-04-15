@@ -37,12 +37,12 @@
 #include <stdexcept>
 #include <memory>
 
-namespace ut = lsc::test;
+namespace lt = lsc::test;
 
 namespace
 {
 
-struct FakeScreen : ut::MockScreen
+struct FakeScreen : lt::MockScreen
 {
     void register_active_outputs_handler(void * /*ownerKey*/, lsc::ActiveOutputsHandler const& handler)
     {
@@ -68,11 +68,11 @@ struct FakeScreen : ut::MockScreen
 
 struct AUnityDisplayService : testing::Test
 {
-    ut::DBusBus bus;
+    lt::DBusBus bus;
 
     std::shared_ptr<FakeScreen> const fake_screen =
         std::make_shared<testing::NiceMock<FakeScreen>>();
-    ut::UnityDisplayDBusClient client{bus.address()};
+    lt::UnityDisplayDBusClient client{bus.address()};
     std::shared_ptr<lsc::DBusEventLoop> const dbus_loop =
         std::make_shared<lsc::DBusEventLoop>();
     lsc::UnityDisplayService service{dbus_loop, bus.address(), fake_screen};

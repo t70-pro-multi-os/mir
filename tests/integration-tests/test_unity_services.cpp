@@ -33,7 +33,7 @@
 #include "lsc/test/mock_input_configuration.h"
 #include "lsc/test/mock_screen.h"
 
-namespace ut = lsc::test;
+namespace lt = lsc::test;
 using namespace testing;
 
 namespace
@@ -42,14 +42,14 @@ namespace
 struct UnityServices : testing::Test
 {
     std::chrono::seconds const default_timeout{3};
-    ut::DBusBus bus;
+    lt::DBusBus bus;
 
-    ut::UnityDisplayDBusClient screen_client{bus.address()};
-    ut::UnityInputDBusClient input_client{bus.address()};
-    std::shared_ptr<ut::MockScreen> const mock_screen =
-        std::make_shared<testing::NiceMock<ut::MockScreen>>();
-    std::shared_ptr<ut::MockInputConfiguration> const mock_input_configuration =
-        std::make_shared<testing::NiceMock<ut::MockInputConfiguration>>();
+    lt::UnityDisplayDBusClient screen_client{bus.address()};
+    lt::UnityInputDBusClient input_client{bus.address()};
+    std::shared_ptr<lt::MockScreen> const mock_screen =
+        std::make_shared<testing::NiceMock<lt::MockScreen>>();
+    std::shared_ptr<lt::MockInputConfiguration> const mock_input_configuration =
+        std::make_shared<testing::NiceMock<lt::MockInputConfiguration>>();
     std::shared_ptr<lsc::DBusEventLoop> const dbus_loop=
         std::make_shared<lsc::DBusEventLoop>();
     lsc::UnityDisplayService screen_service{dbus_loop, bus.address(), mock_screen};

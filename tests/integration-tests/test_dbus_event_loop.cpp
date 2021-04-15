@@ -26,7 +26,7 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
-namespace ut = lsc::test;
+namespace lt = lsc::test;
 
 namespace
 {
@@ -35,11 +35,11 @@ char const* const test_service_name = "com.TestService";
 char const* const test_service_path = "/com/TestService";
 char const* const test_service_interface = "com.TestService";
 
-class TestDBusClient : public ut::DBusClient
+class TestDBusClient : public lt::DBusClient
 {
 public:
     TestDBusClient(std::string const& address)
-        : ut::DBusClient{
+        : lt::DBusClient{
             address,
             test_service_name,
             test_service_path}
@@ -51,9 +51,9 @@ public:
         connection.add_match(match.c_str());
     }
 
-    ut::DBusAsyncReplyInt request_add(int32_t a, int32_t b)
+    lt::DBusAsyncReplyInt request_add(int32_t a, int32_t b)
     {
-        return invoke_with_reply<ut::DBusAsyncReplyInt>(
+        return invoke_with_reply<lt::DBusAsyncReplyInt>(
             test_service_interface, "add",
             DBUS_TYPE_INT32, &a,
             DBUS_TYPE_INT32, &b,
@@ -140,7 +140,7 @@ struct ADBusEventLoop : testing::Test
 
     std::chrono::seconds const default_timeout{3};
 
-    ut::DBusBus bus;
+    lt::DBusBus bus;
 
     std::shared_ptr<lsc::DBusConnectionHandle> connection{std::make_shared<lsc::DBusConnectionHandle>(bus.address())};
     lsc::DBusEventLoop dbus_event_loop{};

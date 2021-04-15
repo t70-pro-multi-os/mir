@@ -33,7 +33,7 @@
 using namespace testing;
 
 namespace mg = mir::graphics;
-namespace ut = lsc::test;
+namespace lt = lsc::test;
 
 namespace
 {
@@ -44,7 +44,7 @@ struct MockCompositor : mir::compositor::Compositor
     MOCK_METHOD0(stop, void());
 };
 
-struct MockDisplayWithExternalOutputs : ut::MockDisplay
+struct MockDisplayWithExternalOutputs : lt::MockDisplay
 {
     std::unique_ptr<mir::graphics::DisplayConfiguration> configuration() const override
     {
@@ -86,12 +86,12 @@ struct AMirScreen : testing::Test
 
     std::shared_ptr<MockCompositor> compositor{
         std::make_shared<testing::NiceMock<MockCompositor>>()};
-    std::shared_ptr<ut::MockDisplay> display{
-        std::make_shared<testing::NiceMock<ut::MockDisplay>>()};
+    std::shared_ptr<lt::MockDisplay> display{
+        std::make_shared<testing::NiceMock<lt::MockDisplay>>()};
 
     lsc::ActiveOutputs const config_active_outputs{1, 3};
     int const config_inactive_outputs = 2;
-    ut::StubDisplayConfiguration stub_display_configuration{
+    lt::StubDisplayConfiguration stub_display_configuration{
         config_active_outputs.internal,
         config_active_outputs.external,
         config_inactive_outputs};
@@ -162,7 +162,7 @@ TEST_F(AMirScreen, initial_configuration_calls_handler)
 {
     mir_screen->register_active_outputs_handler(this, active_outputs_handler);
 
-    mir_screen->initial_configuration(ut::fake_shared(stub_display_configuration));
+    mir_screen->initial_configuration(lt::fake_shared(stub_display_configuration));
 
     EXPECT_THAT(active_outputs, Eq(config_active_outputs));
 }
@@ -171,7 +171,7 @@ TEST_F(AMirScreen, configuration_applied_calls_handler)
 {
     mir_screen->register_active_outputs_handler(this, active_outputs_handler);
 
-    mir_screen->configuration_applied(ut::fake_shared(stub_display_configuration));
+    mir_screen->configuration_applied(lt::fake_shared(stub_display_configuration));
 
     EXPECT_THAT(active_outputs, Eq(config_active_outputs));
 }
@@ -207,7 +207,7 @@ TEST_F(AMirScreen, support_multiple_handlers)
     EXPECT_TRUE(another_handler_called);
 
     another_handler_called = false;
-    mir_screen->configuration_applied(ut::fake_shared(stub_display_configuration));
+    mir_screen->configuration_applied(lt::fake_shared(stub_display_configuration));
     EXPECT_TRUE(another_handler_called);
 
     mir_screen->unregister_active_outputs_handler(&display);

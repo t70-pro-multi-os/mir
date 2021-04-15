@@ -19,10 +19,10 @@
 #include "unity_display_dbus_client.h"
 #include "src/dbus_message_handle.h"
 
-namespace ut = lsc::test;
+namespace lt = lsc::test;
 
-ut::UnityDisplayDBusClient::UnityDisplayDBusClient(std::string const& address)
-    : ut::DBusClient{
+lt::UnityDisplayDBusClient::UnityDisplayDBusClient(std::string const& address)
+    : lt::DBusClient{
         address,
         "com.canonical.Unity.Display",
         "/com/canonical/Unity/Display"}
@@ -32,61 +32,61 @@ ut::UnityDisplayDBusClient::UnityDisplayDBusClient(std::string const& address)
             "interface='org.freedesktop.DBus.Properties'");
 }
 
-ut::DBusAsyncReplyString ut::UnityDisplayDBusClient::request_introspection()
+lt::DBusAsyncReplyString lt::UnityDisplayDBusClient::request_introspection()
 {
-    return invoke_with_reply<ut::DBusAsyncReplyString>(
+    return invoke_with_reply<lt::DBusAsyncReplyString>(
         "org.freedesktop.DBus.Introspectable", "Introspect",
         DBUS_TYPE_INVALID);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityDisplayDBusClient::request_turn_on(
+lt::DBusAsyncReplyVoid lt::UnityDisplayDBusClient::request_turn_on(
     std::string const& filter)
 {
     auto const filter_cstr = filter.c_str();
 
-    return invoke_with_reply<ut::DBusAsyncReplyVoid>(
+    return invoke_with_reply<lt::DBusAsyncReplyVoid>(
         unity_display_interface, "TurnOn",
         DBUS_TYPE_STRING, &filter_cstr,
         DBUS_TYPE_INVALID);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityDisplayDBusClient::request_turn_off(
+lt::DBusAsyncReplyVoid lt::UnityDisplayDBusClient::request_turn_off(
     std::string const& filter)
 {
     auto const filter_cstr = filter.c_str();
 
-    return invoke_with_reply<ut::DBusAsyncReplyVoid>(
+    return invoke_with_reply<lt::DBusAsyncReplyVoid>(
         unity_display_interface, "TurnOff",
         DBUS_TYPE_STRING, &filter_cstr,
         DBUS_TYPE_INVALID);
 }
 
-ut::DBusAsyncReply ut::UnityDisplayDBusClient::request_invalid_method()
+lt::DBusAsyncReply lt::UnityDisplayDBusClient::request_invalid_method()
 {
-    return invoke_with_reply<ut::DBusAsyncReply>(
+    return invoke_with_reply<lt::DBusAsyncReply>(
         unity_display_interface, "invalidMethod", DBUS_TYPE_INVALID);
 }
 
-ut::DBusAsyncReply ut::UnityDisplayDBusClient::request_active_outputs_property()
+lt::DBusAsyncReply lt::UnityDisplayDBusClient::request_active_outputs_property()
 {
     char const* const active_outputs_cstr = "ActiveOutputs";
 
-    return invoke_with_reply<ut::DBusAsyncReply>(
+    return invoke_with_reply<lt::DBusAsyncReply>(
         "org.freedesktop.DBus.Properties", "Get",
         DBUS_TYPE_STRING, &unity_display_interface,
         DBUS_TYPE_STRING, &active_outputs_cstr,
         DBUS_TYPE_INVALID);
 }
 
-ut::DBusAsyncReply ut::UnityDisplayDBusClient::request_all_properties()
+lt::DBusAsyncReply lt::UnityDisplayDBusClient::request_all_properties()
 {
-    return invoke_with_reply<ut::DBusAsyncReply>(
+    return invoke_with_reply<lt::DBusAsyncReply>(
         "org.freedesktop.DBus.Properties", "GetAll",
         DBUS_TYPE_STRING, &unity_display_interface,
         DBUS_TYPE_INVALID);
 }
 
-lsc::DBusMessageHandle ut::UnityDisplayDBusClient::listen_for_properties_changed()
+lsc::DBusMessageHandle lt::UnityDisplayDBusClient::listen_for_properties_changed()
 {
     while (true)
     {

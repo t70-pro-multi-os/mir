@@ -22,25 +22,25 @@
 
 #include <stdexcept>
 
-namespace ut = lsc::test;
+namespace lt = lsc::test;
 
-ut::DBusAsyncReply::DBusAsyncReply(DBusPendingCall* pending_reply)
+lt::DBusAsyncReply::DBusAsyncReply(DBusPendingCall* pending_reply)
     : pending_reply{pending_reply}
 {
 }
 
-ut::DBusAsyncReply::DBusAsyncReply(DBusAsyncReply&& other)
+lt::DBusAsyncReply::DBusAsyncReply(DBusAsyncReply&& other)
     : pending_reply{other.pending_reply}
 {
     other.pending_reply = nullptr;
 }
 
-ut::DBusAsyncReply::~DBusAsyncReply()
+lt::DBusAsyncReply::~DBusAsyncReply()
 {
     throw_on_error_reply(get());
 }
 
-lsc::DBusMessageHandle ut::DBusAsyncReply::get()
+lsc::DBusMessageHandle lt::DBusAsyncReply::get()
 {
     if (pending_reply)
     {
@@ -58,28 +58,28 @@ lsc::DBusMessageHandle ut::DBusAsyncReply::get()
     }
 }
 
-void ut::DBusAsyncReply::throw_on_error_reply(::DBusMessage* reply)
+void lt::DBusAsyncReply::throw_on_error_reply(::DBusMessage* reply)
 {
     if (reply && dbus_message_get_error_name(reply) != nullptr)
         throw std::runtime_error("Got an error reply");
 }
 
-void ut::DBusAsyncReply::throw_on_invalid_reply(::DBusMessage* reply)
+void lt::DBusAsyncReply::throw_on_invalid_reply(::DBusMessage* reply)
 {
     if (!reply)
         throw std::runtime_error("Async reply is invalid");
 }
 
-void ut::DBusAsyncReplyVoid::get()
+void lt::DBusAsyncReplyVoid::get()
 {
-    auto reply = ut::DBusAsyncReply::get();
+    auto reply = lt::DBusAsyncReply::get();
     throw_on_invalid_reply(reply);
     throw_on_error_reply(reply);
 }
 
-int ut::DBusAsyncReplyInt::get()
+int lt::DBusAsyncReplyInt::get()
 {
-    auto reply = ut::DBusAsyncReply::get();
+    auto reply = lt::DBusAsyncReply::get();
     throw_on_invalid_reply(reply);
     throw_on_error_reply(reply);
 
@@ -88,9 +88,9 @@ int ut::DBusAsyncReplyInt::get()
     return val;
 }
 
-bool ut::DBusAsyncReplyBool::get()
+bool lt::DBusAsyncReplyBool::get()
 {
-    auto reply = ut::DBusAsyncReply::get();
+    auto reply = lt::DBusAsyncReply::get();
     throw_on_invalid_reply(reply);
     throw_on_error_reply(reply);
 
@@ -99,9 +99,9 @@ bool ut::DBusAsyncReplyBool::get()
     return val == TRUE;
 }
 
-std::string ut::DBusAsyncReplyString::get()
+std::string lt::DBusAsyncReplyString::get()
 {
-    auto reply = ut::DBusAsyncReply::get();
+    auto reply = lt::DBusAsyncReply::get();
     throw_on_invalid_reply(reply);
     throw_on_error_reply(reply);
 
@@ -110,7 +110,7 @@ std::string ut::DBusAsyncReplyString::get()
     return std::string{val};
 }
 
-ut::DBusClient::DBusClient(
+lt::DBusClient::DBusClient(
     std::string const& bus_address,
     std::string const& destination,
     std::string const& path)
@@ -120,13 +120,13 @@ ut::DBusClient::DBusClient(
 {
 }
 
-void ut::DBusClient::DBusClient::disconnect()
+void lt::DBusClient::DBusClient::disconnect()
 {
     if (dbus_connection_get_is_connected(connection))
         dbus_connection_close(connection);
 }
 
-::DBusPendingCall* ut::DBusClient::invoke_with_pending(
+::DBusPendingCall* lt::DBusClient::invoke_with_pending(
     char const* interface, char const* method, int first_arg_type, ...)
 {
     static int const timeout_ms = 5000;

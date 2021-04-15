@@ -33,7 +33,7 @@
 #include <stdexcept>
 #include <memory>
 
-namespace ut = lsc::test;
+namespace lt = lsc::test;
 
 namespace
 {
@@ -41,11 +41,11 @@ namespace
 struct AUnityInputService : testing::Test
 {
     std::chrono::seconds const default_timeout{3};
-    ut::DBusBus bus;
+    lt::DBusBus bus;
 
-    std::shared_ptr<ut::MockInputConfiguration> const mock_input_configuration =
-        std::make_shared<testing::NiceMock<ut::MockInputConfiguration>>();
-    ut::UnityInputDBusClient client{bus.address()};
+    std::shared_ptr<lt::MockInputConfiguration> const mock_input_configuration =
+        std::make_shared<testing::NiceMock<lt::MockInputConfiguration>>();
+    lt::UnityInputDBusClient client{bus.address()};
     std::shared_ptr<lsc::DBusEventLoop> const dbus_loop=
         std::make_shared<lsc::DBusEventLoop>();
     lsc::UnityInputService service{dbus_loop, bus.address(), mock_input_configuration};

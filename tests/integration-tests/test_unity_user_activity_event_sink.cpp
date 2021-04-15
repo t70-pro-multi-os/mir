@@ -25,7 +25,7 @@
 
 #include <future>
 
-namespace ut = lsc::test;
+namespace lt = lsc::test;
 
 namespace
 {
@@ -54,7 +54,7 @@ struct AUnityUserActivityEventSink : testing::Test
 
     }
 
-    ut::DBusBus bus;
+    lt::DBusBus bus;
     lsc::UnityUserActivityEventSink sink{bus.address()};
     lsc::DBusConnectionHandle connection{bus.address().c_str()};
 

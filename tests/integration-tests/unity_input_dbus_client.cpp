@@ -18,94 +18,94 @@
 
 #include "unity_input_dbus_client.h"
 
-namespace ut = lsc::test;
+namespace lt = lsc::test;
 
-ut::UnityInputDBusClient::UnityInputDBusClient(std::string const& address)
-    : ut::DBusClient{
+lt::UnityInputDBusClient::UnityInputDBusClient(std::string const& address)
+    : lt::DBusClient{
         address,
         "com.canonical.Unity.Input",
         "/com/canonical/Unity/Input"}
 {
 }
 
-ut::DBusAsyncReplyString ut::UnityInputDBusClient::request_introspection()
+lt::DBusAsyncReplyString lt::UnityInputDBusClient::request_introspection()
 {
-    return invoke_with_reply<ut::DBusAsyncReplyString>(
+    return invoke_with_reply<lt::DBusAsyncReplyString>(
         "org.freedesktop.DBus.Introspectable", "Introspect",
         DBUS_TYPE_INVALID);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request(char const* requestName, int32_t value)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request(char const* requestName, int32_t value)
 {
-    return invoke_with_reply<ut::DBusAsyncReplyVoid>(
+    return invoke_with_reply<lt::DBusAsyncReplyVoid>(
         unity_input_interface, requestName,
         DBUS_TYPE_INT32, &value,
         DBUS_TYPE_INVALID);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_mouse_primary_button(int32_t button)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_mouse_primary_button(int32_t button)
 {
     return request("setMousePrimaryButton", button);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_touchpad_primary_button(int32_t button)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_touchpad_primary_button(int32_t button)
 {
     return request("setTouchpadPrimaryButton", button);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request(char const* requestName, double value)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request(char const* requestName, double value)
 {
-    return invoke_with_reply<ut::DBusAsyncReplyVoid>(
+    return invoke_with_reply<lt::DBusAsyncReplyVoid>(
         unity_input_interface, requestName,
         DBUS_TYPE_DOUBLE, &value,
         DBUS_TYPE_INVALID);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_mouse_cursor_speed(double speed)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_mouse_cursor_speed(double speed)
 {
     return request("setMouseCursorSpeed", speed);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_mouse_scroll_speed(double speed)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_mouse_scroll_speed(double speed)
 {
     return request("setMouseScrollSpeed", speed);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_touchpad_cursor_speed(double speed)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_touchpad_cursor_speed(double speed)
 {
     return request("setTouchpadCursorSpeed", speed);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_touchpad_scroll_speed(double speed)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_touchpad_scroll_speed(double speed)
 {
     return request("setTouchpadScrollSpeed", speed);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request(char const* requestName, bool value)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request(char const* requestName, bool value)
 {
     dbus_bool_t copied = value;
-    return invoke_with_reply<ut::DBusAsyncReplyVoid>(
+    return invoke_with_reply<lt::DBusAsyncReplyVoid>(
         unity_input_interface, requestName,
         DBUS_TYPE_BOOLEAN, &copied,
         DBUS_TYPE_INVALID);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_touchpad_two_finger_scroll(bool enabled)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_touchpad_two_finger_scroll(bool enabled)
 {
     return request("setTouchpadTwoFingerScroll", enabled);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_touchpad_tap_to_click(bool enabled)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_touchpad_tap_to_click(bool enabled)
 {
     return request("setTouchpadTapToClick", enabled);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_touchpad_disable_with_mouse(bool enabled)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_touchpad_disable_with_mouse(bool enabled)
 {
     return request("setTouchpadDisableWithMouse", enabled);
 }
 
-ut::DBusAsyncReplyVoid ut::UnityInputDBusClient::request_set_touchpad_disable_while_typing(bool enabled)
+lt::DBusAsyncReplyVoid lt::UnityInputDBusClient::request_set_touchpad_disable_while_typing(bool enabled)
 {
     return request("setTouchpadDisableWhileTyping", enabled);
 }
