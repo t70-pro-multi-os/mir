@@ -33,7 +33,7 @@ add_executable(
 target_link_libraries(
    usc_unit_tests
 
-   usc
+   lsc
    ${GTEST_BOTH_LIBRARIES}
    ${GMOCK_LIBRARIES}
 )

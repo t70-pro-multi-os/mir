@@ -14,7 +14,7 @@
 #
 # Authored by: Robert Ancell <robert.ancell@canonical.com>
 
-set(USC_SRCS
+set(LSC_SRCS
   asio_dm_connection.cpp
   dbus_connection_handle.cpp
   dbus_event_loop.cpp
@@ -58,12 +58,12 @@ add_custom_command(
 
 # Compile system compositor
 add_library(
-  usc STATIC
-  ${USC_SRCS}
+  lsc STATIC
+  ${LSC_SRCS}
 )
 
 add_executable(
-  unity-system-compositor
+  lomiri-system-compositor
   main.cpp
 )
 
@@ -82,20 +82,20 @@ add_definitions(
 
 link_directories(${MIRSERVER_LIBRARY_DIRS})
 
-target_link_libraries(usc
-  ${MIRSERVER_STATIC_LDFLAGS}  # Meaning usc is STATIC, _not_ libmirserver.
+target_link_libraries(lsc
+  ${MIRSERVER_STATIC_LDFLAGS}  # Meaning lsc is STATIC, _not_ libmirserver.
   pthread
   ${Boost_LIBRARIES}
   ${GLESv2_LIBRARIES}
   ${DBUS_LIBRARIES}
 )
 
-target_link_libraries(unity-system-compositor
-  usc
+target_link_libraries(lomiri-system-compositor
+  lsc
 )
 
 # Install into bin directory
-install(TARGETS unity-system-compositor
+install(TARGETS lomiri-system-compositor
   RUNTIME DESTINATION sbin
 )
 
