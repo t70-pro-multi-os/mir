@@ -1,7 +1,7 @@
 Source: lomiri-system-compositor
 Section: x11
 Priority: optional
-Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Maintainer: UBports Developers <developers@ubports.com>
 Build-Depends: cmake,
                cmake-data,
                cmake-extras,
@@ -25,11 +25,7 @@ Build-Depends: cmake,
                python3-pil:native,
                python3-setuptools,
 Standards-Version: 3.9.8
-Homepage: https://launchpad.net/unity-system-compositor
-# if you don't have have commit access to this branch but would like to upload
-# directly to Ubuntu, don't worry: your changes will be merged back into the
-# upstream branch
-Vcs-Bzr: https://bazaar.launchpad.net/+branch/unity-system-compositor/
+Homepage: https://gitlab.com/ubports/core/lomiri-system-compositor
 
 Package: lomiri-system-compositor
 Architecture: any

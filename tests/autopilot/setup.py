@@ -15,7 +15,7 @@ setup(
     name='lomiri-system-compositor',
     version='1.0',
     description='Lomiri system compositor autopilot tests.',
-    url='https://launchpad.net/unity-system-compositor',
+    url='https://gitlab.com/ubports/core/lomiri-system-compositor',
     license='GPLv3',
     packages=find_packages(),
 )
