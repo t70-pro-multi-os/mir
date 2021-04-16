@@ -15,8 +15,8 @@
 # Authored by: Robert Ancell <robert.ancell@canonical.com>
 
 project(LomiriSystemCompositor)
-set(LSC_VERSION_MAJOR 0)
-set(LSC_VERSION_MINOR 9)
+set(LSC_VERSION_MAJOR 1)
+set(LSC_VERSION_MINOR 0)
 set(LSC_VERSION_PATCH 0)
 set(LSC_VERSION "${LSC_VERSION_MAJOR}.${LSC_VERSION_MINOR}.${LSC_VERSION_PATCH}")
 
