@@ -73,18 +73,18 @@ bool check_blacklist(
 
 }
 
-usc::SystemCompositor::SystemCompositor(
+lsc::SystemCompositor::SystemCompositor(
     std::shared_ptr<Server> const& server)
     : server{server},
       spinner{server->the_spinner()}
 {
 }
 
-void usc::SystemCompositor::run()
+void lsc::SystemCompositor::run()
 {
     if (server->show_version())
     {
-        std::cerr << "unity-system-compositor " << USC_VERSION << std::endl;
+        std::cerr << "lomiri-system-compositor " << LSC_VERSION << std::endl;
         return;
     }
 
@@ -114,13 +114,13 @@ void usc::SystemCompositor::run()
 
             dm_connection->start();
             screen = server->the_screen();
-            unity_display_service = server->the_unity_display_service();
+            lsc_display_service = server->the_lsc_display_service();
             screen_event_handler = server->the_screen_event_handler();
 
             auto composite_filter = server->the_composite_event_filter();
             composite_filter->append(screen_event_handler);
 
-            unity_input_service = server->the_unity_input_service();
+            lsc_input_service = server->the_lsc_input_service();
             dbus_service_thread = server->the_dbus_connection_thread();
         });
 

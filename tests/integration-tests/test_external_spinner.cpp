@@ -54,7 +54,7 @@ std::string executable_path()
 std::vector<pid_t> pidof(std::string const& process_name)
 {
     auto cmd_string = "pidof " + process_name;
-    auto const pid_str = usc::test::run_command(cmd_string);
+    auto const pid_str = lsc::test::run_command(cmd_string);
 
     std::vector<pid_t> pids;
 
@@ -87,7 +87,7 @@ struct AnExternalSpinner : testing::Test
     {
         std::vector<pid_t> pids;
 
-        usc::test::spin_wait_for_condition_or_timeout(
+        lsc::test::spin_wait_for_condition_or_timeout(
             [&pids, this] { pids = pidof(spinner_cmd); return !pids.empty(); },
             timeout);
 
@@ -116,15 +116,15 @@ struct AnExternalSpinner : testing::Test
 
     void wait_for_spinner_to_terminate()
     {
-        usc::test::spin_wait_for_condition_or_timeout(
+        lsc::test::spin_wait_for_condition_or_timeout(
             [this] { return pidof(spinner_cmd).empty(); },
             timeout);
     }
 
-    std::string const spinner_cmd{executable_path() + "/usc_test_helper_wait_for_signal"};
-    std::string const mir_socket{"usc_mir_socket"};
+    std::string const spinner_cmd{executable_path() + "/lsc_test_helper_wait_for_signal"};
+    std::string const mir_socket{"lsc_mir_socket"};
     std::chrono::milliseconds const timeout{3000};
-    usc::ExternalSpinner spinner{spinner_cmd, mir_socket};
+    lsc::ExternalSpinner spinner{spinner_cmd, mir_socket};
 };
 
 }
@@ -143,7 +143,7 @@ TEST_F(AnExternalSpinner, kills_spinner_process_on_destruction)
     using namespace testing;
 
     {
-        usc::ExternalSpinner another_spinner{spinner_cmd, "bla"};
+        lsc::ExternalSpinner another_spinner{spinner_cmd, "bla"};
         another_spinner.ensure_running();
         EXPECT_THAT(spinner_pids(), SizeIs(1));
     }
@@ -192,7 +192,7 @@ TEST_F(AnExternalSpinner, does_not_leave_zombie_process)
     wait_for_spinner_to_terminate();
 
     // Wait a bit for zombie to be reaped by parent
-    bool const spinner_is_not_zombie = usc::test::spin_wait_for_condition_or_timeout(
+    bool const spinner_is_not_zombie = lsc::test::spin_wait_for_condition_or_timeout(
         [spinner_pid] { return !is_zombie(spinner_pid); },
         timeout);
 

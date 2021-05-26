@@ -1,0 +1,9 @@
+debian/source_lomiri-system-compositor.py usr/share/apport/package-hooks
+debian/lomiri-system-compositor.sleep usr/sbin/
+etc/dbus-1/system.d/com.lomiri.SystemCompositor.conf
+usr/bin/lomiri-system-compositor-spinner
+usr/sbin/lomiri-system-compositor
+usr/share/dbus-1/interfaces/com.lomiri.SystemCompositor.Display.xml
+usr/share/dbus-1/interfaces/com.lomiri.SystemCompositor.Input.xml
+usr/share/dbus-1/interfaces/com.lomiri.SystemCompositor.PowerButton.xml
+usr/share/dbus-1/interfaces/com.lomiri.SystemCompositor.UserActivity.xml

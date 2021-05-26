@@ -26,9 +26,9 @@
 int main(int argc, char *argv[])
 try
 {
-    auto const config = std::make_shared<usc::Server>(argc, argv);
+    auto const config = std::make_shared<lsc::Server>(argc, argv);
 
-    usc::SystemCompositor system_compositor{config};
+    lsc::SystemCompositor system_compositor{config};
     system_compositor.run();
 
     return 0;

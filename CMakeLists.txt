@@ -14,11 +14,11 @@
 #
 # Authored by: Robert Ancell <robert.ancell@canonical.com>
 
-project(UnitySystemCompositor)
-set(USC_VERSION_MAJOR 0)
-set(USC_VERSION_MINOR 9)
-set(USC_VERSION_PATCH 0)
-set(USC_VERSION "${USC_VERSION_MAJOR}.${USC_VERSION_MINOR}.${USC_VERSION_PATCH}")
+project(LomiriSystemCompositor)
+set(LSC_VERSION_MAJOR 1)
+set(LSC_VERSION_MINOR 0)
+set(LSC_VERSION_PATCH 0)
+set(LSC_VERSION "${LSC_VERSION_MAJOR}.${LSC_VERSION_MINOR}.${LSC_VERSION_PATCH}")
 
 cmake_minimum_required(VERSION 2.8)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
@@ -29,9 +29,7 @@ include(GNUInstallDirs)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
-add_definitions(-DUSC_VERSION="${USC_VERSION}")
-
-set(CMAKE_AUTOMOC ON)
+add_definitions(-DLSC_VERSION="${LSC_VERSION}")
 
 # Use C++11 and warnings
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c11 -Wall")

@@ -24,20 +24,20 @@
 
 #include <mir/scene/session.h>
 
-usc::SessionSwitcher::SessionSwitcher(std::shared_ptr<Spinner> const& spinner)
+lsc::SessionSwitcher::SessionSwitcher(std::shared_ptr<Spinner> const& spinner)
     : spinner_process{spinner},
       booting{true},
       has_active_outputs{true}
 {
 }
 
-usc::SessionSwitcher::~SessionSwitcher()
+lsc::SessionSwitcher::~SessionSwitcher()
 {
     if (auto screen = screen_weak.lock())
         screen->unregister_active_outputs_handler(this);
 }
 
-void usc::SessionSwitcher::set_screen(std::shared_ptr<Screen> const& screen)
+void lsc::SessionSwitcher::set_screen(std::shared_ptr<Screen> const& screen)
 {
     if (auto old_screen = screen_weak.lock()) // Just in case
         old_screen->unregister_active_outputs_handler(this);
@@ -53,7 +53,7 @@ void usc::SessionSwitcher::set_screen(std::shared_ptr<Screen> const& screen)
     );
 }
 
-void usc::SessionSwitcher::add(std::shared_ptr<Session> const& session, pid_t pid)
+void lsc::SessionSwitcher::add(std::shared_ptr<Session> const& session, pid_t pid)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -64,7 +64,7 @@ void usc::SessionSwitcher::add(std::shared_ptr<Session> const& session, pid_t pi
     update_displayed_sessions();
 }
 
-void usc::SessionSwitcher::remove(std::shared_ptr<mir::scene::Session> const& session)
+void lsc::SessionSwitcher::remove(std::shared_ptr<mir::scene::Session> const& session)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -89,7 +89,7 @@ void usc::SessionSwitcher::remove(std::shared_ptr<mir::scene::Session> const& se
     update_displayed_sessions();
 }
 
-void usc::SessionSwitcher::set_active_session(std::string const& name)
+void lsc::SessionSwitcher::set_active_session(std::string const& name)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -97,7 +97,7 @@ void usc::SessionSwitcher::set_active_session(std::string const& name)
     update_displayed_sessions();
 }
 
-void usc::SessionSwitcher::set_next_session(std::string const& name)
+void lsc::SessionSwitcher::set_next_session(std::string const& name)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -105,7 +105,7 @@ void usc::SessionSwitcher::set_next_session(std::string const& name)
     update_displayed_sessions();
 }
 
-void usc::SessionSwitcher::mark_ready(mir::scene::Session const* session)
+void lsc::SessionSwitcher::mark_ready(mir::scene::Session const* session)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -118,7 +118,7 @@ void usc::SessionSwitcher::mark_ready(mir::scene::Session const* session)
     update_displayed_sessions();
 }
 
-void usc::SessionSwitcher::update_displayed_sessions()
+void lsc::SessionSwitcher::update_displayed_sessions()
 {
     if (!has_active_outputs)
         return hide_all_sessions();
@@ -170,7 +170,7 @@ void usc::SessionSwitcher::update_displayed_sessions()
         ensure_spinner_is_not_running();
 }
 
-void usc::SessionSwitcher::hide_uninteresting_sessions()
+void lsc::SessionSwitcher::hide_uninteresting_sessions()
 {
     for (auto const& pair : sessions)
     {
@@ -182,7 +182,7 @@ void usc::SessionSwitcher::hide_uninteresting_sessions()
     }
 }
 
-void usc::SessionSwitcher::hide_all_sessions()
+void lsc::SessionSwitcher::hide_all_sessions()
 {
     for (auto const& pair : sessions)
     {
@@ -190,7 +190,7 @@ void usc::SessionSwitcher::hide_all_sessions()
     }
 }
 
-bool usc::SessionSwitcher::is_session_ready_for_display(std::string const& name)
+bool lsc::SessionSwitcher::is_session_ready_for_display(std::string const& name)
 {
     auto const iter = sessions.find(name);
     if (iter == sessions.end())
@@ -199,12 +199,12 @@ bool usc::SessionSwitcher::is_session_ready_for_display(std::string const& name)
     return iter->second.session && iter->second.ready;
 }
 
-bool usc::SessionSwitcher::is_session_expected_to_become_ready(std::string const& name)
+bool lsc::SessionSwitcher::is_session_expected_to_become_ready(std::string const& name)
 {
     return !name.empty();
 }
 
-void usc::SessionSwitcher::show_session(
+void lsc::SessionSwitcher::show_session(
     std::string const& name,
     ShowMode show_mode)
 {
@@ -216,13 +216,13 @@ void usc::SessionSwitcher::show_session(
     session->show();
 }
 
-void usc::SessionSwitcher::hide_session(std::string const& name)
+void lsc::SessionSwitcher::hide_session(std::string const& name)
 {
     auto& session = sessions[name].session;
     session->hide();
 }
 
-void usc::SessionSwitcher::ensure_spinner_will_be_shown(ShowMode show_mode)
+void lsc::SessionSwitcher::ensure_spinner_will_be_shown(ShowMode show_mode)
 {
     auto const iter = sessions.find(spinner_name);
     if (iter == sessions.end())
@@ -237,7 +237,7 @@ void usc::SessionSwitcher::ensure_spinner_will_be_shown(ShowMode show_mode)
     }
 }
 
-void usc::SessionSwitcher::ensure_spinner_is_not_running()
+void lsc::SessionSwitcher::ensure_spinner_is_not_running()
 {
     spinner_process->kill();
 }

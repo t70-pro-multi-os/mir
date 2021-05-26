@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_DBUS_EVENT_LOOP_H_
-#define USC_DBUS_EVENT_LOOP_H_
+#ifndef LSC_DBUS_EVENT_LOOP_H_
+#define LSC_DBUS_EVENT_LOOP_H_
 
 #include <mir/fd.h>
 
@@ -28,7 +28,7 @@
 #include <mutex>
 #include <future>
 
-namespace usc
+namespace lsc
 {
 class DBusConnectionHandle;
 

@@ -24,7 +24,7 @@
 #include "linux/input.h"
 #include <cstdio>
 
-usc::ScreenEventHandler::ScreenEventHandler(
+lsc::ScreenEventHandler::ScreenEventHandler(
     std::shared_ptr<PowerButtonEventSink> const& power_button_event_sink,
     std::shared_ptr<UserActivityEventSink> const& user_activity_event_sink,
     std::shared_ptr<Clock> const& clock)
@@ -36,7 +36,7 @@ usc::ScreenEventHandler::ScreenEventHandler(
 {
 }
 
-bool usc::ScreenEventHandler::handle(MirEvent const& event)
+bool lsc::ScreenEventHandler::handle(MirEvent const& event)
 {
     if (mir_event_get_type(&event) != mir_event_type_input)
         return false;
@@ -82,7 +82,7 @@ bool usc::ScreenEventHandler::handle(MirEvent const& event)
     return false;
 }
 
-void usc::ScreenEventHandler::notify_activity_changing_power_state()
+void lsc::ScreenEventHandler::notify_activity_changing_power_state()
 {
     std::lock_guard<std::mutex> lock{event_mutex};
 
@@ -93,7 +93,7 @@ void usc::ScreenEventHandler::notify_activity_changing_power_state()
     }
 }
 
-void usc::ScreenEventHandler::notify_activity_extending_power_state()
+void lsc::ScreenEventHandler::notify_activity_extending_power_state()
 {
     std::lock_guard<std::mutex> lock{event_mutex};
 

@@ -16,12 +16,12 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_THREAD_NAME_H_
-#define USC_THREAD_NAME_H_
+#ifndef LSC_THREAD_NAME_H_
+#define LSC_THREAD_NAME_H_
 
 #include <string>
 
-namespace usc
+namespace lsc
 {
 void set_thread_name(std::string const& name);
 }

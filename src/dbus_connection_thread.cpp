@@ -20,7 +20,7 @@
 #include "dbus_event_loop.h"
 #include "thread_name.h"
 
-usc::DBusConnectionThread::DBusConnectionThread(std::shared_ptr<DBusEventLoop> const& loop) : dbus_event_loop(loop)
+lsc::DBusConnectionThread::DBusConnectionThread(std::shared_ptr<DBusEventLoop> const& loop) : dbus_event_loop(loop)
 {
     std::promise<void> event_loop_started;
     auto event_loop_started_future = event_loop_started.get_future();
@@ -28,20 +28,20 @@ usc::DBusConnectionThread::DBusConnectionThread(std::shared_ptr<DBusEventLoop> c
     dbus_loop_thread = std::thread(
         [this,&event_loop_started]
         {
-            usc::set_thread_name("USC/DBus");
+            lsc::set_thread_name("LSC/DBus");
             dbus_event_loop->run(event_loop_started);
         });
 
     event_loop_started_future.wait();
 }
 
-usc::DBusConnectionThread::~DBusConnectionThread()
+lsc::DBusConnectionThread::~DBusConnectionThread()
 {
     dbus_event_loop->stop();
     dbus_loop_thread.join();
 }
 
-usc::DBusEventLoop & usc::DBusConnectionThread::loop()
+lsc::DBusEventLoop & lsc::DBusConnectionThread::loop()
 {
     return *dbus_event_loop;
 }

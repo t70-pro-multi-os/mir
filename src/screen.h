@@ -16,13 +16,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_SCREEN_H_
-#define USC_SCREEN_H_
+#ifndef LSC_SCREEN_H_
+#define LSC_SCREEN_H_
 
 #include <mir_toolkit/common.h>
 #include <functional>
 
-namespace usc
+namespace lsc
 {
 
 struct ActiveOutputs

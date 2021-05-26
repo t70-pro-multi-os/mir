@@ -22,7 +22,7 @@
 #include <stdexcept>
 #include <boost/throw_exception.hpp>
 
-usc::DBusConnectionHandle::DBusConnectionHandle(std::string const& address)
+lsc::DBusConnectionHandle::DBusConnectionHandle(std::string const& address)
 {
     dbus_threads_init_default();
     ScopedDBusError error;
@@ -41,14 +41,14 @@ usc::DBusConnectionHandle::DBusConnectionHandle(std::string const& address)
     }
 }
 
-usc::DBusConnectionHandle::~DBusConnectionHandle()
+lsc::DBusConnectionHandle::~DBusConnectionHandle()
 {
     if (dbus_connection_get_is_connected(connection))
         dbus_connection_close(connection);
     dbus_connection_unref(connection);
 }
 
-void usc::DBusConnectionHandle::request_name(char const* name) const
+void lsc::DBusConnectionHandle::request_name(char const* name) const
 {
     ScopedDBusError error;
 
@@ -67,7 +67,7 @@ void usc::DBusConnectionHandle::request_name(char const* name) const
     }
 }
 
-void usc::DBusConnectionHandle::add_match(char const* match) const
+void lsc::DBusConnectionHandle::add_match(char const* match) const
 {
     ScopedDBusError error;
 
@@ -79,7 +79,7 @@ void usc::DBusConnectionHandle::add_match(char const* match) const
     }
 }
 
-void usc::DBusConnectionHandle::add_filter(
+void lsc::DBusConnectionHandle::add_filter(
     DBusHandleMessageFunction filter_func,
     void* user_data) const
 {
@@ -96,7 +96,7 @@ void usc::DBusConnectionHandle::add_filter(
     }
 }
 
-usc::DBusConnectionHandle::operator ::DBusConnection*() const
+lsc::DBusConnectionHandle::operator ::DBusConnection*() const
 {
     return connection;
 }

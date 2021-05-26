@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_WAIT_CONDITION_H_
-#define USC_WAIT_CONDITION_H_
+#ifndef LSC_WAIT_CONDITION_H_
+#define LSC_WAIT_CONDITION_H_
 
 #include <gmock/gmock.h>
 
@@ -25,7 +25,7 @@
 #include <mutex>
 #include <condition_variable>
 
-namespace usc
+namespace lsc
 {
 namespace test
 {

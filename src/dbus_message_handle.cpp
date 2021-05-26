@@ -21,12 +21,12 @@
 #include <stdexcept>
 #include <boost/throw_exception.hpp>
 
-usc::DBusMessageHandle::DBusMessageHandle(DBusMessage* message)
+lsc::DBusMessageHandle::DBusMessageHandle(DBusMessage* message)
     : message{message}
 {
 }
 
-usc::DBusMessageHandle::DBusMessageHandle(::DBusMessage* message, int first_arg_type, ...)
+lsc::DBusMessageHandle::DBusMessageHandle(::DBusMessage* message, int first_arg_type, ...)
     : message{message}
 {
     if (!message)
@@ -45,7 +45,7 @@ usc::DBusMessageHandle::DBusMessageHandle(::DBusMessage* message, int first_arg_
     }
 }
 
-usc::DBusMessageHandle::DBusMessageHandle(
+lsc::DBusMessageHandle::DBusMessageHandle(
     ::DBusMessage* message, int first_arg_type, va_list args)
     : message{message}
 {
@@ -60,24 +60,24 @@ usc::DBusMessageHandle::DBusMessageHandle(
     }
 }
 
-usc::DBusMessageHandle::DBusMessageHandle(DBusMessageHandle&& other) noexcept
+lsc::DBusMessageHandle::DBusMessageHandle(DBusMessageHandle&& other) noexcept
     : message{other.message}
 {
     other.message = nullptr;
 }
 
-usc::DBusMessageHandle::~DBusMessageHandle()
+lsc::DBusMessageHandle::~DBusMessageHandle()
 {
     if (message)
         dbus_message_unref(message);
 }
 
-usc::DBusMessageHandle::operator ::DBusMessage*() const
+lsc::DBusMessageHandle::operator ::DBusMessage*() const
 {
     return message;
 }
 
-usc::DBusMessageHandle::operator bool() const
+lsc::DBusMessageHandle::operator bool() const
 {
     return message != nullptr;
 }

@@ -22,40 +22,40 @@ include_directories(
 )
 
 add_executable(
-  usc_test_helper_wait_for_signal
-  usc_test_helper_wait_for_signal.c
+  lsc_test_helper_wait_for_signal
+  lsc_test_helper_wait_for_signal.c
 )
 
 add_executable(
-  usc_integration_tests
+  lsc_integration_tests
 
   run_command.cpp
   dbus_bus.cpp
   dbus_client.cpp
   spin_wait.cpp
-  unity_display_dbus_client.cpp
-  unity_input_dbus_client.cpp
+  lsc_display_dbus_client.cpp
+  lsc_input_dbus_client.cpp
   test_dbus_event_loop.cpp
-  test_unity_display_service.cpp
-  test_unity_input_service.cpp
-  test_unity_power_button_event_sink.cpp
-  test_unity_services.cpp
-  test_unity_user_activity_event_sink.cpp
+  test_lsc_display_service.cpp
+  test_lsc_input_service.cpp
+  test_lsc_power_button_event_sink.cpp
+  test_lsc_services.cpp
+  test_lsc_user_activity_event_sink.cpp
   test_external_spinner.cpp
 )
 
 target_link_libraries(
-   usc_integration_tests
+   lsc_integration_tests
 
-   usc
+   lsc
    ${GTEST_BOTH_LIBRARIES}
    ${GMOCK_LIBRARIES}
 )
 
-add_test(usc_integration_tests ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/usc_integration_tests)
+add_test(lsc_integration_tests ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lsc_integration_tests)
 
-add_dependencies(usc_integration_tests GMock)
-add_dependencies(usc_integration_tests usc_test_helper_wait_for_signal)
+add_dependencies(lsc_integration_tests GMock)
+add_dependencies(lsc_integration_tests lsc_test_helper_wait_for_signal)
 
-install(TARGETS usc_integration_tests usc_test_helper_wait_for_signal
+install(TARGETS lsc_integration_tests lsc_test_helper_wait_for_signal
         RUNTIME DESTINATION bin)

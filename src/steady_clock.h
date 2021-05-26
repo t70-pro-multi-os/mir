@@ -14,12 +14,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_STEADY_CLOCK_H_
-#define USC_STEADY_CLOCK_H_
+#ifndef LSC_STEADY_CLOCK_H_
+#define LSC_STEADY_CLOCK_H_
 
 #include "clock.h"
 
-namespace usc
+namespace lsc
 {
 
 class SteadyClock : public Clock

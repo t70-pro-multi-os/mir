@@ -23,7 +23,7 @@
 
 #include <cstdio>
 
-std::string usc::test::run_command(std::string const& cmd)
+std::string lsc::test::run_command(std::string const& cmd)
 {
     auto fp = ::popen(cmd.c_str(), "r");
     if (!fp)

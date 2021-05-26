@@ -20,7 +20,7 @@ include_directories(
 )
 
 add_executable(
-  usc_unit_tests
+  lsc_unit_tests
 
   test_session_switcher.cpp
   test_screen_event_handler.cpp
@@ -31,13 +31,13 @@ add_executable(
 )
 
 target_link_libraries(
-   usc_unit_tests
+   lsc_unit_tests
 
-   usc
+   lsc
    ${GTEST_BOTH_LIBRARIES}
    ${GMOCK_LIBRARIES}
 )
 
-add_test(usc_unit_tests ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/usc_unit_tests)
+add_test(lsc_unit_tests ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lsc_unit_tests)
 
-add_dependencies(usc_unit_tests GMock)
+add_dependencies(lsc_unit_tests GMock)

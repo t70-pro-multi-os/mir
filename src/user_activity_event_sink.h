@@ -14,10 +14,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_USER_ACTIVITY_EVENT_SINK_H_
-#define USC_USER_ACTIVITY_EVENT_SINK_H_
+#ifndef LSC_USER_ACTIVITY_EVENT_SINK_H_
+#define LSC_USER_ACTIVITY_EVENT_SINK_H_
 
-namespace usc
+namespace lsc
 {
 
 class UserActivityEventSink

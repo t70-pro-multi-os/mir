@@ -16,8 +16,8 @@
  * Authored By: Alan Griffiths <alan@octopull.co.uk>
  */
 
-#ifndef USC_WINDOW_MANAGER_H_
-#define USC_WINDOW_MANAGER_H_
+#ifndef LSC_WINDOW_MANAGER_H_
+#define LSC_WINDOW_MANAGER_H_
 
 #include <mir/shell/system_compositor_window_manager.h>
 #include "session_monitor.h"
@@ -28,7 +28,7 @@ namespace scene { class PlacementStrategy; class SessionCoordinator; }
 namespace shell { class FocusController; class DisplayLayout; }
 }
 
-namespace usc
+namespace lsc
 {
 class SessionMonitor;
 
@@ -50,4 +50,4 @@ private:
 };
 }
 
-#endif /* USC_WINDOW_MANAGER_H_ */
+#endif /* LSC_WINDOW_MANAGER_H_ */

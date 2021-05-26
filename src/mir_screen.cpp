@@ -43,7 +43,7 @@ void log_exception_in(char const* const func)
     std::stringstream buffer;
 
     mir::report_exception(buffer);
-    mir::log(::mir::logging::Severity::warning, "usc::MirScreen", warning_format, func, buffer.str().c_str());
+    mir::log(::mir::logging::Severity::warning, "lsc::MirScreen", warning_format, func, buffer.str().c_str());
 }
 
 bool is_external(mir::graphics::DisplayConfigurationOutputType type)
@@ -64,10 +64,10 @@ bool is_external(mir::graphics::DisplayConfigurationOutputType type)
            type == DisplayConfigurationOutputType::tv;
 }
 
-usc::ActiveOutputs count_active_outputs(
+lsc::ActiveOutputs count_active_outputs(
     mir::graphics::DisplayConfiguration const& display_configuration)
 {
-    usc::ActiveOutputs active_outputs{};
+    lsc::ActiveOutputs active_outputs{};
 
     display_configuration.for_each_output(
         [&active_outputs](mir::graphics::DisplayConfigurationOutput const& output)
@@ -108,13 +108,13 @@ bool external_outputs_filter(mir::graphics::UserDisplayConfigurationOutput const
     return is_external(output.type);
 }
 
-auto get_power_mode_filter_for_output_filter(usc::OutputFilter output_filter)
+auto get_power_mode_filter_for_output_filter(lsc::OutputFilter output_filter)
 {
     switch (output_filter)
     {
-        case usc::OutputFilter::all: return all_outputs_filter;
-        case usc::OutputFilter::internal: return internal_outputs_filter;
-        case usc::OutputFilter::external: return external_outputs_filter;
+        case lsc::OutputFilter::all: return all_outputs_filter;
+        case lsc::OutputFilter::internal: return internal_outputs_filter;
+        case lsc::OutputFilter::external: return external_outputs_filter;
         default: return all_outputs_filter;
     }
 
@@ -123,7 +123,7 @@ auto get_power_mode_filter_for_output_filter(usc::OutputFilter output_filter)
 
 }
 
-usc::MirScreen::MirScreen(
+lsc::MirScreen::MirScreen(
     std::shared_ptr<mir::compositor::Compositor> const& compositor,
     std::shared_ptr<mir::graphics::Display> const& display)
     : compositor{compositor},
@@ -159,21 +159,21 @@ usc::MirScreen::MirScreen(
     }
 }
 
-usc::MirScreen::~MirScreen() = default;
+lsc::MirScreen::~MirScreen() = default;
 
-void usc::MirScreen::turn_on(OutputFilter output_filter)
+void lsc::MirScreen::turn_on(OutputFilter output_filter)
 {
     auto const filter_func = get_power_mode_filter_for_output_filter(output_filter);
     set_power_mode(MirPowerMode::mir_power_mode_on, filter_func);
 }
 
-void usc::MirScreen::turn_off(OutputFilter output_filter)
+void lsc::MirScreen::turn_off(OutputFilter output_filter)
 {
     auto const filter_func = get_power_mode_filter_for_output_filter(output_filter);
     set_power_mode(MirPowerMode::mir_power_mode_off, filter_func);
 }
 
-void usc::MirScreen::register_active_outputs_handler(
+void lsc::MirScreen::register_active_outputs_handler(
     void * ownerKey, ActiveOutputsHandler const& handler)
 {
     // It's not ideal to call the handler under lock, but we need this to
@@ -186,14 +186,14 @@ void usc::MirScreen::register_active_outputs_handler(
     handler(active_outputs);
 }
 
-void usc::MirScreen::unregister_active_outputs_handler(
+void lsc::MirScreen::unregister_active_outputs_handler(
     void * ownerKey)
 {
     std::lock_guard<std::mutex> lock{active_outputs_mutex};
     active_outputs_handlers.erase(ownerKey);
 }
 
-void usc::MirScreen::initial_configuration(
+void lsc::MirScreen::initial_configuration(
     std::shared_ptr<mir::graphics::DisplayConfiguration const> const& display_configuration)
 {
     std::lock_guard<std::mutex> lock{active_outputs_mutex};
@@ -202,7 +202,7 @@ void usc::MirScreen::initial_configuration(
         pair.second(active_outputs);
 }
 
-void usc::MirScreen::configuration_applied(
+void lsc::MirScreen::configuration_applied(
     std::shared_ptr<mir::graphics::DisplayConfiguration const> const& display_configuration)
 {
     std::lock_guard<std::mutex> lock{active_outputs_mutex};
@@ -211,12 +211,12 @@ void usc::MirScreen::configuration_applied(
         pair.second(active_outputs);
 }
 
-void usc::MirScreen::base_configuration_updated(
+void lsc::MirScreen::base_configuration_updated(
     std::shared_ptr<mir::graphics::DisplayConfiguration const> const&)
 {
 }
 
-void usc::MirScreen::session_configuration_applied(
+void lsc::MirScreen::session_configuration_applied(
 #if MIR_SERVER_VERSION >= MIR_VERSION_NUMBER(1, 6, 0)
     std::shared_ptr<mir::scene::Session> const&,
 #else
@@ -226,7 +226,7 @@ void usc::MirScreen::session_configuration_applied(
 {
 }
 
-void usc::MirScreen::session_configuration_removed(
+void lsc::MirScreen::session_configuration_removed(
 #if MIR_SERVER_VERSION >= MIR_VERSION_NUMBER(1, 6, 0)
     std::shared_ptr<mir::scene::Session> const&)
 #else
@@ -235,27 +235,27 @@ void usc::MirScreen::session_configuration_removed(
 {
 }
 
-void usc::MirScreen::configuration_failed(
+void lsc::MirScreen::configuration_failed(
     std::shared_ptr<mir::graphics::DisplayConfiguration const> const&,
     std::exception const&)
 {
 }
 
-void usc::MirScreen::catastrophic_configuration_error(
+void lsc::MirScreen::catastrophic_configuration_error(
     std::shared_ptr<mir::graphics::DisplayConfiguration const> const&,
     std::exception const&)
 {
 }
 
 #if MIR_SERVER_VERSION >= MIR_VERSION_NUMBER(1, 6, 0)
-void usc::MirScreen::configuration_updated_for_session(
+void lsc::MirScreen::configuration_updated_for_session(
     std::shared_ptr<mir::scene::Session> const&,
     std::shared_ptr<mir::graphics::DisplayConfiguration const> const&)
 {
 }
 #endif
 
-void usc::MirScreen::set_power_mode(MirPowerMode mode, SetPowerModeFilter const& filter)
+void lsc::MirScreen::set_power_mode(MirPowerMode mode, SetPowerModeFilter const& filter)
 try
 {
     std::shared_ptr<mg::DisplayConfiguration> displayConfig = display->configuration();

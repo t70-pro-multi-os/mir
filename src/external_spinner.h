@@ -16,8 +16,8 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_EXTERNAL_SPINNER_H_
-#define USC_EXTERNAL_SPINNER_H_
+#ifndef LSC_EXTERNAL_SPINNER_H_
+#define LSC_EXTERNAL_SPINNER_H_
 
 #include "spinner.h"
 
@@ -25,7 +25,7 @@
 #include <sys/types.h>
 #include <mutex>
 
-namespace usc
+namespace lsc
 {
 
 class ExternalSpinner : public Spinner

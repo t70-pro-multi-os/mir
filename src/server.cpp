@@ -18,7 +18,7 @@
  * Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#define MIR_LOG_COMPONENT "UnitySystemCompositor"
+#define MIR_LOG_COMPONENT "LomiriSystemCompositor"
 
 #include "server.h"
 #include "external_spinner.h"
@@ -28,10 +28,10 @@
 #include "mir_screen.h"
 #include "mir_input_configuration.h"
 #include "screen_event_handler.h"
-#include "unity_display_service.h"
-#include "unity_input_service.h"
-#include "unity_power_button_event_sink.h"
-#include "unity_user_activity_event_sink.h"
+#include "lsc_display_service.h"
+#include "lsc_input_service.h"
+#include "lsc_power_button_event_sink.h"
+#include "lsc_user_activity_event_sink.h"
 #include "dbus_connection_thread.h"
 #include "dbus_event_loop.h"
 #include "display_configuration_policy.h"
@@ -152,7 +152,7 @@ const char* const dm_stub = "debug-without-dm";
 const char* const dm_stub_active = "debug-active-session-name";
 }
 
-usc::Server::Server(int argc, char** argv)
+lsc::Server::Server(int argc, char** argv)
 {
     add_configuration_option(dm_from_fd, "File descriptor of read end of pipe from display manager [int]",
         mir::OptionType::integer);
@@ -161,7 +161,7 @@ usc::Server::Server(int argc, char** argv)
     add_configuration_option(dm_stub, "Run without a display manager (only useful when debugging)", mir::OptionType::null);
     add_configuration_option(dm_stub_active, "Expected connection when run without a display manager (only useful when debugging)", "nested-mir@:/run/user/1000/mir_socket");
     add_configuration_option("blacklist", "Video blacklist regex to use",  mir::OptionType::string);
-    add_configuration_option("version", "Show version of Unity System Compositor",  mir::OptionType::null);
+    add_configuration_option("version", "Show version of Lomiri System Compositor",  mir::OptionType::null);
     add_configuration_option("spinner", "Path to spinner executable",  mir::OptionType::string);
     add_configuration_option("public-socket", "Make the socket file publicly writable",  mir::OptionType::boolean);
     add_configuration_option("enable-hardware-cursor", "Enable the hardware cursor (disabled by default)",  mir::OptionType::boolean);
@@ -176,7 +176,7 @@ usc::Server::Server(int argc, char** argv)
         {
             // This is a workaround for u8 desktop preview in 14.04 for the lack of client cursor API.
             // We need to disable the cursor for XMir but leave it on for the desktop preview.
-            // Luckily as it stands they run inside seperate instances of USC. ~racarr
+            // Luckily as it stands they run inside seperate instances of LSC. ~racarr
             if (enable_hardware_cursor())
                 return default_;
             else
@@ -204,12 +204,12 @@ usc::Server::Server(int argc, char** argv)
         return std::make_unique<StubCookieAuthority>();
     });
 
-    set_config_filename("unity-system-compositor.conf");
+    set_config_filename("lomiri-system-compositor.conf");
 
     apply_settings();
 }
 
-std::shared_ptr<usc::Spinner> usc::Server::the_spinner()
+std::shared_ptr<lsc::Spinner> lsc::Server::the_spinner()
 {
     return spinner(
         [this]
@@ -220,7 +220,7 @@ std::shared_ptr<usc::Spinner> usc::Server::the_spinner()
         });
 }
 
-std::shared_ptr<usc::SessionSwitcher> usc::Server::the_session_switcher()
+std::shared_ptr<lsc::SessionSwitcher> lsc::Server::the_session_switcher()
 {
     return session_switcher(
         [this]
@@ -230,17 +230,17 @@ std::shared_ptr<usc::SessionSwitcher> usc::Server::the_session_switcher()
         });
 }
 
-std::shared_ptr<usc::DMMessageHandler> usc::Server::the_dm_message_handler()
+std::shared_ptr<lsc::DMMessageHandler> lsc::Server::the_dm_message_handler()
 {
     return the_session_switcher();
 }
 
 namespace
 {
-struct NullDMMessageHandler : usc::DMConnection
+struct NullDMMessageHandler : lsc::DMConnection
 {
     explicit NullDMMessageHandler(
-        std::shared_ptr<usc::DMMessageHandler> const& dm_message_handler,
+        std::shared_ptr<lsc::DMMessageHandler> const& dm_message_handler,
         std::string const& client_name) :
         dm_message_handler{dm_message_handler},
         client_name{client_name}
@@ -253,15 +253,15 @@ struct NullDMMessageHandler : usc::DMConnection
         dm_message_handler->set_active_session(client_name);
     };
 
-    std::shared_ptr<usc::DMMessageHandler> const dm_message_handler;
+    std::shared_ptr<lsc::DMMessageHandler> const dm_message_handler;
     std::string const client_name;
 };
 }
 
-std::shared_ptr<usc::DMConnection> usc::Server::the_dm_connection()
+std::shared_ptr<lsc::DMConnection> lsc::Server::the_dm_connection()
 {
     return dm_connection(
-        [this]() -> std::shared_ptr<usc::DMConnection>
+        [this]() -> std::shared_ptr<lsc::DMConnection>
         {
             if (the_options()->is_set(dm_from_fd) && the_options()->is_set(dm_to_fd))
             {
@@ -281,7 +281,7 @@ std::shared_ptr<usc::DMConnection> usc::Server::the_dm_connection()
         });
 }
 
-std::shared_ptr<usc::InputConfiguration> usc::Server::the_input_configuration()
+std::shared_ptr<lsc::InputConfiguration> lsc::Server::the_input_configuration()
 {
     return input_configuration(
         [this]
@@ -290,7 +290,7 @@ std::shared_ptr<usc::InputConfiguration> usc::Server::the_input_configuration()
         });
 }
 
-std::shared_ptr<usc::Screen> usc::Server::the_screen()
+std::shared_ptr<lsc::Screen> lsc::Server::the_screen()
 {
     return screen(
         [this]
@@ -308,7 +308,7 @@ std::shared_ptr<usc::Screen> usc::Server::the_screen()
         });
 }
 
-std::shared_ptr<mi::EventFilter> usc::Server::the_screen_event_handler()
+std::shared_ptr<mi::EventFilter> lsc::Server::the_screen_event_handler()
 {
     return screen_event_handler(
         [this]
@@ -320,7 +320,7 @@ std::shared_ptr<mi::EventFilter> usc::Server::the_screen_event_handler()
         });
 }
 
-std::shared_ptr<usc::Clock> usc::Server::the_clock()
+std::shared_ptr<lsc::Clock> lsc::Server::the_clock()
 {
     return clock(
         [this]
@@ -329,7 +329,7 @@ std::shared_ptr<usc::Clock> usc::Server::the_clock()
         });
 }
 
-std::shared_ptr<usc::DBusEventLoop> usc::Server::the_dbus_event_loop()
+std::shared_ptr<lsc::DBusEventLoop> lsc::Server::the_dbus_event_loop()
 {
     return dbus_loop(
         [this]
@@ -339,7 +339,7 @@ std::shared_ptr<usc::DBusEventLoop> usc::Server::the_dbus_event_loop()
 
 }
 
-std::shared_ptr<usc::DBusConnectionThread> usc::Server::the_dbus_connection_thread()
+std::shared_ptr<lsc::DBusConnectionThread> lsc::Server::the_dbus_connection_thread()
 {
     return dbus_thread(
         [this]
@@ -348,49 +348,49 @@ std::shared_ptr<usc::DBusConnectionThread> usc::Server::the_dbus_connection_thre
         });
 }
 
-std::shared_ptr<usc::UnityDisplayService> usc::Server::the_unity_display_service()
+std::shared_ptr<lsc::LscDisplayService> lsc::Server::the_lsc_display_service()
 {
-    return unity_display_service(
+    return lsc_display_service(
         [this]
         {
-            return std::make_shared<UnityDisplayService>(
+            return std::make_shared<LscDisplayService>(
                     the_dbus_event_loop(),
                     dbus_bus_address(),
                     the_screen());
         });
 }
 
-std::shared_ptr<usc::PowerButtonEventSink> usc::Server::the_power_button_event_sink()
+std::shared_ptr<lsc::PowerButtonEventSink> lsc::Server::the_power_button_event_sink()
 {
     return power_button_event_sink(
         [this]
         {
-            return std::make_shared<UnityPowerButtonEventSink>(dbus_bus_address());
+            return std::make_shared<LscPowerButtonEventSink>(dbus_bus_address());
         });
 }
 
-std::shared_ptr<usc::UserActivityEventSink> usc::Server::the_user_activity_event_sink()
+std::shared_ptr<lsc::UserActivityEventSink> lsc::Server::the_user_activity_event_sink()
 {
     return user_activity_event_sink(
         [this]
         {
-            return std::make_shared<UnityUserActivityEventSink>(dbus_bus_address());
+            return std::make_shared<LscUserActivityEventSink>(dbus_bus_address());
         });
 }
 
-std::shared_ptr<usc::UnityInputService> usc::Server::the_unity_input_service()
+std::shared_ptr<lsc::LscInputService> lsc::Server::the_lsc_input_service()
 {
-    return unity_input_service(
+    return lsc_input_service(
         [this]
         {
-            return std::make_shared<UnityInputService>(
+            return std::make_shared<LscInputService>(
                     the_dbus_event_loop(),
                     dbus_bus_address(),
                     the_input_configuration());
         });
 }
 
-std::string usc::Server::dbus_bus_address()
+std::string lsc::Server::dbus_bus_address()
 {
     static char const* const default_bus_address{"unix:path=/var/run/dbus/system_bus_socket"};
 

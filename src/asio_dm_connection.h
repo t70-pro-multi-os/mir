@@ -17,15 +17,15 @@
  *              Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_ASIO_DM_CONNECTION_H_
-#define USC_ASIO_DM_CONNECTION_H_
+#ifndef LSC_ASIO_DM_CONNECTION_H_
+#define LSC_ASIO_DM_CONNECTION_H_
 
 #include "dm_connection.h"
 
 #include <boost/asio.hpp>
 #include <thread>
 
-namespace usc
+namespace lsc
 {
 
 class AsioDMConnection : public DMConnection
@@ -39,7 +39,7 @@ public:
     void start() override;
 
 private:
-    enum class USCMessageID
+    enum class LSCMessageID
     {
         ping = 0,
         pong = 1,
@@ -53,7 +53,7 @@ private:
     void read_header();
     void on_read_header(const boost::system::error_code& ec);
     void on_read_payload(const boost::system::error_code& ec);
-    void send(USCMessageID id, std::string const& body);
+    void send(LSCMessageID id, std::string const& body);
 
     boost::asio::io_service io_service;
     boost::asio::posix::stream_descriptor from_dm_pipe;
@@ -70,4 +70,4 @@ private:
 
 }
 
-#endif /* USC_ASIO_DM_CONNECTION_H_ */
+#endif /* LSC_ASIO_DM_CONNECTION_H_ */

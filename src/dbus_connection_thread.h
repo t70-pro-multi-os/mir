@@ -16,12 +16,12 @@
  * Authored by: Andreas Pokorny <andreas.pokorny@canonical.com>
  */
 
-#ifndef USC_DBUS_CONNECTION_THREAD_H_
-#define USC_DBUS_CONNECTION_THREAD_H_
+#ifndef LSC_DBUS_CONNECTION_THREAD_H_
+#define LSC_DBUS_CONNECTION_THREAD_H_
 
 #include <thread>
 
-namespace usc
+namespace lsc
 {
 
 class DBusEventLoop;

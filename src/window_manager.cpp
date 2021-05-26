@@ -41,10 +41,10 @@ namespace msh = mir::shell;
 namespace
 {
 
-class UscSession : public usc::Session
+class LscSession : public lsc::Session
 {
 public:
-    UscSession(
+    LscSession(
         std::shared_ptr<ms::Session> const& scene_session,
         msh::FocusController& focus_controller)
         : scene_session{scene_session},
@@ -84,7 +84,7 @@ public:
 };
 }
 
-usc::WindowManager::WindowManager(
+lsc::WindowManager::WindowManager(
     mir::shell::FocusController* focus_controller,
     std::shared_ptr<mir::shell::DisplayLayout> const& display_layout,
     std::shared_ptr<ms::SessionCoordinator> const& session_coordinator,
@@ -96,23 +96,23 @@ usc::WindowManager::WindowManager(
     session_monitor{session_monitor}
 {
 }
-void usc::WindowManager::on_session_added(std::shared_ptr<mir::scene::Session> const& session) const
+void lsc::WindowManager::on_session_added(std::shared_ptr<mir::scene::Session> const& session) const
 {
     std::cerr << "Opening session " << session->name() << std::endl;
 
-    auto const usc_session = std::make_shared<UscSession>(session, *focus_controller);
+    auto const lsc_session = std::make_shared<LscSession>(session, *focus_controller);
 
-    session_monitor->add(usc_session, session->process_id());
+    session_monitor->add(lsc_session, session->process_id());
 }
 
-void usc::WindowManager::on_session_removed(std::shared_ptr<mir::scene::Session> const& session) const
+void lsc::WindowManager::on_session_removed(std::shared_ptr<mir::scene::Session> const& session) const
 {
     std::cerr << "Closing session " << session->name() << std::endl;
 
     session_monitor->remove(session);
 }
 
-void usc::WindowManager::on_session_ready(std::shared_ptr<mir::scene::Session> const& session) const
+void lsc::WindowManager::on_session_ready(std::shared_ptr<mir::scene::Session> const& session) const
 {
     session_monitor->mark_ready(session.get());
 }

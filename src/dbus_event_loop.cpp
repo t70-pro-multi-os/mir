@@ -79,7 +79,7 @@ timespec msec_to_timespec(int msec)
 
 }
 
-usc::DBusEventLoop::DBusEventLoop()
+lsc::DBusEventLoop::DBusEventLoop()
     : running{false},
       epoll_fd{epoll_create1(EPOLL_CLOEXEC)}
 {
@@ -111,7 +111,7 @@ usc::DBusEventLoop::DBusEventLoop()
     }
 }
 
-void usc::DBusEventLoop::add_connection(std::shared_ptr<DBusConnectionHandle> const& connection)
+void lsc::DBusEventLoop::add_connection(std::shared_ptr<DBusConnectionHandle> const& connection)
 {
     if (running)
         BOOST_THROW_EXCEPTION(std::logic_error("Connection added after dbus event loop started"));
@@ -140,7 +140,7 @@ void usc::DBusEventLoop::add_connection(std::shared_ptr<DBusConnectionHandle> co
         this, nullptr);
 }
 
-usc::DBusEventLoop::~DBusEventLoop()
+lsc::DBusEventLoop::~DBusEventLoop()
 {
     stop();
 
@@ -157,7 +157,7 @@ usc::DBusEventLoop::~DBusEventLoop()
     }
 }
 
-void usc::DBusEventLoop::run(std::promise<void>& started)
+void lsc::DBusEventLoop::run(std::promise<void>& started)
 {
     running = true;
     started.set_value();
@@ -211,13 +211,13 @@ void usc::DBusEventLoop::run(std::promise<void>& started)
         dbus_connection_flush(*connection);
 }
 
-void usc::DBusEventLoop::stop()
+void lsc::DBusEventLoop::stop()
 {
     running = false;
     wake_up_loop();
 }
 
-std::vector<DBusWatch*> usc::DBusEventLoop::enabled_watches_for(int fd)
+std::vector<DBusWatch*> lsc::DBusEventLoop::enabled_watches_for(int fd)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -235,7 +235,7 @@ std::vector<DBusWatch*> usc::DBusEventLoop::enabled_watches_for(int fd)
     return ret_watches;
 }
 
-DBusTimeout* usc::DBusEventLoop::enabled_timeout_for(int fd)
+DBusTimeout* lsc::DBusEventLoop::enabled_timeout_for(int fd)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -248,7 +248,7 @@ DBusTimeout* usc::DBusEventLoop::enabled_timeout_for(int fd)
     return nullptr;
 }
 
-dbus_bool_t usc::DBusEventLoop::add_watch(DBusWatch* watch)
+dbus_bool_t lsc::DBusEventLoop::add_watch(DBusWatch* watch)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -269,7 +269,7 @@ dbus_bool_t usc::DBusEventLoop::add_watch(DBusWatch* watch)
     return TRUE;
 }
 
-void usc::DBusEventLoop::remove_watch(DBusWatch* watch)
+void lsc::DBusEventLoop::remove_watch(DBusWatch* watch)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -282,7 +282,7 @@ void usc::DBusEventLoop::remove_watch(DBusWatch* watch)
         update_events_for_watch_fd(watch_fd);
 }
 
-void usc::DBusEventLoop::toggle_watch(DBusWatch* watch)
+void lsc::DBusEventLoop::toggle_watch(DBusWatch* watch)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -290,7 +290,7 @@ void usc::DBusEventLoop::toggle_watch(DBusWatch* watch)
     update_events_for_watch_fd(watch_fd);
 }
 
-void usc::DBusEventLoop::update_events_for_watch_fd(int watch_fd)
+void lsc::DBusEventLoop::update_events_for_watch_fd(int watch_fd)
 {
     epoll_event ev{};
     ev.events = epoll_events_for_watch_fd(watch_fd);
@@ -298,7 +298,7 @@ void usc::DBusEventLoop::update_events_for_watch_fd(int watch_fd)
     epoll_ctl(epoll_fd, EPOLL_CTL_MOD, watch_fd, &ev);
 }
 
-bool usc::DBusEventLoop::is_watched(int watch_fd)
+bool lsc::DBusEventLoop::is_watched(int watch_fd)
 {
     auto const iter = std::find_if(
         begin(watches), end(watches),
@@ -307,7 +307,7 @@ bool usc::DBusEventLoop::is_watched(int watch_fd)
     return iter != end(watches);
 }
 
-uint32_t usc::DBusEventLoop::epoll_events_for_watch_fd(int fd)
+uint32_t lsc::DBusEventLoop::epoll_events_for_watch_fd(int fd)
 {
     uint32_t events{};
 
@@ -320,7 +320,7 @@ uint32_t usc::DBusEventLoop::epoll_events_for_watch_fd(int fd)
     return events;
 }
 
-dbus_bool_t usc::DBusEventLoop::add_timeout(DBusTimeout* timeout)
+dbus_bool_t lsc::DBusEventLoop::add_timeout(DBusTimeout* timeout)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -338,7 +338,7 @@ dbus_bool_t usc::DBusEventLoop::add_timeout(DBusTimeout* timeout)
     return update_timer_fd_for(timeout);
 }
 
-void usc::DBusEventLoop::remove_timeout(DBusTimeout* timeout)
+void lsc::DBusEventLoop::remove_timeout(DBusTimeout* timeout)
 {
     std::lock_guard<std::mutex> lock{mutex};
 
@@ -355,14 +355,14 @@ void usc::DBusEventLoop::remove_timeout(DBusTimeout* timeout)
 
 }
 
-void usc::DBusEventLoop::toggle_timeout(DBusTimeout* timeout)
+void lsc::DBusEventLoop::toggle_timeout(DBusTimeout* timeout)
 {
     std::lock_guard<std::mutex> lock{mutex};
     update_timer_fd_for(timeout);
 }
 
 
-dbus_bool_t usc::DBusEventLoop::update_timer_fd_for(DBusTimeout* timeout)
+dbus_bool_t lsc::DBusEventLoop::update_timer_fd_for(DBusTimeout* timeout)
 {
     itimerspec spec{};
 
@@ -380,7 +380,7 @@ dbus_bool_t usc::DBusEventLoop::update_timer_fd_for(DBusTimeout* timeout)
     return TRUE;
 }
 
-int usc::DBusEventLoop::timer_fd_for(DBusTimeout* timeout)
+int lsc::DBusEventLoop::timer_fd_for(DBusTimeout* timeout)
 {
     auto iter = std::find_if(begin(timeouts), end(timeouts),
         [timeout] (std::pair<DBusTimeout*,int> const& p)
@@ -390,7 +390,7 @@ int usc::DBusEventLoop::timer_fd_for(DBusTimeout* timeout)
     return (iter == end(timeouts) ? -1 : iter->second);
 }
 
-void usc::DBusEventLoop::wake_up_loop()
+void lsc::DBusEventLoop::wake_up_loop()
 {
     if (write(wake_up_fd_w, "a", 1) != 1)
     {
@@ -399,7 +399,7 @@ void usc::DBusEventLoop::wake_up_loop()
     }
 }
 
-void usc::DBusEventLoop::enqueue(std::function<void()> const& action)
+void lsc::DBusEventLoop::enqueue(std::function<void()> const& action)
 {
     {
         std::lock_guard<std::mutex> lock{mutex};
@@ -409,7 +409,7 @@ void usc::DBusEventLoop::enqueue(std::function<void()> const& action)
     wake_up_loop();
 }
 
-void usc::DBusEventLoop::dispatch_actions()
+void lsc::DBusEventLoop::dispatch_actions()
 {
     decltype(actions) actions_to_dispatch;
 
@@ -422,37 +422,37 @@ void usc::DBusEventLoop::dispatch_actions()
         action();
 }
 
-dbus_bool_t usc::DBusEventLoop::static_add_watch(DBusWatch* watch, void* data)
+dbus_bool_t lsc::DBusEventLoop::static_add_watch(DBusWatch* watch, void* data)
 {
     return static_cast<DBusEventLoop*>(data)->add_watch(watch);
 }
 
-void usc::DBusEventLoop::static_remove_watch(DBusWatch* watch, void* data)
+void lsc::DBusEventLoop::static_remove_watch(DBusWatch* watch, void* data)
 {
     static_cast<DBusEventLoop*>(data)->remove_watch(watch);
 }
 
-void usc::DBusEventLoop::static_toggle_watch(DBusWatch* watch, void* data)
+void lsc::DBusEventLoop::static_toggle_watch(DBusWatch* watch, void* data)
 {
     static_cast<DBusEventLoop*>(data)->toggle_watch(watch);
 }
 
-dbus_bool_t usc::DBusEventLoop::static_add_timeout(DBusTimeout* timeout, void* data)
+dbus_bool_t lsc::DBusEventLoop::static_add_timeout(DBusTimeout* timeout, void* data)
 {
     return static_cast<DBusEventLoop*>(data)->add_timeout(timeout);
 }
 
-void usc::DBusEventLoop::static_remove_timeout(DBusTimeout* timeout, void* data)
+void lsc::DBusEventLoop::static_remove_timeout(DBusTimeout* timeout, void* data)
 {
     static_cast<DBusEventLoop*>(data)->remove_timeout(timeout);
 }
 
-void usc::DBusEventLoop::static_toggle_timeout(DBusTimeout* timeout, void* data)
+void lsc::DBusEventLoop::static_toggle_timeout(DBusTimeout* timeout, void* data)
 {
     static_cast<DBusEventLoop*>(data)->toggle_timeout(timeout);
 }
 
-void usc::DBusEventLoop::static_wake_up_loop(void* data)
+void lsc::DBusEventLoop::static_wake_up_loop(void* data)
 {
     static_cast<DBusEventLoop*>(data)->wake_up_loop();
 }

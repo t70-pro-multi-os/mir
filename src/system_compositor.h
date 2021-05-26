@@ -17,8 +17,8 @@
  *              Alexandros Frantzis <alexandros.frantzis@canonical.com>
  */
 
-#ifndef USC_SYSTEM_COMPOSITOR_H_
-#define USC_SYSTEM_COMPOSITOR_H_
+#ifndef LSC_SYSTEM_COMPOSITOR_H_
+#define LSC_SYSTEM_COMPOSITOR_H_
 
 #include <memory>
 
@@ -30,7 +30,7 @@ class EventFilter;
 }
 }
 
-namespace usc
+namespace lsc
 {
 
 class Server;
@@ -38,8 +38,8 @@ class DMConnection;
 class Spinner;
 class ScreenEventHandler;
 class Screen;
-class UnityDisplayService;
-class UnityInputService;
+class LscDisplayService;
+class LscInputService;
 class DBusConnectionThread;
 
 class SystemCompositor
@@ -54,11 +54,11 @@ private:
     std::shared_ptr<Spinner> const spinner;
     std::shared_ptr<Screen> screen;
     std::shared_ptr<mir::input::EventFilter> screen_event_handler;
-    std::shared_ptr<UnityDisplayService> unity_display_service;
-    std::shared_ptr<UnityInputService> unity_input_service;
+    std::shared_ptr<LscDisplayService> lsc_display_service;
+    std::shared_ptr<LscInputService> lsc_input_service;
     std::shared_ptr<DBusConnectionThread> dbus_service_thread;
 };
 
 }
 
-#endif /* USC_SYSTEM_COMPOSITOR_H_ */
+#endif /* LSC_SYSTEM_COMPOSITOR_H_ */

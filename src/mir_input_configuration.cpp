@@ -25,8 +25,8 @@ namespace
 {
 struct DeviceObserver : mi::InputDeviceObserver
 {
-    usc::MirInputConfiguration* conf;
-    DeviceObserver(usc::MirInputConfiguration* conf)
+    lsc::MirInputConfiguration* conf;
+    DeviceObserver(lsc::MirInputConfiguration* conf)
         : conf{conf}
     {
     }
@@ -52,31 +52,31 @@ struct DeviceObserver : mi::InputDeviceObserver
 }
 
 
-usc::MirInputConfiguration::MirInputConfiguration(std::shared_ptr<mi::InputDeviceHub> const& device_hub) :
+lsc::MirInputConfiguration::MirInputConfiguration(std::shared_ptr<mi::InputDeviceHub> const& device_hub) :
     observer{std::make_shared<DeviceObserver>(this)}
 {
     device_hub->add_observer(observer);
 }
 
-void usc::MirInputConfiguration::device_removed(std::shared_ptr<mi::Device> const& dev)
+void lsc::MirInputConfiguration::device_removed(std::shared_ptr<mi::Device> const& dev)
 {
     std::lock_guard<decltype(devices_lock)> lock(devices_lock);
     touchpads.erase(dev);
     mice.erase(dev);
 }
 
-void usc::MirInputConfiguration::configure_mouse(mi::Device& dev)
+void lsc::MirInputConfiguration::configure_mouse(mi::Device& dev)
 {
     dev.apply_pointer_configuration(mouse_pointer_config);
 }
 
-void usc::MirInputConfiguration::configure_touchpad(mi::Device& dev)
+void lsc::MirInputConfiguration::configure_touchpad(mi::Device& dev)
 {
     dev.apply_pointer_configuration(touchpad_pointer_config);
     dev.apply_touchpad_configuration(touchpad_config);
 }
 
-void usc::MirInputConfiguration::device_added(std::shared_ptr<mi::Device> const& dev)
+void lsc::MirInputConfiguration::device_added(std::shared_ptr<mi::Device> const& dev)
 {
     std::lock_guard<decltype(devices_lock)> lock(devices_lock);
 
@@ -92,19 +92,19 @@ void usc::MirInputConfiguration::device_added(std::shared_ptr<mi::Device> const&
     }
 }
 
-void usc::MirInputConfiguration::update_touchpads()
+void lsc::MirInputConfiguration::update_touchpads()
 {
     for (auto const& touchpad : touchpads)
         configure_touchpad(*touchpad);
 }
 
-void usc::MirInputConfiguration::update_mice()
+void lsc::MirInputConfiguration::update_mice()
 {
     for (auto const& mouse : mice)
         configure_mouse(*mouse);
 }
 
-void usc::MirInputConfiguration::set_mouse_primary_button(int32_t button)
+void lsc::MirInputConfiguration::set_mouse_primary_button(int32_t button)
 {
     mouse_pointer_config.handedness(button == 0 ?
         mir_pointer_handedness_right :
@@ -112,7 +112,7 @@ void usc::MirInputConfiguration::set_mouse_primary_button(int32_t button)
     update_mice();
 }
 
-void usc::MirInputConfiguration::set_mouse_cursor_speed(double speed)
+void lsc::MirInputConfiguration::set_mouse_cursor_speed(double speed)
 {
     double clamped = speed;
     if (clamped < 0.0)
@@ -123,14 +123,14 @@ void usc::MirInputConfiguration::set_mouse_cursor_speed(double speed)
     update_mice();
 }
 
-void usc::MirInputConfiguration::set_mouse_scroll_speed(double speed)
+void lsc::MirInputConfiguration::set_mouse_scroll_speed(double speed)
 {
     mouse_pointer_config.horizontal_scroll_scale(speed);
     mouse_pointer_config.vertical_scroll_scale(speed);
     update_mice();
 }
 
-void usc::MirInputConfiguration::set_touchpad_primary_button(int32_t button)
+void lsc::MirInputConfiguration::set_touchpad_primary_button(int32_t button)
 {
     touchpad_pointer_config.handedness(button == 0 ?
         mir_pointer_handedness_right :
@@ -138,7 +138,7 @@ void usc::MirInputConfiguration::set_touchpad_primary_button(int32_t button)
     update_touchpads();
 }
 
-void usc::MirInputConfiguration::set_touchpad_cursor_speed(double speed)
+void lsc::MirInputConfiguration::set_touchpad_cursor_speed(double speed)
 {
     double clamped = speed;
     if (clamped < 0.0)
@@ -149,14 +149,14 @@ void usc::MirInputConfiguration::set_touchpad_cursor_speed(double speed)
     update_touchpads();
 }
 
-void usc::MirInputConfiguration::set_touchpad_scroll_speed(double speed)
+void lsc::MirInputConfiguration::set_touchpad_scroll_speed(double speed)
 {
     touchpad_pointer_config.horizontal_scroll_scale(speed);
     touchpad_pointer_config.vertical_scroll_scale(speed);
     update_touchpads();
 }
 
-void usc::MirInputConfiguration::set_two_finger_scroll(bool enable)
+void lsc::MirInputConfiguration::set_two_finger_scroll(bool enable)
 {
     MirTouchpadScrollModes current = touchpad_config.scroll_mode();
     if (enable)
@@ -167,19 +167,19 @@ void usc::MirInputConfiguration::set_two_finger_scroll(bool enable)
     update_touchpads();
 }
 
-void usc::MirInputConfiguration::set_tap_to_click(bool enable)
+void lsc::MirInputConfiguration::set_tap_to_click(bool enable)
 {
     touchpad_config.tap_to_click(enable);
     update_touchpads();
 }
 
-void usc::MirInputConfiguration::set_disable_touchpad_while_typing(bool enable)
+void lsc::MirInputConfiguration::set_disable_touchpad_while_typing(bool enable)
 {
     touchpad_config.disable_while_typing(enable);
     update_touchpads();
 }
 
-void usc::MirInputConfiguration::set_disable_touchpad_with_mouse(bool enable)
+void lsc::MirInputConfiguration::set_disable_touchpad_with_mouse(bool enable)
 {
     touchpad_config.disable_with_mouse(enable);
     update_touchpads();

@@ -16,8 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef USC_MIR_SCREEN_H_
-#define USC_MIR_SCREEN_H_
+#ifndef LSC_MIR_SCREEN_H_
+#define LSC_MIR_SCREEN_H_
 
 #include <mir/version.h>
 #include <mir/graphics/display_configuration_observer.h>
@@ -34,7 +34,7 @@ namespace compositor { class Compositor; }
 namespace graphics {class Display; struct UserDisplayConfigurationOutput;}
 }
 
-namespace usc
+namespace lsc
 {
 
 class MirScreen: public Screen, public mir::graphics::DisplayConfigurationObserver
