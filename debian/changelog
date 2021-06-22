@@ -1,7 +1,17 @@
-mir (1.8.0+dfsg1-18~ubports1) UNRELEASED; urgency=medium
+mir (1.8.0+dfsg1-18~ubports1) focal; urgency=medium
 
+  * Import to UBports; add CI build-controling files
+  * Revert "debian/control: Bump DH compat level to version 13."
+    Bring DH compat level to 12 for Focal backport.
+  * d/patches: add patches specific to UBports.
+    These patches come from current patches applied on our xenial branch.
+  * d/*.symbols: remove symbols file.
+    They're different in Focal, and as a derivative distro we don't really
+    interested in symbol tracking.
+  * Revert "debian/rules: Enable pkgkde_symbolshelper DH add-on."
+  * Revert "debian/control: Add B-D pkg-kde-tools."
 
- -- Ratchanan Srirattanamet <ratchanan@ubports.com>  Tue, 15 Jun 2021 23:24:33 +0700
+ -- Ratchanan Srirattanamet <ratchanan@ubports.com>  Tue, 22 Jun 2021 21:56:10 +0700
 
 mir (1.8.0+dfsg1-18) unstable; urgency=medium
 
