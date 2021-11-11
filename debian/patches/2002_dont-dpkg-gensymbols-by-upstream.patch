@@ -1,5 +1,6 @@
 Description: Don't regenerate any debian/*.symbols files from the upstream side of things
 Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+Forwarded: not-required, Debian-specific patch
 
 --- a/src/miral/CMakeLists.txt
 +++ b/src/miral/CMakeLists.txt
