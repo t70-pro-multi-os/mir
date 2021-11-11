@@ -571,7 +571,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
-Description: Mir Display Server - generated wrappers for Wayland protocol extensions
+Description: Mir Display Server - Wayland protocol extensions
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
@@ -587,7 +587,7 @@ Depends: libmirwayland0 (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          ${misc:Depends},
          libmirwayland-bin (= ${binary:Version})
-Description: Mir Display Server - generated wrappers for Wayland - development headers protocol extensions
+Description: Mir Display Server - Wayland protocol extensions - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
