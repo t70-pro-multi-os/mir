@@ -1,3 +1,30 @@
+mir (1.8.0+dfsg1-19) unstable; urgency=medium
+
+  [ Marius Gripsgard ]
+  * debian/patches:
+    + Add 0006_Fix-FTBFS-when-building-with-gcc-11.patch,
+      0007_Fix-more-missing-includes-for-GCC-11.patch and
+      0008_Fix-more-missing-includes-for-GCC-11.patch. Fix FTBFS when building
+      with gcc 11. (Closes: 984239).
+
+  [ Mike Gabriel ]
+  * debian/control:
+    + Bump Standards-Version: to 4.6.0. No changes needed.
+  * debian/patches:
+    + Comply with patch naming scheme. (See d/p/README).
+    + Mark Debian-specific patches as such.
+    + Add 0009_use-python3.patch. 'python' is not a valid shebang interpreter
+      anymore.
+  * debian/control:
+    + Shorten synopsis of libmirwayland* bin:pkgs.
+    + Add to R (mir-doc): python3 and python3-pil (for png2header.py script in
+      examples/ folder).
+  * debian/source/lintian-overrides:
+    + Ignore several very-long-line-lengh-in-source-file reports. Thanks
+      lintian, but these are ok.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 11 Nov 2021 09:35:39 +0100
+
 mir (1.8.0+dfsg1-18) unstable; urgency=medium
 
   * debian/rules:
