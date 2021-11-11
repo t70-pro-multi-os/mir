@@ -7,3 +7,6 @@
 0003_Instantiate-parameterized-test-suite-DisplayOrientat.patch
 0004_Add-missing-include.patch
 0005_Fix-compiler-errors.patch
+Fix-missing-includes-for-GCC-11.patch
+Fix-more-missing-includes-for-GCC-11.patch
+3001_Fix-FTBFS-when-building-with-gcc-11.patch
