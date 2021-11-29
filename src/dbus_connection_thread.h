@@ -19,6 +19,7 @@
 #ifndef LSC_DBUS_CONNECTION_THREAD_H_
 #define LSC_DBUS_CONNECTION_THREAD_H_
 
+#include <memory>
 #include <thread>
 
 namespace lsc
