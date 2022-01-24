@@ -1,3 +1,20 @@
+mir (1.8.2+dfsg-1) unstable; urgency=medium
+
+  * New upstream release (v1.8.2)
+  * debian/patches: Drop upstreamed patches
+    + 0001_Fix-Rawhide-FTBFS.patch
+      0002_Delete-obsolete-gmock-hack.patch
+      0003_Instantiate-parameterized-test-suite-DisplayOrientat.patch
+      0004_Add-missing-include.patch
+      0005_Fix-compiler-errors.patch
+      0006_Fix-FTBFS-when-building-with-gcc-11.patch
+      0007_Fix-missing-includes-for-GCC-11.patch
+  * debian/patches: Refresh patch
+    + 1001_typo-fixes.patch
+  * debian/patches: Add 1003-workaround-gcc-ICE-bug (Closes: 1003275)
+
+ -- Marius Gripsgard <marius@ubports.com>  Mon, 24 Jan 2022 04:06:33 +0100
+
 mir (1.8.0+dfsg1-19) unstable; urgency=medium
 
   [ Marius Gripsgard ]
