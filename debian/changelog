@@ -1,3 +1,9 @@
+mir (1.8.2+dfsg-2) unstable; urgency=medium
+
+  * debian/patches: Update patch to include more fixes for ICE bug
+
+ -- Marius Gripsgard <marius@ubports.com>  Wed, 26 Jan 2022 00:52:55 +0100
+
 mir (1.8.2+dfsg-1) unstable; urgency=medium
 
   * New upstream release (v1.8.2)
