@@ -6,6 +6,7 @@ Files-Excluded:
  .travis.yml
  debian/*
  spread.yaml
+ bors.toml
  spread/*
  tests/unit-tests/shared-libraries/*
  tools/bot-data.tar.xz.enc
@@ -846,7 +847,6 @@ Files: CMakeLists.txt
  tests/acceptance-tests/test_unresponsive_client.cpp
  tests/client-language/c99.c
  tests/include/check_gtest_version.h
- tests/include/gmock_set_arg.h
  tests/include/mir/shell/basic_window_manager.h
  tests/include/mir/shell/canonical_window_manager.h
  tests/include/mir/test/as_render_target.h
