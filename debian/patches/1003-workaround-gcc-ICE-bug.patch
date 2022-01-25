@@ -1,0 +1,15 @@
+Index: mir-1.8.2/src/client/lttng/input_receiver_report.cpp
+===================================================================
+--- mir-1.8.2.orig/src/client/lttng/input_receiver_report.cpp
++++ mir-1.8.2/src/client/lttng/input_receiver_report.cpp
+@@ -68,8 +68,9 @@ void mir::client::lttng::InputReceiverRe
+ 
+     for (unsigned int i = 0; i < mir_touch_event_point_count(tev); i++)
+     {
++        auto event_id = mir_touch_event_id(tev, i);
+         mir_tracepoint(mir_client_input_receiver, touch_event_coordinate,
+-                       mir_touch_event_id(tev, i),
++                       event_id,
+                        mir_touch_event_axis_value(tev, i, mir_touch_axis_x),
+                        mir_touch_event_axis_value(tev, i, mir_touch_axis_y),
+                        mir_touch_event_axis_value(tev, i, mir_touch_axis_touch_major),
