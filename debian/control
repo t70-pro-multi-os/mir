@@ -41,7 +41,7 @@ Build-Depends: cmake,
                google-mock (>= 1.6.0+svn437) <!noinsttest>,
                libxml++2.6-dev,
 # only enable valgrind once it's been tested to work on each architecture:
-               valgrind [amd64 i386 armhf arm64] <!noinsttest>,
+               valgrind-if-available <!noinsttest>,
                libglib2.0-dev,
                libfreetype6-dev,
                libevdev-dev,
