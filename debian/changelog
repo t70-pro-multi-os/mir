@@ -1,3 +1,13 @@
+mir (1.8.2+dfsg-3) unstable; urgency=medium
+
+  * debian/control:
+    + Switch to B-D valgrind-if-vailable.
+  * debian/patches:
+    + Add 1004_xlib-workaround.patch. Work around Xlib/capnproto naming conflict
+      in capnproto 0.9.1. (Closes: #1006416).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 25 Feb 2022 13:52:29 +0100
+
 mir (1.8.2+dfsg-2) unstable; urgency=medium
 
   * debian/patches: Update patch to include more fixes for ICE bug
