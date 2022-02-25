@@ -5,3 +5,4 @@
 0008_Fix-more-missing-includes-for-GCC-11.patch
 0009_use-python3.patch
 1003-workaround-gcc-ICE-bug.patch
+1004_xlib-workaround.patch
