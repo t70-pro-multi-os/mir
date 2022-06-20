@@ -1,3 +1,9 @@
+mir (1.8.2+dfsg-3~ubports1) UNRELEASED; urgency=medium
+
+  * Sync with Debian unstable
+
+ -- Guido Berhoerster <guido+ubports@berhoerster.name>  Mon, 20 Jun 2022 10:07:05 +0200
+
 mir (1.8.2+dfsg-3) unstable; urgency=medium
 
   * debian/control:
