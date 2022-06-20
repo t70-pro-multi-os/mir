@@ -7,6 +7,7 @@ Uploaders:
  Christopher James Halse Rogers <raof@ubuntu.com>,
  Mike Gabriel <sunweaver@debian.org>,
  Debian UBports Team <team+ubports@tracker.debian.org>,
+ Marius Gripsgard <marius@ubports.com>,
 Build-Depends: cmake,
                pkg-config,
                debhelper-compat (= 12),
@@ -68,7 +69,8 @@ Build-Depends: cmake,
                symlinks,
                systemtap-sdt-dev,
                wlcs <!noinsttest>,
-Standards-Version: 4.5.1
+               pkg-kde-tools,
+Standards-Version: 4.6.0
 Rules-Requires-Root: no
 Homepage: https://mir-server.io/
 Vcs-Browser: https://salsa.debian.org/mir-server-team/mir
@@ -267,6 +269,8 @@ Package: mir-doc
 Section: doc
 Architecture: all
 Depends: ${misc:Depends},
+Recommends: python3,
+            python3-pil,
 Description: Mir Display Server - API documentation for Mir
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -570,7 +574,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
-Description: Mir Display Server - generated wrappers for Wayland protocol extensions
+Description: Mir Display Server - Wayland protocol extensions
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
@@ -586,7 +590,7 @@ Depends: libmirwayland0 (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          ${misc:Depends},
          libmirwayland-bin (= ${binary:Version})
-Description: Mir Display Server - generated wrappers for Wayland - development headers protocol extensions
+Description: Mir Display Server - Wayland protocol extensions - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
