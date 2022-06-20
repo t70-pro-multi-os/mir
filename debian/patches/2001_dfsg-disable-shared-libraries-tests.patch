@@ -1,5 +1,6 @@
 Description: [DFSG] Debian's Mir src:pkg does not ship test shared libs, so disabling those tests
 Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+Forwarded: not-required, Debian-specific patch
 
 --- a/tests/unit-tests/CMakeLists.txt
 +++ b/tests/unit-tests/CMakeLists.txt
