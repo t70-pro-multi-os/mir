@@ -7,3 +7,4 @@
 1003-workaround-gcc-ICE-bug.patch
 1004_xlib-workaround.patch
 1005_fix_alpine_edge.patch
+2005_fix_ftbfs_gcc-12.patch 
