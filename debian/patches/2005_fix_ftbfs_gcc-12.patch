@@ -1,7 +1,7 @@
 Description: Fix FTBFS with GCC-12
 Author: Anton Gladky <gladk@debian.org>
 Bug-Debian: https://bugs.debian.org/1012999
-Forwarded: <no|not-needed|url proving that it has been forwarded>
+Forwarded: https://github.com/MirServer/mir/pull/2693
 Last-Update: 2022-10-07
 
 --- mir-1.8.2+dfsg.orig/src/client/rpc/mir_protobuf_rpc_channel.cpp
