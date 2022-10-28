@@ -31,7 +31,7 @@ Package: lomiri-system-compositor
 Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends},
-         ubports-wallpapers,
+         lomiri-wallpapers,
 Suggests: repowerd,
 Description: Mir System Compositor
  This is the system compositor using the Mir display server.  If the Lomiri
