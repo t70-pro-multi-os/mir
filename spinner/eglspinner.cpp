@@ -40,7 +40,7 @@
 #include "white_dot.h"
 #include "orange_dot.h"
 
-#define WALLPAPER_FILE "/usr/share/backgrounds/warty-final-ubuntu.png"
+#define WALLPAPER_FILE "/usr/share/backgrounds/lomiri-default-background.png"
 
 enum TextureIds {
     WALLPAPER = 0,
