@@ -1,3 +1,14 @@
+mir (1.8.2+dfsg-5) unstable; urgency=medium
+
+  [ Anton Gladky ]
+  * Add debian/.gitlab-ci.yml
+
+  [ Mike Gabriel ]
+  * debian/libmirprotobuf3.symbols:
+    + Update .symbols after upload of new protobuf library. (Closes: #1025262).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 01 Dec 2022 21:38:44 +0100
+
 mir (1.8.2+dfsg-4) unstable; urgency=medium
 
   * Team upload.
