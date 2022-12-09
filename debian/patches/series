@@ -21,3 +21,4 @@ ubports/0010-Wayland-platform-Compositing-shouldn-t-block.patch
 ubports/0011-Enable-nested-platform-BufferAllocator-to-pass-Wayla.patch
 ubports/0012-nested-make-shared-EGL-context-in-EGLDisplayHandle-c.patch
 ubports/0013-fix-build-on-gcc11.patch
+ubports/0014-Filter-out-some-confusing-libinput-events.patch
