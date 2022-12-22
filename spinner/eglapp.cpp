@@ -15,9 +15,9 @@
  */
 
 #include "eglapp.h"
-
 #include "miregl.h"
 
+#include <stdexcept>
 
 
 float mir_eglapp_background_opacity = 1.0f;
