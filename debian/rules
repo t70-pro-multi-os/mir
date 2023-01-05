@@ -3,6 +3,10 @@
 include /usr/share/dpkg/default.mk
 include debian/opts.mk
 
+# Needed for ccache to work in case the build directory changed
+# (https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=810871)
+export CCACHE_BASEDIR = $(shell pwd)
+
 export DPKG_GENSYMBOLS_CHECK_LEVEL = 4
 
 # see FEATURE AREAS in dpkg-buildflags(1)
@@ -10,7 +14,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 include /usr/share/dpkg/buildflags.mk
 
 %:
-	dh $@ -Bbuild-$(DEB_HOST_ARCH) --with python3 --with pkgkde_symbolshelper
+	dh $@ -Bbuild-$(DEB_HOST_ARCH) --with pkgkde_symbolshelper
 
 # Enable verbose debugging output from the testsuite
 export MIR_SERVER_LOGGING = on
@@ -36,14 +40,30 @@ COMMON_CONFIGURE_OPTIONS = \
   -DCMAKE_INSTALL_LIBEXECDIR="lib/$(DEB_HOST_MULTIARCH)/mir"\
   -DMIR_BUILD_INTERPROCESS_TESTS=OFF\
   -DMIR_FATAL_COMPILE_WARNINGS=OFF\
-  -DMIR_ENABLE_WLCS_TESTS=OFF \
+  -DMIR_LINK_TIME_OPTIMIZATION=ON\
 
+ifeq ($(filter ppc64el,$(DEB_HOST_ARCH)),ppc64el)
+       # Disable spurious error on GCC-12
+       ifneq ($(shell gcc --version | grep '12.[[:digit:]]\+.[[:digit:]]\+$$'),)
+               COMMON_CONFIGURE_OPTIONS += -DMIR_COMPILER_QUIRKS="libinput_environment.cpp:restrict"
+       endif
+endif
+ifeq ($(filter riscv64,$(DEB_HOST_ARCH)),riscv64)
+       # Disable spurious error on GCC-12
+       ifneq ($(shell gcc --version | grep '12.[[:digit:]]\+.[[:digit:]]\+$$'),)
+               COMMON_CONFIGURE_OPTIONS += -DMIR_COMPILER_QUIRKS="test_linearising_executor.cpp:use-after-free"
+       endif
+endif
+
+# Disable LTO if optimizations are off
 ifeq ($(filter noopt,$(DEB_BUILD_OPTIONS)),noopt)
 	COMMON_CONFIGURE_OPTIONS += -DMIR_LINK_TIME_OPTIMIZATION=OFF
+	DEB_BUILD_MAINT_OPTIONS += optimize=-lto
 else
   # Disable LTO, due to failing to build
   ifneq (,$(filter $(DEB_HOST_ARCH),mips64el ppc64 s390x))
 	COMMON_CONFIGURE_OPTIONS += -DMIR_LINK_TIME_OPTIMIZATION=OFF
+	DEB_BUILD_MAINT_OPTIONS += optimize=-lto
   else
 	COMMON_CONFIGURE_OPTIONS += -DMIR_LINK_TIME_OPTIMIZATION=ON
   endif
@@ -53,20 +73,24 @@ ifneq (,$(filter noinsttest,$(DEB_BUILD_PROFILES)))
 	COMMON_CONFIGURE_OPTIONS += -DMIR_ENABLE_TESTS=OFF
 endif
 
-# Don't use "gold" linker 16.04 , due to failing to build on ppc64le
-ifneq ($(filter xenial,$(DEB_DISTRIBUTION)),)
-	COMMON_CONFIGURE_OPTIONS += -DMIR_USE_LD=ld
-endif
+# We can't guarantee non-Ubuntu builds will build against WLCS packages we
+# control, so disable it on non-Ubuntu builds
+#ifeq ($(filter Ubuntu,$(DEB_VENDOR)),)
+COMMON_CONFIGURE_OPTIONS += -DMIR_RUN_WLCS_TESTS=OFF
+#endif
 
 # see, if this prevents from build failures on some exotic architectures (like e.g. mips64el):
 COMMON_CONFIGURE_OPTIONS += -DMIR_USE_LD=ld
 
+export DEB_BUILD_MAINT_OPTIONS
+
 $(info COMMON_CONFIGURE_OPTIONS: ${COMMON_CONFIGURE_OPTIONS})
+$(info DEB_BUILD_MAINT_OPTIONS: ${DEB_BUILD_MAINT_OPTIONS})
 
 ifneq ($(filter amd64 i386,$(DEB_HOST_ARCH)),)
-  AVAILABLE_PLATFORMS=mesa-kms\;mesa-x11\;wayland\;eglstream-kms
+	AVAILABLE_PLATFORMS=gbm-kms\;x11\;wayland\;eglstream-kms
 else
-	AVAILABLE_PLATFORMS=mesa-kms\;mesa-x11\;wayland
+	AVAILABLE_PLATFORMS=gbm-kms\;x11\;wayland
 endif
 
 override_dh_auto_configure:
@@ -97,9 +121,6 @@ override_dh_auto_build-indep:
 
 override_dh_auto_install-indep:
 	dh_auto_build -- DESTDIR=$(CURDIR)/debian/tmp doc-install
-ifeq (,$(filter noinsttest,$(DEB_BUILD_PROFILES)))
-	dh_auto_build -- DESTDIR=$(CURDIR)/debian/tmp py-install
-endif
 
 # Reconstruct the MirAL version
 MIRAL_VERSION_MAJOR = $(shell perl -n -e '/^set\(MIRAL_VERSION_MAJOR ([0-9]*)\)$$/ && print $$1' src/CMakeLists.txt)
@@ -110,24 +131,9 @@ MIRAL_VERSION=$(MIRAL_RELEASE).$(DEB_VERSION)
 
 # TODO: we'll use a symbol file once mir is abi stable
 override_dh_makeshlibs:
-	dh_makeshlibs -Nlibmiral3 -V -Nmir-test-tools
-	# libmiral3 *has* a symbols file, so we don't need to -V it!
-	dh_makeshlibs -plibmiral3 -- -v$(MIRAL_RELEASE)
-
-override_dh_install:
-# Nothing outside Mir should link to libmirprotobuf directly.
-# Delete the symlink so that --fail-missing doesn't think we've missed it
-# accidentally.
-	-rm debian/tmp/usr/lib/*/libmirprotobuf.so
-
-	-find debian/tmp/usr/share/doc/mir-doc/html/ -name "*.md5" -delete
-	dh_install
-
-# Get rid of duplicate files and replace them by symlinks
-	rdfind -makesymlinks true "$(CURDIR)/debian/mir-doc/usr/share/doc/mir-doc/"
-	symlinks -rc "$(CURDIR)/debian/mir-doc/usr/share/doc/mir-doc/"
-
-
+	dh_makeshlibs -Nlibmiral5 -V -Nmir-test-tools
+	# libmiral5 *has* a symbols file, so we don't need to -V it!
+	dh_makeshlibs -plibmiral5 -- -v$(MIRAL_RELEASE)
 
 override_dh_missing:
 	dh_missing --fail-missing
@@ -141,8 +147,8 @@ override_dh_shlibdeps:
 	dh_shlibdeps -Xmir-test-data
 
 override_dh_gencontrol:
-	dh_gencontrol -Nlibmiral3 -Nlibmiral-dev
-	dh_gencontrol -plibmiral3 -plibmiral-dev -- -v$(MIRAL_VERSION) -V'libmiral3:Version=$(MIRAL_VERSION)'
+	dh_gencontrol -Nlibmiral5 -Nlibmiral-dev
+	dh_gencontrol -plibmiral5 -plibmiral-dev -- -v$(MIRAL_VERSION) -V'libmiral5:Version=$(MIRAL_VERSION)'
 
 get-orig-source:
 	uscan --noconf --force-download --rename --download-current-version --repack --destdir=..
