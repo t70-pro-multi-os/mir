@@ -1,10 +1,3 @@
-1001_typo-fixes.patch
 2001_dfsg-disable-shared-libraries-tests.patch
 1002_arch-indep-only-install-target.patch
 2002_dont-dpkg-gensymbols-by-upstream.patch
-0008_Fix-more-missing-includes-for-GCC-11.patch
-0009_use-python3.patch
-1003-workaround-gcc-ICE-bug.patch
-1004_xlib-workaround.patch
-1005_fix_alpine_edge.patch
-2005_fix_ftbfs_gcc-12.patch 
