@@ -169,7 +169,6 @@ Files: CMakeLists.txt
  src/include/server/mir/glib_main_loop_sources.h
  src/include/server/mir/graphics/default_display_configuration_policy.h
  src/include/server/mir/graphics/display_configuration_observer.h
- src/include/server/mir/graphics/gl_extensions_base.h
  src/include/server/mir/graphics/null_display_configuration_observer.h
  src/include/server/mir/input/composite_event_filter.h
  src/include/server/mir/input/cursor_images.h
@@ -379,7 +378,6 @@ Files: CMakeLists.txt
  src/server/graphics/default_display_configuration_policy.cpp
  src/server/graphics/display_configuration_observer_multiplexer.cpp
  src/server/graphics/display_configuration_observer_multiplexer.h
- src/server/graphics/gl_extensions_base.cpp
  src/server/graphics/null_cursor.h
  src/server/graphics/platform_probe.cpp
  src/server/graphics/platform_probe.h
@@ -1807,7 +1805,6 @@ Files: examples/client/spinner.cpp
  src/miroil/eventdispatch.cpp
  src/miroil/input_device.cpp
  src/miroil/mir_server_hooks.cpp
- src/miroil/mirbuffer.cpp
  src/miroil/open_gl_context.cpp
  src/miroil/persist_display_config.cpp
  src/miroil/prompt_session_manager.cpp
@@ -2075,6 +2072,12 @@ Copyright: 2017, Canonical Ltd.
 License: GNU General Public License, Version 2 [generated file]
  FIXME
 
+Files: src/miroil/mirbuffer.cpp
+Copyright: 2017-2020, Canonical Ltd.
+  2021, UBports Foundation.
+License: GNU General Public License, Version 3
+ FIXME
+
 Files: tests/miral/org_kde_kwin_server_decoration.h
 Copyright: 2015, Martin Gräßlin
   <pre>
@@ -2205,8 +2208,7 @@ License: UNKNOWN
  FIXME
 
 Files: debian/changelog
-Copyright: Update auto-generated copyright.in file.
-  attributions.
+Copyright: changes from copyright.in file, more manual fine-tuning
 License: UNKNOWN
  FIXME
 
