@@ -454,9 +454,6 @@ Files: CMakeLists.txt
  src/server/report/lttng/input_report_tp.h
  src/server/report/lttng/lttng_report_factory.cpp
  src/server/report/lttng/lttng_utils.h
- src/server/report/lttng/message_processor_report.cpp
- src/server/report/lttng/message_processor_report.h
- src/server/report/lttng/message_processor_report_tp.h
  src/server/report/lttng/scene_report.cpp
  src/server/report/lttng/scene_report.h
  src/server/report/lttng/scene_report_tp.h
@@ -472,8 +469,6 @@ Files: CMakeLists.txt
  src/server/report/null/display_report.h
  src/server/report/null/input_report.cpp
  src/server/report/null/input_report.h
- src/server/report/null/message_processor_report.cpp
- src/server/report/null/message_processor_report.h
  src/server/report/null/null_report_factory.cpp
  src/server/report/null/scene_report.cpp
  src/server/report/null/scene_report.h
@@ -549,10 +544,6 @@ Files: CMakeLists.txt
  src/server/shell/default_configuration.cpp
  src/server/shell/default_persistent_surface_store.cpp
  src/server/shell/default_persistent_surface_store.h
- src/server/shell/frontend_shell.cpp
- src/server/shell/frontend_shell.h
- src/server/shell/frontend_shell.cpp
- src/server/shell/frontend_shell.h
  src/server/shell/graphics_display_layout.cpp
  src/server/shell/graphics_display_layout.h
  src/server/shell/persistent_surface_store.cpp
@@ -640,7 +631,7 @@ Files: CMakeLists.txt
  tests/include/mir/test/doubles/mock_idle_hub.h
  tests/include/mir/test/doubles/mock_input_config_changer.h
  tests/include/mir/test/doubles/mock_input_device.h
- tests/include/mir/test/doubles/mock_idle_hub.h
+ tests/include/mir/test/doubles/mock_input_device_hub.h
  tests/include/mir/test/doubles/mock_input_device_observer.h
  tests/include/mir/test/doubles/mock_input_device_registry.h
  tests/include/mir/test/doubles/mock_input_dispatcher.h
@@ -1461,9 +1452,7 @@ Copyright: 2012, 2014, Canonical Ltd.
   2022, Canonical Ltd.
 License: LGPL-3-or-LGPL-2
 
-Files: .clang-format
- .gitignore
- .gitmodules
+Files:
  HACKING.md
  cmake/CMakeLists.txt
  cmake/Debian.cmake
@@ -1514,6 +1503,7 @@ Files: .clang-format
  examples/miral-system-compositor/CMakeLists.txt
  guides/CMakeLists.txt
  guides/cppguide.xml
+ guides/favicon.ico
  guides/styleguide.css
  guides/styleguide.xsl
  include/miroil/miroil/display_id.h
@@ -1531,6 +1521,7 @@ Files: .clang-format
  src/core/mircore.pc.in
  src/core/symbols.map
  src/gl/CMakeLists.txt
+ src/include/server/mir/shell/surface_ready_observer.h
  src/miral/CMakeLists.txt
  src/miral/check-and-update-debian-symbols.py
  src/miral/miral.pc.in
@@ -1551,7 +1542,6 @@ Files: .clang-format
  src/platforms/CMakeLists.txt
  src/platforms/common/CMakeLists.txt
  src/platforms/common/server/CMakeLists.txt
- src/platforms/common/server/buffer_from_wl_shm.cpp
  src/platforms/common/server/kms-utils/CMakeLists.txt
  src/platforms/eglstream-kms/CMakeLists.txt
  src/platforms/eglstream-kms/server/CMakeLists.txt
@@ -1601,6 +1591,7 @@ Files: .clang-format
  src/server/shell/decoration/CMakeLists.txt
  src/server/symbols.map
  src/wayland/CMakeLists.txt
+ src/wayland/generated/CMakeLists.txt
  src/wayland/generator/CMakeLists.txt
  src/wayland/mirwayland.pc.in
  src/wayland/symbols.map
@@ -1611,6 +1602,8 @@ Files: .clang-format
  tests/acceptance-tests/wayland-generator/test_wayland_generator.sh.in
  tests/acceptance-tests/wayland-generator/update_wayland_generator_test.sh.in
  tests/acceptance-tests/wayland/CMakeLists.txt
+ tests/acceptance-tests/wayland-generator/expected.cpp
+ tests/acceptance-tests/wayland-generator/expected.h
  tests/acceptance-tests/wayland/print_missing_wlcs_tests.cmake
  tests/acceptance-tests/wayland/symbol.map
  tests/include/mir_test_framework/stub_platform_native_buffer.h
@@ -1951,8 +1944,7 @@ Files: src/wayland/protocol/wayland.xml
 Copyright: 2008-2011, Kristian Høgsberg
   2010-2011, Intel Corporation
   2012-2013, Collabora, Ltd.
-License: UNKNOWN
- FIXME
+License: Expat
 
 Files: src/platforms/wayland/protocol/xdg-shell-client.c
  src/wayland/protocol/xdg-shell.xml
@@ -1962,32 +1954,21 @@ Copyright: 2008-2013, Kristian Høgsberg
   2013, Rafael Antognolli
   2015-2017, Red Hat Inc.
   2015-2017, Samsung Electronics Co., Ltd
-License: UNKNOWN
- FIXME
+License: Expat
 
 Files: src/wayland/protocol/pointer-constraints-unstable-v1.xml
  src/wayland/protocol/relative-pointer-unstable-v1.xml
-Copyright: 2014, Jonas <C3>
+Copyright: 2014, Jonas Ådahl
   2015, Red Hat Inc.
-License: UNKNOWN
- FIXME
-
-Files: tests/acceptance-tests/wayland-generator/expected.cpp
- tests/acceptance-tests/wayland-generator/expected.h
-Copyright: NONE
-License: [generated file]
- FIXME
+License: Expat
 
 Files: src/platforms/eglstream-kms/server/wayland-eglstream-controller.xml
 Copyright: 2017, NVIDIA CORPORATION.
-License: Expat License
- FIXME
+License: Expat
 
 Files: src/platforms/eglstream-kms/server/wayland-eglstream-controller.h
-Copyright: 2017, NVIDIA CORPORATION.
-  <pre>
-License: Expat License
- FIXME
+Copyright: 2017, NVIDIA CORPORATION
+License: Expat
 
 Files: doc/footer.html.in
 Copyright: 2012, 2020, Canonical Ltd.
@@ -2003,8 +1984,9 @@ License: GPL-3-or-GPL-2 or LGPL-3-or-LGPL-2
 
 Files: src/wayland/generator/wrapper_generator.cpp
 Copyright: 2017, Canonical Ltd.
-License: GNU General Public License, Version 2 [generated file]
- FIXME
+License: GPL-2
+Comment:
+ Generated file.
 
 Files: tests/miral/org_kde_kwin_server_decoration.h
 Copyright: 2015, Martin Gräßlin
@@ -2014,13 +1996,13 @@ Comment:
 
 Files: src/core/geometry/CMakeLists.txt
 Copyright: 2013, Canonical Ltd.
-License: GNU Lesser General Public License, Version 3
- FIXME
+License: LGPL-3
 
 Files: include/platform/mir/graphics/egl_extensions.h
 Copyright: 2013, Canonical Ltd.
-License: Khronos License LGPL (v2 or v3)
- FIXME
+License: LGPL-3-or-LGPL-2
+Comment:
+ Files contains code portions licensed under the Expat license.
 
 Files: src/wayland/protocol/wlr-layer-shell-unstable-v1.xml
 Copyright: 2017, Drew DeVault
@@ -2045,13 +2027,11 @@ License: NTP
 Files: src/wayland/protocol/wlr-screencopy-unstable-v1.xml
 Copyright: 2018, Simon Ser
   2019, Andri Yngvason
-License: UNKNOWN
- FIXME
+License: Expat
 
 Files: src/platform/graphics/protocol/linux-dmabuf-unstable-v1.xml
 Copyright: 2014-2015, Collabora, Ltd.
-License: UNKNOWN
- FIXME
+License: Expat
 
 Files: src/wayland/protocol/input-method-unstable-v2.xml
 Copyright: 2008-2011, Kristian Høgsberg
@@ -2068,13 +2048,11 @@ Copyright: 2008-2011, Kristian Høgsberg
   2010-2013, Intel Corporation
   2012-2013, Collabora, Ltd.
   2018, Purism SPC
-License: UNKNOWN
- FIXME
+License: Expat
 
 Files: src/wayland/protocol/text-input-unstable-v1.xml
-Copyright: 2012-2013, Intel Corporation
-License: UNKNOWN
- FIXME
+Copyright: 2012, 2013, Intel Corporation
+License: Expat
 
 Files: src/wayland/protocol/xdg-shell-unstable-v6.xml
 Copyright: 2008-2013, Kristian Høgsberg
@@ -2094,8 +2072,7 @@ License: Expat
 
 Files: src/wayland/protocol/wlr-virtual-pointer-unstable-v1.xml
 Copyright: 2019, Josef Gajdusek
-License: UNKNOWN
- FIXME
+License: Expat
 
 Files: src/wayland/protocol/xdg-output-unstable-v1.xml
 Copyright: 2017, Red Hat Inc.
@@ -2103,8 +2080,7 @@ License: Expat
 
 Files: src/wayland/protocol/idle-inhibit-unstable-v1.xml
 Copyright: 2015, Samsung Electronics Co., Ltd
-License: UNKNOWN
- FIXME
+License: Expat
 
 Files: design/Architecture.dia
 Copyright: 2013, Canonical Ltd.
@@ -2120,7 +2096,7 @@ Files: debian/*
 Copyright: 2012-2022, Canonical Ltd.
   2020-2023, Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
   2022-2023, Marius Gripsgard <marius@ubports.com>
-License: GPL-3-or-GPL-2 or LGPL-3-or-LGPL-2 or GPL-2+ or LGPL-3 or LGPL-2.1+ or ISC or MIT~X11 or Expat or BSD-3-clause
+License: GPL-3-or-GPL-2 or LGPL-3-or-LGPL-2 or GPL-2+ or LGPL-3 or LGPL-2.1+ or ISC or MIT~X11 or Expat or BSD-3-clause or NTP
 Comment:
  Allowing all licenses occurring in the upstream
  code base.
@@ -2138,6 +2114,20 @@ License: GPL-3-or-GPL-2
  On Debian systems, the full text of the GNU General Public
  License version 3 can be found in the file
  `/usr/share/common-licenses/GPL-3'.
+ .
+ On Debian systems, the full text of the GNU General Public
+ License version 2 can be found in the file
+ `/usr/share/common-licenses/GPL-2'.
+
+License: GPL-2
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License version 2 as
+ published by the Free Software Foundation.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
  .
  On Debian systems, the full text of the GNU General Public
  License version 2 can be found in the file
@@ -2481,3 +2471,25 @@ License: Apache-2.0
  On Debian systems, the full text of the Apache License
  version 2.0 can be found in the file
  `/usr/share/common-licenses/Apache-2.0'
+
+License: NTP
+ Permission to use, copy, modify, distribute, and sell this
+ software and its documentation for any purpose is hereby granted
+ without fee, provided that the above copyright notice appear in
+ all copies and that both that copyright notice and this permission
+ notice appear in supporting documentation, and that the name of
+ the copyright holders not be used in advertising or publicity
+ pertaining to distribution of the software without specific,
+ written prior permission.  The copyright holders make no
+ representations about the suitability of this software for any
+ purpose.  It is provided "as is" without express or implied
+ warranty.
+ .
+ THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+ SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+ FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+ AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+ THIS SOFTWARE.
