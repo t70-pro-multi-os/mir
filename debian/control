@@ -102,7 +102,7 @@ Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
- libmircore1 (= ${binary:Version}),
+ libmircore2 (= ${binary:Version}),
 Description: Mir Display Server - core library - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -509,8 +509,8 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmiral5 (= ${libmiral5:Version}),
-         libmircommon-dev (= ${source:Version}),
+Depends: libmiral5 (= ${binary:Version}),
+         libmircommon-dev (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir Display Server - ABI preserving abstraction layer - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
