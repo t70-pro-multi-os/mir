@@ -1,25 +1,30 @@
-mir (2.10.0+dfsg-1) UNRELEASED; urgency=medium
+mir (2.11.0+dfsg-1) experimental; urgency=medium
+
+  * Upload to experimental.
 
   [ Marius Gripsgard ]
   * New upstream release.
   * debian/*:
-    + Adjust to build mir 2.10.
+    + Adjust to build mir 2.11.
   * debian/patches:
     + Drop upstreamed patches.
     + Refresh patches.
 
   [ Mike Gabriel ]
   * debian/copyright:
-    + Update auto-generated copyright.in file.
+    + Update auto-generated copyright.in file for 2.10.0.
+    + Update auto-generated copyright.in file for 2.11.0.
     + Merge in copyright changes from copyright.in file, more manual fine-tuning
-      needed.
-    + Manually fine-tune attributions until maintainer and lintian are happy.
+      needed (for 2.10.0).
+    + Manually fine-tune attributions until maintainer and lintian are happy
+      (for 2.10.0).
+    + Adjust attributions for 2.11.0.
   * debian/source/lintian-overrides:
     + Adjust lintian overrides to Mir 2.10.0.
   * debian/control:
     + Dependency fixes missed by Marius after upstream SOVERSION bumps.
 
- -- Mike Gabriel <sunweaver@debian.org>  Sat, 07 Jan 2023 23:53:27 +0100
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 08 Jan 2023 00:06:55 +0100
 
 mir (1.8.2+dfsg-5) unstable; urgency=medium
 
