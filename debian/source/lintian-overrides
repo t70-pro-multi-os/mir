@@ -1,5 +1,18 @@
 # upstream is informed about the man pages
-mir source: maintainer-manual-page [debian/man/man1/*.1]
+source: maintainer-manual-page [debian/man/man1/*.1]
 
 # copyright.in is not an official part of the packaging and used by the package maintainers only
 source: national-encoding [debian/copyright.in]
+
+source: very-long-line-length-in-source-file 1323 > 512 [tests/mir_test_framework/udev-recordings/standard-drm-devices.umockdev:219]
+source: very-long-line-length-in-source-file 2368 > 512 [tests/mir_test_framework/testing-cursor-theme/default/cursors/arrow:1]
+source: very-long-line-length-in-source-file 2368 > 512 [tests/mir_test_framework/testing-cursor-theme/default/cursors/blue:1]
+source: very-long-line-length-in-source-file 2368 > 512 [tests/mir_test_framework/testing-cursor-theme/default/cursors/green:1]
+source: very-long-line-length-in-source-file 2368 > 512 [tests/mir_test_framework/testing-cursor-theme/default/cursors/red:1]
+source: very-long-line-length-in-source-file 626 > 512 [CMakeLists.txt:345]
+source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework/udev-recordings/bluetooth-magic-trackpad.umockdev:218]
+source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework/udev-recordings/joystick-detection.umockdev:347]
+source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework/udev-recordings/usb-keyboard.umockdev:240]
+source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework/udev-recordings/usb-mouse.umockdev:236]
+source: very-long-line-length-in-source-file 997 > 512 [tests/mir_test_framework/udev-recordings/standard-drm-render-nodes.umockdev:192]
+source: very-long-line-length-in-source-file 1287 > 512 [design/Architecture.dia:7]
