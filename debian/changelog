@@ -1,3 +1,11 @@
+mir (2.11.0+dfsg-3) experimental; urgency=medium
+
+  [ Mike Gabriel ]
+  * debian/control: Work-around libmiral{5,-dev} having another version 
+    number when depending on other Mir bin:pkgs of the same build.
+
+ -- Marius Gripsgard <marius@ubports.com>  Mon, 09 Jan 2023 23:09:26 +0100
+
 mir (2.11.0+dfsg-2) experimental; urgency=medium
 
   * debian/patches:
