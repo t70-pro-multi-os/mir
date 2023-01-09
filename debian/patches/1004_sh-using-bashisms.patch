@@ -1,0 +1,12 @@
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+Description: Use /bin/bash in shebang to avoid bash'ism warnings.
+Forwarded: https://github.com/MirServer/mir/pull/2770
+
+--- a/examples/miral-kiosk/fake-mir-kiosk.sh
++++ b/examples/miral-kiosk/fake-mir-kiosk.sh
+@@ -1,4 +1,4 @@
+-#!/bin/sh
++#!/bin/bash
+ 
+ bindir=$(dirname $0)
+ if [ "${bindir}" != "" ]; then bindir="${bindir}/"; fi

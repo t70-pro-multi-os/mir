@@ -1,3 +1,5 @@
 2001_dfsg-disable-shared-libraries-tests.patch
 1002_arch-indep-only-install-target.patch
 2002_dont-dpkg-gensymbols-by-upstream.patch
+1003_typo-fixes.patch
+1004_sh-using-bashisms.patch
