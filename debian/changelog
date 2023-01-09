@@ -1,3 +1,26 @@
+mir (2.11.0+dfsg-2) experimental; urgency=medium
+
+  * debian/patches:
+    + Trivial rebase of patches 1002, 2001 and 2022.
+    + Add 1003_typo-fixes.patch and 1004_sh-using-bashisms.patch.
+  * debian/control:
+    + Drop duplicate B-D libxcb-composite0-dev.
+    + Add B-Ds: symlinks, rdfind.
+  * debian/rules:
+    + Apply symlinks and rdfind to API doc files.
+  * debian/copyright:
+    + Update once more, drop now unused license texts.
+  * debian/libmir*.symbols:
+    + Add Build-Depends-Package: meta data fields.
+  * debian/man/:
+    + Drop maintainer man pages for binaries removed from Mir upstream.
+  * debian/mir-test-tools.manpages:
+    + Adjust to man page removal.
+  * lintian:
+    + Adjust overrides to new lintian syntax.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 09 Jan 2023 15:40:38 +0100
+
 mir (2.11.0+dfsg-1) experimental; urgency=medium
 
   * Upload to experimental.
