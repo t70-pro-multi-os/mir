@@ -121,6 +121,8 @@ override_dh_auto_build-indep:
 
 override_dh_auto_install-indep:
 	dh_auto_build -- DESTDIR=$(CURDIR)/debian/tmp doc-install
+	cd debian/tmp/usr/share/doc/mir-doc/html/ && rdfind -makesymlinks true .
+	cd debian/tmp/usr/share/doc/mir-doc/html/ && symlinks -rc .
 
 # Reconstruct the MirAL version
 MIRAL_VERSION_MAJOR = $(shell perl -n -e '/^set\(MIRAL_VERSION_MAJOR ([0-9]*)\)$$/ && print $$1' src/CMakeLists.txt)
