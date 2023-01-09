@@ -4,7 +4,7 @@ Forwarded: not-required, Debian-specific patch
 
 --- a/tests/unit-tests/CMakeLists.txt
 +++ b/tests/unit-tests/CMakeLists.txt
-@@ -66,7 +66,7 @@
+@@ -64,7 +64,7 @@
    test_fatal.cpp
    test_fd.cpp
    test_flags.cpp
@@ -13,7 +13,7 @@ Forwarded: not-required, Debian-specific patch
    test_lockable_callback.cpp
    test_module_deleter.cpp
    test_mir_cookie.cpp
-@@ -228,20 +228,20 @@
+@@ -238,20 +238,20 @@
    mir_discover_tests_with_fd_leak_detection(mir_umock_unit_tests LD_PRELOAD=libumockdev-preload.so.0 G_SLICE=always-malloc G_DEBUG=gc-friendly)
  endif (MIR_RUN_UNIT_TESTS)
  

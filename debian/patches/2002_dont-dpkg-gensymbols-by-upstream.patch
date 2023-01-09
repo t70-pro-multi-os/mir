@@ -2,11 +2,9 @@ Description: Don't regenerate any debian/*.symbols files from the upstream side 
 Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
 Forwarded: not-required, Debian-specific patch
 
-Index: mir-2.10.0/src/miral/CMakeLists.txt
-===================================================================
---- mir-2.10.0.orig/src/miral/CMakeLists.txt
-+++ mir-2.10.0/src/miral/CMakeLists.txt
-@@ -132,7 +132,7 @@ if (CMAKE_COMPILER_IS_GNUCXX   AND  # cl
+--- a/src/miral/CMakeLists.txt
++++ b/src/miral/CMakeLists.txt
+@@ -132,7 +132,7 @@
      MIR_LINK_TIME_OPTIMIZATION AND  # g++ generates slightly different symbols without LTO (but we don't care)
      MIR_DPKG_GENSYMBOLS)
  
