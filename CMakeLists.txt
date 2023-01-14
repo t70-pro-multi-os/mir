@@ -20,7 +20,7 @@ set(LSC_VERSION_MINOR 0)
 set(LSC_VERSION_PATCH 0)
 set(LSC_VERSION "${LSC_VERSION_MAJOR}.${LSC_VERSION_MINOR}.${LSC_VERSION_PATCH}")
 
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.5)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 
 include(GNUInstallDirs)
