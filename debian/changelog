@@ -1,3 +1,16 @@
+mir (2.12.0+dfsg-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/patches:
+    + Drop patches 1003 and 1004 (applied upstream, obsolete), trivially rebase
+      1002 and 2001.
+  * debian/control:
+    + Bump versioned B-D: wlcs (>= 1.5.0).
+  * debian/mir-demos.install:
+    + Drop script fake-mir-kiosk. Discontinued upstream.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 29 Jan 2023 20:11:29 +0100
+
 mir (2.11.0+dfsg-4) unstable; urgency=medium
 
   * Re-upload as is to unstable.
