@@ -387,7 +387,7 @@ Description: Mir Display Server - gbm-kms driver metapackage
 
 Package: mir-platform-graphics-eglstream-kms
 Section: libs
-Architecture: linux-any
+Architecture: amd64 i386
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
