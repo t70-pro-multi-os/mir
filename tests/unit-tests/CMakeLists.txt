@@ -40,4 +40,4 @@ target_link_libraries(
 
 add_test(lsc_unit_tests ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lsc_unit_tests)
 
-add_dependencies(lsc_unit_tests GMock)
+add_dependencies(lsc_unit_tests ${GMOCK_LIBRARIES})

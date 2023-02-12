@@ -54,7 +54,7 @@ target_link_libraries(
 
 add_test(lsc_integration_tests ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lsc_integration_tests)
 
-add_dependencies(lsc_integration_tests GMock)
+add_dependencies(lsc_integration_tests ${GMOCK_LIBRARIES})
 add_dependencies(lsc_integration_tests lsc_test_helper_wait_for_signal)
 
 install(TARGETS lsc_integration_tests lsc_test_helper_wait_for_signal
