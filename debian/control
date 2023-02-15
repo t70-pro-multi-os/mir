@@ -574,9 +574,11 @@ Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: libmirwayland4 (= ${binary:Version}),
+         libmircommon-dev (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          ${misc:Depends},
          libmirwayland-bin (= ${binary:Version})
+         libwayland-dev,
 Description: Mir Display Server - Wayland protocol extensions - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
