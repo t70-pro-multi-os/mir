@@ -2,8 +2,6 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Mir
 Upstream-Contact: Alan Griffiths <alan.griffiths@canonical.com>
 Source: https://github.com/MirServer/mir
-Files-Excluded:
- tests/unit-tests/shared-libraries/*
 
 Files: CMakeLists.txt
  examples/client/wayland_client.c
