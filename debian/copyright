@@ -300,8 +300,6 @@ Files: CMakeLists.txt
  src/miral/xcursor_loader.cpp
  src/miral/xcursor_loader.h
  src/miral/zone.cpp
- src/platforms/common/server/buffer_from_wl_shm.cpp
- src/platforms/common/server/buffer_from_wl_shm.h
  src/platforms/evdev/button_utils.cpp
  src/platforms/evdev/button_utils.h
  src/platforms/wayland/input.cpp
@@ -361,6 +359,8 @@ Files: CMakeLists.txt
  src/server/frontend_wayland/pointer_constraints_unstable_v1.h
  src/server/frontend_wayland/relative_pointer_unstable_v1.cpp
  src/server/frontend_wayland/relative_pointer_unstable_v1.h
+ src/server/frontend_wayland/shm.cpp
+ src/server/frontend_wayland/shm.h
  src/server/frontend_wayland/std_layout_uptr.h
  src/server/frontend_wayland/wayland_default_configuration.cpp
  src/server/frontend_wayland/wl_region.cpp
@@ -547,6 +547,8 @@ Files: CMakeLists.txt
  src/server/shell/surface_specification.cpp
  src/server/shell/surface_stack_wrapper.cpp
  src/server/shell/system_compositor_window_manager.cpp
+ src/server/shm_backing.cpp
+ src/server/shm_backing.h
  src/server/terminate_with_current_exception.cpp
  src/server/version.h.in
  src/wayland/client.cpp
@@ -568,6 +570,7 @@ Files: CMakeLists.txt
  src/wayland/generator/request.h
  src/wayland/generator/utils.cpp
  src/wayland/generator/utils.h
+ src/wayland/generator/wrapper_generator.cpp
  src/wayland/global.cpp
  src/wayland/lifetime_tracker.cpp
  src/wayland/protocol_error.cpp
@@ -980,6 +983,7 @@ Files: CMakeLists.txt
  tests/unit-tests/test_recursive_read_write_mutex.cpp
  tests/unit-tests/test_report_exception.cpp
  tests/unit-tests/test_shared_library_prober.cpp
+ tests/unit-tests/test_shm_backing.cpp
  tests/unit-tests/test_thread_name.cpp
  tests/unit-tests/test_thread_pool_executor.cpp
  tests/unit-tests/test_thread_safe_list.cpp
@@ -1254,6 +1258,7 @@ Files: include/common/mir/assert_module_entry_point.h
  src/include/common/mir/events/window_event.h
  src/include/common/mir/events/window_output_event.h
  src/include/common/mir/events/window_placement_event.h
+ src/include/common/mir/events/xkb_modifiers.h
  src/include/common/mir/fd_socket_transmission.h
  src/include/common/mir/graphics/edid.h
  src/include/common/mir/input/key_mapper.h
@@ -1485,7 +1490,6 @@ Files:
  examples/example-server-lib/CMakeLists.txt
  examples/mir_demo_server/CMakeLists.txt
  examples/miral-kiosk/CMakeLists.txt
- examples/miral-kiosk/fake-mir-kiosk.sh
  examples/miral-shell/CMakeLists.txt
  examples/miral-shell/desktop/CMakeLists.txt
  examples/miral-shell/desktop/mir-shell.desktop.in
@@ -1498,7 +1502,6 @@ Files:
  examples/miral-shell/spinner/spinner-logo.png
  examples/miral-system-compositor/CMakeLists.txt
  guides/CMakeLists.txt
- guides/cppguide.xml
  guides/favicon.ico
  guides/styleguide.css
  guides/styleguide.xsl
@@ -1595,6 +1598,8 @@ Files:
  tests/acceptance-tests/CMakeLists.txt
  tests/acceptance-tests/platforms/CMakeLists.txt
  tests/acceptance-tests/wayland-generator/CMakeLists.txt
+ tests/acceptance-tests/wayland-generator/expected.cpp
+ tests/acceptance-tests/wayland-generator/expected.h
  tests/acceptance-tests/wayland-generator/test_wayland_generator.sh.in
  tests/acceptance-tests/wayland-generator/update_wayland_generator_test.sh.in
  tests/acceptance-tests/wayland/CMakeLists.txt
@@ -1679,6 +1684,13 @@ Files:
  tests/unit-tests/platforms/x11/CMakeLists.txt
  tests/unit-tests/renderers/gl/CMakeLists.txt
  tests/unit-tests/scene/CMakeLists.txt
+ tests/unit-tests/shared-libraries/README
+ tests/unit-tests/shared-libraries/libamd64.so
+ tests/unit-tests/shared-libraries/libarm64.so
+ tests/unit-tests/shared-libraries/libarmhf.so
+ tests/unit-tests/shared-libraries/libi386.so
+ tests/unit-tests/shared-libraries/libpowerpc.so
+ tests/unit-tests/shared-libraries/libppc64el.so
  tests/unit-tests/shell/CMakeLists.txt
  tests/unit-tests/wayland/CMakeLists.txt
  tools/abi-check-mircommon-skip-symbols
@@ -1727,8 +1739,8 @@ Files: examples/client/spinner.cpp
  include/miroil/miroil/set_compositor.h
  include/miroil/miroil/surface_observer.h
  include/test/mir_test_framework/input_device_faker.h
+ include/wayland/mir/wayland/client.h
  src/include/common/mir/c_memory.h
- src/include/wayland/mir/wayland/client.h
  src/miral/application_info_internal.h
  src/miral/display_configuration.cpp
  src/miral/minimal_window_manager.cpp
@@ -1768,6 +1780,8 @@ Files: examples/client/spinner.cpp
  src/server/frontend_wayland/null_event_sink.h
  src/server/frontend_wayland/output_manager.cpp
  src/server/frontend_wayland/output_manager.h
+ src/server/frontend_wayland/primary_selection_v1.cpp
+ src/server/frontend_wayland/primary_selection_v1.h
  src/server/frontend_wayland/text_input_v1.cpp
  src/server/frontend_wayland/text_input_v1.h
  src/server/frontend_wayland/text_input_v2.cpp
