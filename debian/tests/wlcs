@@ -2,6 +2,11 @@
 
 set -eu
 
+mkdir -p "$(pwd)/debian/home"
+mkdir -p "$(pwd)/debian/run"
+export HOME="$(pwd)/debian/home"
+export XDG_RUNTIME_DIR="$(pwd)/debian/run"
+
 if [ -n "${DEB_HOST_GNU_TYPE:-}" ]; then
     CROSS_COMPILE="$DEB_HOST_GNU_TYPE-"
 else
