@@ -570,7 +570,6 @@ Files: CMakeLists.txt
  src/wayland/generator/request.h
  src/wayland/generator/utils.cpp
  src/wayland/generator/utils.h
- src/wayland/generator/wrapper_generator.cpp
  src/wayland/global.cpp
  src/wayland/lifetime_tracker.cpp
  src/wayland/protocol_error.cpp
@@ -1502,6 +1501,7 @@ Files:
  examples/miral-shell/spinner/spinner-logo.png
  examples/miral-system-compositor/CMakeLists.txt
  guides/CMakeLists.txt
+ guides/cppguide.xml
  guides/favicon.ico
  guides/styleguide.css
  guides/styleguide.xsl
@@ -1603,8 +1603,6 @@ Files:
  tests/acceptance-tests/wayland-generator/test_wayland_generator.sh.in
  tests/acceptance-tests/wayland-generator/update_wayland_generator_test.sh.in
  tests/acceptance-tests/wayland/CMakeLists.txt
- tests/acceptance-tests/wayland-generator/expected.cpp
- tests/acceptance-tests/wayland-generator/expected.h
  tests/acceptance-tests/wayland/print_missing_wlcs_tests.cmake
  tests/acceptance-tests/wayland/symbol.map
  tests/include/mir_test_framework/stub_platform_native_buffer.h
@@ -1685,10 +1683,12 @@ Files:
  tests/unit-tests/renderers/gl/CMakeLists.txt
  tests/unit-tests/scene/CMakeLists.txt
  tests/unit-tests/shared-libraries/README
+ tests/unit-tests/shared-libraries/empty_input.c
  tests/unit-tests/shared-libraries/libamd64.so
  tests/unit-tests/shared-libraries/libarm64.so
  tests/unit-tests/shared-libraries/libarmhf.so
  tests/unit-tests/shared-libraries/libi386.so
+ tests/unit-tests/shared-libraries/libinvalid.so.3
  tests/unit-tests/shared-libraries/libpowerpc.so
  tests/unit-tests/shared-libraries/libppc64el.so
  tests/unit-tests/shell/CMakeLists.txt
@@ -2088,8 +2088,10 @@ Files: src/wayland/protocol/wlr-virtual-pointer-unstable-v1.xml
 Copyright: 2019, Josef Gajdusek
 License: Expat
 
-Files: src/wayland/protocol/xdg-output-unstable-v1.xml
-Copyright: 2017, Red Hat Inc.
+Files: src/wayland/protocol/primary-selection-unstable-v1.xml
+ src/wayland/protocol/xdg-output-unstable-v1.xml
+Copyright: 2015, 2016, Red Hat Inc.
+  2017, Red Hat Inc.
 License: Expat
 
 Files: src/wayland/protocol/idle-inhibit-unstable-v1.xml
