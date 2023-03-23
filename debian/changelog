@@ -1,3 +1,25 @@
+mir (2.13.0-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/libmiral5.symbols:
+    + Add symbols from new upstream release
+  * debian/patches/2001_dfsg-disable-shared-libraries-tests.patch:
+    + Drop; we no longer strip the data for these tests from the upstream
+      tarball, so we don't need to disable these tests.
+  * debian/watch:
+    + Pull releases from the GitHub API endpoint
+    + Use new upstream GPG signing key
+  * debian/control:
+    + Update for libmirplatform24->libmirplatform25 SONAME bump
+    + Move off transitional Build-Depends:
+      - libfreetype6-dev -> libfreetype-dev
+      - libgles2-mesa-dev -> libgles-dev
+      - libegl1-mesa-dev -> libegl-dev
+      - pkg-config -> pkgconf
+    + Add xwayland Build-Depends; now needed for test suite
+
+ -- Christopher James Halse Rogers <raof@ubuntu.com>  Thu, 23 Mar 2023 17:15:27 +1100
+
 mir (2.12.1-1) unstable; urgency=medium
 
   [ Christopher James Halse Rogers ]
