@@ -37,7 +37,7 @@ Build-Depends: cmake,
 # only enable valgrind once it's been tested to work on each architecture:
                valgrind-if-available <!noinsttest>,
                libglib2.0-dev,
-               libfreetype6-dev,
+               libfreetype-dev,
                libevdev-dev,
                libinput-dev (>= 0.21),
                uuid-dev,
