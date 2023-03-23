@@ -9,7 +9,7 @@ Uploaders:
  Debian UBports Team <team+ubports@tracker.debian.org>,
  Marius Gripsgard <marius@ubports.com>,
 Build-Depends: cmake,
-               pkg-config,
+               pkgconf,
                debhelper-compat (= 13),
                doxygen,
                xsltproc,
