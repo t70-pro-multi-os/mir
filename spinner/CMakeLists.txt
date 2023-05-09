@@ -43,15 +43,11 @@ png2header(
 include_directories(
   ${GDKPIXBUF_INCLUDE_DIRS}
   ${GLIB_INCLUDE_DIRS}
-  ${ANDROIDPROPS_INCLUDE_DIRS}
+  ${DEVICEINFO_INCLUDE_DIRS}
   ${GLESv2_INCLUDE_DIRS}
   ${MIRCLIENT_INCLUDE_DIRS}
   ${CMAKE_CURRENT_BINARY_DIR}
 )
-
-if(ANDROIDPROPS_FOUND)
-add_definitions(-DHAVE_PROPS)
-endif()
 
 link_directories(${MIRCLIENT_LIBRARY_DIRS})
 
@@ -66,11 +62,16 @@ add_executable(lomiri-system-compositor-spinner
   ${CMAKE_CURRENT_BINARY_DIR}/orange_dot.h
 )
 
+# Avoid collision between eglplatform.h and deviceinfo.h
+target_compile_definitions(lomiri-system-compositor-spinner PRIVATE
+  -DEGL_NO_X11
+)
+
 target_link_libraries(lomiri-system-compositor-spinner
   EGL
   ${GDKPIXBUF_LDFLAGS}
   ${GLIB_LDFLAGS}
-  ${ANDROIDPROPS_LDFLAGS}
+  ${DEVICEINFO_LDFLAGS}
   ${GLESv2_LIBRARIES}
   ${MIRCLIENT_LDFLAGS}
 )
