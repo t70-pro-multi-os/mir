@@ -21,6 +21,7 @@
 #include "src/dbus_message_handle.h"
 
 #include <stdexcept>
+#include <cstdint>
 
 namespace lt = lsc::test;
 

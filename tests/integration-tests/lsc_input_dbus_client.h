@@ -20,6 +20,7 @@
 #define LSC_TEST_LSC_INPUT_DBUS_CLIENT_H_
 
 #include "dbus_client.h"
+#include <cstdint>
 
 namespace lsc
 {
