@@ -27,7 +27,7 @@ index d34abef..2bdaa17 100644
  
      uint32_t bo_flags{GBM_BO_USE_RENDERING};
 -    if (size.width.as_uint32_t() >= 800 && size.height.as_uint32_t() >= 600)
-+    if (size.width.as_uint32_t() * size.height.as_uint32_t() >= 0)
++    if (size.width.as_uint32_t() >= 600 && size.height.as_uint32_t() >= 600)
          bo_flags |= GBM_BO_USE_SCANOUT;
      return bo_flags;
  }
@@ -41,7 +41,8 @@ index c687cee..c6cc9bd 100644
      if ((bypass_option == mgm::BypassOption::allowed) &&
 -         buffer_properties.size.width.as_uint32_t() >= 800 &&
 -         buffer_properties.size.height.as_uint32_t() >= 600)
-+         (buffer_properties.size.width.as_uint32_t() * buffer_properties.size.height.as_uint32_t() >= 0))
++         buffer_properties.size.width.as_uint32_t() >= 600 &&
++         buffer_properties.size.height.as_uint32_t() >= 600)
      {
          bo_flags |= GBM_BO_USE_SCANOUT;
      }
