@@ -41,8 +41,7 @@ index c687cee..c6cc9bd 100644
      if ((bypass_option == mgm::BypassOption::allowed) &&
 -         buffer_properties.size.width.as_uint32_t() >= 800 &&
 -         buffer_properties.size.height.as_uint32_t() >= 600)
-+         buffer_properties.size.width.as_uint32_t() >= 600 &&
-+         buffer_properties.size.height.as_uint32_t() >= 600)
++         buffer_properties.size.width.as_uint32_t() >= 600 && buffer_properties.size.height.as_uint32_t() >= 600)
      {
          bo_flags |= GBM_BO_USE_SCANOUT;
      }
