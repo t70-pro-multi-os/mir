@@ -9,7 +9,6 @@ source: very-long-line-length-in-source-file 2368 > 512 [tests/mir_test_framewor
 source: very-long-line-length-in-source-file 2368 > 512 [tests/mir_test_framework/testing-cursor-theme/default/cursors/blue:1]
 source: very-long-line-length-in-source-file 2368 > 512 [tests/mir_test_framework/testing-cursor-theme/default/cursors/green:1]
 source: very-long-line-length-in-source-file 2368 > 512 [tests/mir_test_framework/testing-cursor-theme/default/cursors/red:1]
-source: very-long-line-length-in-source-file 626 > 512 [CMakeLists.txt:345]
 source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework/udev-recordings/bluetooth-magic-trackpad.umockdev:218]
 source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework/udev-recordings/joystick-detection.umockdev:347]
 source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework/udev-recordings/usb-keyboard.umockdev:240]
