@@ -338,8 +338,8 @@ Description: Mir Display Server - generic EGL rendering platform
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- Contains the shared libraries required for the Mir server to provide accelerated
- client rendering via standard EGL interfaces.
+ Contains the shared libraries required for the Mir server to provide 
+ accelerated client rendering via standard EGL interfaces.
 
 Package: mir-graphics-drivers-nvidia
 Section: libs
@@ -436,7 +436,8 @@ Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: mir-platform-rendering-egl-generic20
+Depends: ${misc:Depends},
+         mir-platform-rendering-egl-generic20
 Description: Mir Display Server - EGL rendering provider metapackage
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
