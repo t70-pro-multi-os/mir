@@ -156,8 +156,10 @@ Files: CMakeLists.txt
  src/include/server/mir/frontend/buffer_stream.h
  src/include/server/mir/frontend/connector.h
  src/include/server/mir/frontend/display_changer.h
+ src/include/server/mir/frontend/drag_icon_controller.h
  src/include/server/mir/frontend/event_sink.h
  src/include/server/mir/frontend/input_configuration_changer.h
+ src/include/server/mir/frontend/pointer_input_dispatcher.h
  src/include/server/mir/frontend/prompt_session.h
  src/include/server/mir/frontend/session_authorizer.h
  src/include/server/mir/frontend/session_credentials.h
@@ -201,6 +203,7 @@ Files: CMakeLists.txt
  src/include/server/mir/scene/application_not_responding_detector_wrapper.h
  src/include/server/mir/scene/buffer_stream_factory.h
  src/include/server/mir/scene/clipboard.h
+ src/include/server/mir/scene/data_exchange.h
  src/include/server/mir/scene/idle_hub.h
  src/include/server/mir/scene/null_observer.h
  src/include/server/mir/scene/null_prompt_session_listener.h
@@ -284,6 +287,8 @@ Files: CMakeLists.txt
  src/miral/set_window_management_policy.cpp
  src/miral/static_display_config.cpp
  src/miral/static_display_config.h
+ src/miral/system_compositor_window_manager.cpp
+ src/miral/system_compositor_window_manager.h
  src/miral/version.h.in
  src/miral/window.cpp
  src/miral/window_info.cpp
@@ -377,6 +382,8 @@ Files: CMakeLists.txt
  src/server/graphics/default_display_configuration_policy.cpp
  src/server/graphics/display_configuration_observer_multiplexer.cpp
  src/server/graphics/display_configuration_observer_multiplexer.h
+ src/server/graphics/multiplexing_display.cpp
+ src/server/graphics/multiplexing_display.h
  src/server/graphics/null_cursor.h
  src/server/graphics/platform_probe.cpp
  src/server/graphics/platform_probe.h
@@ -578,13 +585,13 @@ Files: CMakeLists.txt
  tests/acceptance-tests/platforms/eglstream-kms_platform.cpp
  tests/acceptance-tests/platforms/gbm-kms_platform.cpp
  tests/acceptance-tests/platforms/platform_test_harness.h
- tests/acceptance-tests/platforms/rpi-dispmanx_platform.cpp
  tests/acceptance-tests/platforms/test_display_platform.cpp
  tests/acceptance-tests/platforms/test_display_platform.h
  tests/acceptance-tests/platforms/test_rendering_platform.cpp
  tests/acceptance-tests/platforms/test_rendering_platform.h
  tests/acceptance-tests/platforms/wayland_platform.cpp
  tests/acceptance-tests/platforms/x11_platform.cpp
+ tests/acceptance-tests/platforms/renderer_generic_egl_platform.cpp
  tests/acceptance-tests/server_configuration_options.cpp
  tests/acceptance-tests/server_configuration_wrapping.cpp
  tests/acceptance-tests/server_stop_callback.cpp
@@ -882,6 +889,7 @@ Files: CMakeLists.txt
  tests/unit-tests/graphics/test_platform_prober.cpp
  tests/unit-tests/graphics/test_shm_buffer.cpp
  tests/unit-tests/graphics/test_software_cursor.cpp
+ tests/unit-tests/graphics/test_multiplexing_display.cpp
  tests/unit-tests/input/evdev/test_evdev_device_detection.cpp
  tests/unit-tests/input/evdev/test_evdev_input_platform.cpp
  tests/unit-tests/input/evdev/test_libinput_device.cpp
@@ -916,7 +924,6 @@ Files: CMakeLists.txt
  tests/unit-tests/platforms/gbm-kms/kms-utils/test_connector_utils.cpp
  tests/unit-tests/platforms/gbm-kms/kms-utils/test_drm_mode_resources.cpp
  tests/unit-tests/platforms/gbm-kms/kms/mock_kms_output.h
- tests/unit-tests/platforms/gbm-kms/kms/test_buffer_allocator.cpp
  tests/unit-tests/platforms/gbm-kms/kms/test_bypass.cpp
  tests/unit-tests/platforms/gbm-kms/kms/test_cursor.cpp
  tests/unit-tests/platforms/gbm-kms/kms/test_display.cpp
@@ -1042,6 +1049,7 @@ Copyright: 2012, 2016, Canonical Ltd.
   2020, Canonical Ltd.
   2021, Canonical Ltd.
   2022, Canonical Ltd.
+  Canonical Ltd.
 License: GPL-3-or-GPL-2
 
 Files: include/common/mir/assert_module_entry_point.h
@@ -1123,7 +1131,6 @@ Files: include/common/mir/assert_module_entry_point.h
  include/miroil/miroil/mir_prompt_session.h
  include/platform/mir/console_services.h
  include/platform/mir/emergency_cleanup_registry.h
- include/platform/mir/graphics/atomic_frame.h
  include/platform/mir/graphics/buffer.h
  include/platform/mir/graphics/buffer_basic.h
  include/platform/mir/graphics/buffer_id.h
@@ -1189,6 +1196,7 @@ Files: include/common/mir/assert_module_entry_point.h
  src/common/events/event_builders.cpp
  src/common/events/input_device_state_event.cpp
  src/common/events/input_event.cpp
+ src/common/events/event_helpers.cpp
  src/common/events/keyboard_event.cpp
  src/common/events/keyboard_resync_event.cpp
  src/common/events/orientation_event.cpp
@@ -1244,6 +1252,7 @@ Files: include/common/mir/assert_module_entry_point.h
  src/include/common/mir/client_visible_error.h
  src/include/common/mir/events/close_window_event.h
  src/include/common/mir/events/event.h
+ src/include/common/mir/events/event_helpers.h
  src/include/common/mir/events/event_private.h
  src/include/common/mir/events/input_device_state_event.h
  src/include/common/mir/events/input_event.h
@@ -1288,7 +1297,6 @@ Files: include/common/mir/assert_module_entry_point.h
  src/include/platform/mir/graphics/pixel_format_utils.h
  src/include/platform/mir/options/default_configuration.h
  src/include/platform/mir/udev/wrapper.h
- src/platform/graphics/atomic_frame.cpp
  src/platform/graphics/buffer_basic.cpp
  src/platform/graphics/cpu_buffers.cpp
  src/platform/graphics/display_configuration.cpp
@@ -1347,12 +1355,8 @@ Files: include/common/mir/assert_module_entry_point.h
  src/platforms/evdev/platform_factory.cpp
  src/platforms/gbm-kms/include/gbm_format_conversions.h
  src/platforms/gbm-kms/include/native_buffer.h
- src/platforms/gbm-kms/server/buffer_allocator.cpp
- src/platforms/gbm-kms/server/buffer_allocator.h
  src/platforms/gbm-kms/server/display_helpers.cpp
  src/platforms/gbm-kms/server/display_helpers.h
- src/platforms/gbm-kms/server/gbm_platform.cpp
- src/platforms/gbm-kms/server/gbm_platform.h
  src/platforms/gbm-kms/server/kms/bypass.cpp
  src/platforms/gbm-kms/server/kms/bypass.h
  src/platforms/gbm-kms/server/kms/cursor.cpp
@@ -1381,21 +1385,11 @@ Files: include/common/mir/assert_module_entry_point.h
  src/platforms/gbm-kms/server/kms/real_kms_output_container.cpp
  src/platforms/gbm-kms/server/kms/real_kms_output_container.h
  src/platforms/gbm-kms/server/platform_common.h
- src/platforms/rpi-dispmanx/buffer_allocator.cpp
- src/platforms/rpi-dispmanx/buffer_allocator.h
- src/platforms/rpi-dispmanx/display.cpp
- src/platforms/rpi-dispmanx/display.h
- src/platforms/rpi-dispmanx/display_buffer.cpp
- src/platforms/rpi-dispmanx/display_buffer.h
- src/platforms/rpi-dispmanx/display_platform.cpp
- src/platforms/rpi-dispmanx/display_platform.h
- src/platforms/rpi-dispmanx/helpers.cpp
- src/platforms/rpi-dispmanx/helpers.h
- src/platforms/rpi-dispmanx/platform_symbols.cpp
- src/platforms/rpi-dispmanx/rendering_platform.cpp
- src/platforms/rpi-dispmanx/rendering_platform.h
- src/platforms/wayland/buffer_allocator.cpp
- src/platforms/wayland/buffer_allocator.h
+ src/platforms/renderer-generic-egl/buffer_allocator.cpp
+ src/platforms/renderer-generic-egl/buffer_allocator.h
+ src/platforms/renderer-generic-egl/platform_symbols.cpp
+ src/platforms/renderer-generic-egl/rendering_platform.cpp
+ src/platforms/renderer-generic-egl/rendering_platform.h
  src/platforms/wayland/cursor.cpp
  src/platforms/wayland/cursor.h
  src/platforms/wayland/display.cpp
@@ -1407,8 +1401,6 @@ Files: include/common/mir/assert_module_entry_point.h
  src/platforms/wayland/platform_symbols.cpp
  src/platforms/wayland/wayland_display.cpp
  src/platforms/wayland/wayland_display.h
- src/platforms/x11/graphics/buffer_allocator.cpp
- src/platforms/x11/graphics/buffer_allocator.h
  src/platforms/x11/graphics/display.cpp
  src/platforms/x11/graphics/display.h
  src/platforms/x11/graphics/display_buffer.cpp
@@ -1450,21 +1442,19 @@ Copyright: 2012, 2014, Canonical Ltd.
   2020, Canonical Ltd.
   2021, Canonical Ltd.
   2022, Canonical Ltd.
+  2023, Canonical Ltd.
 License: LGPL-3-or-LGPL-2
 
 Files:
+ codecov.yml
  HACKING.md
  cmake/CMakeLists.txt
  cmake/Debian.cmake
  cmake/Doxygen.cmake
- cmake/FindEGL.cmake
- cmake/FindGFlags.cmake
- cmake/FindGLESv2.cmake
- cmake/FindGLM.cmake
- cmake/FindGLog.cmake
  cmake/FindGtestGmock.cmake
  cmake/FindPIL.cmake
  cmake/FindXKBCOMMON.cmake
+ cmake/JoinPaths.cmake
  cmake/LinuxCrossCompile.cmake
  cmake/MirCommon.cmake
  cmake/ParseArguments.cmake
@@ -1551,8 +1541,8 @@ Files:
  src/platforms/gbm-kms/server/kms/CMakeLists.txt
  src/platforms/gbm-kms/server/kms/symbols.map.in
  src/platforms/input_platform_symbols.map.in
- src/platforms/rpi-dispmanx/CMakeLists.txt
- src/platforms/rpi-dispmanx/symbols.map.in
+ src/platforms/renderer-generic-egl/CMakeLists.txt
+ src/platforms/renderer-generic-egl/symbols.map.in
  src/platforms/wayland/CMakeLists.txt
  src/platforms/wayland/protocol/CMakeLists.txt
  src/platforms/wayland/symbols.map.in
@@ -1760,8 +1750,6 @@ Files: examples/client/spinner.cpp
  src/miroil/persist_display_config.cpp
  src/miroil/prompt_session_manager.cpp
  src/miroil/set_compositor.cpp
- src/server/frontend_wayland/deleted_for_resource.cpp
- src/server/frontend_wayland/deleted_for_resource.h
  src/server/frontend_wayland/foreign_toplevel_manager_v1.cpp
  src/server/frontend_wayland/foreign_toplevel_manager_v1.h
  src/server/frontend_wayland/frame_executor.cpp
@@ -1788,6 +1776,10 @@ Files: examples/client/spinner.cpp
  src/server/frontend_wayland/text_input_v2.h
  src/server/frontend_wayland/text_input_v3.cpp
  src/server/frontend_wayland/text_input_v3.h
+ src/server/frontend_wayland/resource_lifetime_tracker.cpp
+ src/server/frontend_wayland/resource_lifetime_tracker.h
+ src/server/frontend_wayland/session_lock_v1.cpp
+ src/server/frontend_wayland/session_lock_v1.h
  src/server/frontend_wayland/virtual_keyboard_v1.cpp
  src/server/frontend_wayland/virtual_keyboard_v1.h
  src/server/frontend_wayland/virtual_pointer_v1.cpp
@@ -1974,6 +1966,10 @@ Files: src/wayland/protocol/pointer-constraints-unstable-v1.xml
  src/wayland/protocol/relative-pointer-unstable-v1.xml
 Copyright: 2014, Jonas Ådahl
   2015, Red Hat Inc.
+License: Expat
+
+Files: src/wayland/protocol/ext-session-lock-v1.xml
+Copyright: 2021, Isaac Freund
 License: Expat
 
 Files: src/platforms/eglstream-kms/server/wayland-eglstream-controller.xml
