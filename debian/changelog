@@ -1,8 +1,19 @@
-mir (2.14.1-1) UNRELEASED; urgency=medium
+mir (2.14.1-1) experimental; urgency=medium
 
-  * New upstream release
+  * New upstream release v2.14.1
+  * debian/*: Bump libmirplatform abi/SONAME to 26
+  * debian/symbols: Add new symbols from upstream release
+  * debian/*: Add new package mir-platform-rendering-egl-generic to reflect
+    upstream release
+  * Revert "debian/watch: Pull releases out of the GitHub API endpoint."
+    as upstream stopped shipping gpg signatures (or forgot to publish?)
+  * debian/patches: Drop unused patch
+  * debian/lintial-overrides: Drop unused override
+  * debian/control: Add my new debian email
+  * debian/control: Fixup lintian warnings
+  * debian/copyright: refresh copyright to match upstream
 
- -- Marius Gripsgard <mariogrip@debian.org>  Sat, 29 Jul 2023 00:24:46 +0200
+ -- Marius Gripsgard <mariogrip@debian.org>  Sat, 29 Jul 2023 01:26:30 +0200
 
 mir (2.13.0-1) unstable; urgency=medium
 
