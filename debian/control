@@ -63,7 +63,7 @@ Build-Depends: cmake,
                rdfind,
                symlinks,
                xwayland,
-Standards-Version: 4.6.1
+Standards-Version: 4.6.2
 Rules-Requires-Root: no
 Homepage: https://mir-server.io/
 Vcs-Browser: https://salsa.debian.org/mir-server-team/mir
