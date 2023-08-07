@@ -1,3 +1,9 @@
+mir (2.14.1-3) unstable; urgency=medium
+
+  * debian/tests: Add missing dummy function required with newer cmake
+
+ -- Marius Gripsgard <mariogrip@debian.org>  Mon, 07 Aug 2023 02:58:35 +0200
+
 mir (2.14.1-2) unstable; urgency=medium
 
   * Upload to unstable
