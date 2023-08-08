@@ -1,3 +1,12 @@
+mir (1.8.2+ubports-0ubports1) UNRELEASED; urgency=medium
+
+  * Use github link as source, Debian dropped hosting source
+  * debian/patches:
+    + Add 0015-mesa-Change-scanout-buffer-candidate-calculation. Fixes scanout 
+      buffers for Lima driver, used on OG PinePhone + PineTab (Closes: !1). 
+
+ -- Oren Klopfer <oren@taumoda.com>  Sun, 23 Jul 2023 17:08:19 -0500
+
 mir (1.8.2+dfsg-3~ubports1) UNRELEASED; urgency=medium
 
   * Sync with Debian unstable
