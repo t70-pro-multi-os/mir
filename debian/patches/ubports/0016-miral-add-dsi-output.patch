@@ -1,0 +1,22 @@
+Author: Oren Klopfer <oren+12345@taumoda.com>
+Date: Mon, 19 Sep 2023 00:20:00 +0200
+Subject: miral: fix missing dsi enumeration
+
+* Display output types are enumerated in multiple places across mir. In all of 
+  them except for this file, Virtual, DSI, and DPI are enumerated. make miral's 
+  output enumeration consistent with rest of mir graphics.
+
+Index: mir-1.8.2/include/miral/miral/output.h
+===================================================================
+--- mir-1.8.2.orig/include/miral/miral/output.h
++++ mir-1.8.2/include/miral/miral/output.h
+@@ -55,6 +55,9 @@ public:
+         hdmib,
+         tv,
+         edp,
++        virtual,
++        dsi,
++        dpi,
+     };
+ 
+     explicit Output(const mir::graphics::DisplayConfigurationOutput &output);
