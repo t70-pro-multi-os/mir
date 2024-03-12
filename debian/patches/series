@@ -5,7 +5,6 @@
 0008_Fix-more-missing-includes-for-GCC-11.patch
 0009_use-python3.patch
 1003-workaround-gcc-ICE-bug.patch
-1004_xlib-workaround.patch
 
 # UBports-specific patches
 ubports/0001-Don-t-print-flout-due-to-bug-in-libhybris-that-make-.patch
