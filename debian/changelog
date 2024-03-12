@@ -1,4 +1,10 @@
-mir (1.8.2+ubports-0ubports1) UNRELEASED; urgency=medium
+mir (1.8.3-0ubports1) UNRELEASED; urgency=medium
+
+  * New upstream version 1.8.3.
+
+ -- Ratchanan Srirattanamet <ratchanan@ubports.com>  Wed, 13 Mar 2024 01:40:35 +0700
+
+mir (1.8.2+ubports-0ubports1) focal; urgency=medium
 
   * Use github link as source, Debian dropped hosting source
   * debian/patches:
@@ -7,7 +13,7 @@ mir (1.8.2+ubports-0ubports1) UNRELEASED; urgency=medium
 
  -- Oren Klopfer <oren@taumoda.com>  Sun, 23 Jul 2023 17:08:19 -0500
 
-mir (1.8.2+dfsg-3~ubports1) UNRELEASED; urgency=medium
+mir (1.8.2+dfsg-3~ubports1) focal; urgency=medium
 
   * Sync with Debian unstable
 
