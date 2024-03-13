@@ -315,7 +315,7 @@ Description: Mir Display Server - common library
  Contains the 'common' shared library required for the Mir server and client.
 
 # Longer-term these drivers should move out-of-tree
-Package: mir-platform-graphics-mesa-x16
+Package: mir1-platform-graphics-mesa-x16
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -329,7 +329,7 @@ Description: Mir Display Server - platform library for X11 Mesa
  Contains the shared libraries required for the Mir server to interact with
  the X11 platform using the Mesa drivers.
 
-Package: mir-platform-graphics-mesa-kms16
+Package: mir1-platform-graphics-mesa-kms16
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -343,7 +343,7 @@ Description: Mir Display Server - platform library for KMS Mesa
  Contains the shared libraries required for the Mir server to interact with
  the hardware platform using the Mesa drivers.
 
-Package: mir-platform-graphics-eglstream-kms16
+Package: mir1-platform-graphics-eglstream-kms16
 Section: libs
 Architecture: amd64 i386
 Multi-Arch: same
@@ -358,7 +358,7 @@ Description: Mir Display Server - platform library for NVIDIA
  the hardware platform using the EGLStream EGL extensions, such as the
  NVIDIA binary driver.
 
-Package: mir-platform-graphics-wayland16
+Package: mir1-platform-graphics-wayland16
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -372,22 +372,22 @@ Description: Mir Display Server - platform library for Wayland
  Contains the shared libraries required for the Mir server to interact with
  a "host" Wayland display server.
 
-Package: mir-graphics-drivers-nvidia
+Package: mir1-graphics-drivers-nvidia
 Section: libs
 Architecture: amd64 i386
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
-         mir-platform-graphics-eglstream-kms16,
-         mir-platform-graphics-mesa-x16,
-         mir-platform-input-evdev7,
+         mir1-platform-graphics-eglstream-kms16,
+         mir1-platform-graphics-mesa-x16,
+         mir1-platform-input-evdev7,
 Description: Mir Display Server - Nvidia driver metapackage
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  This package depends on a full set of graphics drivers for Nvidia systems.
 
-Package: mir-platform-input-evdev7
+Package: mir1-platform-input-evdev7
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -401,7 +401,7 @@ Description: Mir Display Server - input platform library
  Contains the shared libraries required for the Mir server to interact with
  the input hardware using the evdev interface.
 
-Package: mir-client-platform-mesa5
+Package: mir1-client-platform-mesa5
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -415,7 +415,7 @@ Description: Mir client platform - library for Mesa
  Contains the shared libraries required for the Mir clients to interact with
  the underlying hardware platform using the Mesa drivers.
 
-Package: mir-client-platform-mesa-dev
+Package: mir1-client-platform-mesa-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
@@ -429,17 +429,17 @@ Description: Mir client platform - library for Mesa - development headers
  Contains header files required to use the platform specific capabilities of
  the Mir Mesa backend.
 
-Package: mir-graphics-drivers-desktop
+Package: mir1-graphics-drivers-desktop
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
-         mir-platform-graphics-mesa-kms16,
-         mir-platform-graphics-mesa-x16,
-         mir-platform-graphics-wayland16,
-         mir-client-platform-mesa5,
-         mir-platform-input-evdev7,
+         mir1-platform-graphics-mesa-kms16,
+         mir1-platform-graphics-mesa-x16,
+         mir1-platform-graphics-wayland16,
+         mir1-client-platform-mesa5,
+         mir1-platform-input-evdev7,
 Description: Mir Display Server - desktop driver metapackage
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
