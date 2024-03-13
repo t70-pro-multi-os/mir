@@ -1,0 +1,40 @@
+From: Ratchanan Srirattanamet <ratchanan@ubports.com>
+Date: Thu, 14 Mar 2024 02:26:55 +0700
+Subject: wayland: put the fullpath of mir1_wayland_generator in .pc file
+
+It's probably useful for something that intends to build against both
+Mir 1 and Mir 2. But I guess it won't be that useful if Mir 2 doesn't
+get on board with this.
+
+Bug-UBports: https://gitlab.com/ubports/development/core/packaging/mir/-/issues/5
+---
+ src/wayland/CMakeLists.txt    | 3 +++
+ src/wayland/mir1wayland.pc.in | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/src/wayland/CMakeLists.txt b/src/wayland/CMakeLists.txt
+index aa28078..1307559 100644
+--- a/src/wayland/CMakeLists.txt
++++ b/src/wayland/CMakeLists.txt
+@@ -36,6 +36,9 @@ set_target_properties(mir1wayland
+ )
+ 
+ set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1wayland")
++# TODO: probably better if we can get this information from CMake, but I can't
++# find a way.
++set(MIR_WAYLAND_GENERATOR_FULL_PATH "${CMAKE_INSTALL_FULL_BINDIR}/mir1_wayland_generator")
+ 
+ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/mir1wayland.pc.in
+     ${CMAKE_CURRENT_BINARY_DIR}/mir1wayland.pc
+diff --git a/src/wayland/mir1wayland.pc.in b/src/wayland/mir1wayland.pc.in
+index 6e14848..690402d 100644
+--- a/src/wayland/mir1wayland.pc.in
++++ b/src/wayland/mir1wayland.pc.in
+@@ -1,6 +1,7 @@
+ prefix=@PREFIX@
+ libdir=@LIBDIR@
+ includedir=@INCLUDEDIR@
++mir_wayland_generator=@MIR_WAYLAND_GENERATOR_FULL_PATH@
+ 
+ Name: mir1wayland
+ Description: Mir Wayland library

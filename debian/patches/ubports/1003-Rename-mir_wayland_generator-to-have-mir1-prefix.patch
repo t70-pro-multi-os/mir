@@ -1,0 +1,100 @@
+From: Ratchanan Srirattanamet <ratchanan@ubports.com>
+Date: Thu, 14 Mar 2024 02:09:35 +0700
+Subject: Rename mir_wayland_generator to have mir1 prefix
+
+Bug-UBports: https://gitlab.com/ubports/development/core/packaging/mir/-/issues/5
+---
+ src/wayland/generated/CMakeLists.txt | 12 ++++++------
+ src/wayland/generator/CMakeLists.txt |  6 +++---
+ tests/miral/generated/CMakeLists.txt |  8 ++++----
+ 3 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/src/wayland/generated/CMakeLists.txt b/src/wayland/generated/CMakeLists.txt
+index 8266c7a..e655575 100644
+--- a/src/wayland/generated/CMakeLists.txt
++++ b/src/wayland/generated/CMakeLists.txt
+@@ -19,15 +19,15 @@ macro(GENERATE_PROTOCOL NAME_PREFIX PROTOCOL_NAME)
+     set(OUTPUT_PATH_SRC "${GENERATED_DIR}/${PROTOCOL_NAME}_wrapper.cpp")
+     add_custom_command(OUTPUT "${OUTPUT_PATH_HEADER}"
+             VERBATIM
+-            COMMAND "sh" "-c" "${CMAKE_BINARY_DIR}/bin/mir_wayland_generator ${NAME_PREFIX} ${PROTOCOL_PATH} header > ${OUTPUT_PATH_HEADER}"
++            COMMAND "sh" "-c" "${CMAKE_BINARY_DIR}/bin/mir1_wayland_generator ${NAME_PREFIX} ${PROTOCOL_PATH} header > ${OUTPUT_PATH_HEADER}"
+             DEPENDS "${PROTOCOL_PATH}"
+-            DEPENDS mir_wayland_generator
++            DEPENDS mir1_wayland_generator
+             )
+     add_custom_command(OUTPUT "${OUTPUT_PATH_SRC}"
+             VERBATIM
+-            COMMAND "sh" "-c" "${CMAKE_BINARY_DIR}/bin/mir_wayland_generator ${NAME_PREFIX} ${PROTOCOL_PATH} source > ${OUTPUT_PATH_SRC}"
++            COMMAND "sh" "-c" "${CMAKE_BINARY_DIR}/bin/mir1_wayland_generator ${NAME_PREFIX} ${PROTOCOL_PATH} source > ${OUTPUT_PATH_SRC}"
+             DEPENDS "${PROTOCOL_PATH}"
+-            DEPENDS mir_wayland_generator
++            DEPENDS mir1_wayland_generator
+             )
+     set(GENERATED_FILES ${GENERATED_FILES} "${OUTPUT_PATH_HEADER}" "${OUTPUT_PATH_SRC}")
+ endmacro()
+@@ -40,10 +40,10 @@ GENERATE_PROTOCOL("zwlr_" "wlr-layer-shell-unstable-v1")
+ 
+ add_custom_target(refresh-wayland-wrapper
+     DEPENDS ${GENERATED_FILES}
+-    DEPENDS mir_wayland_generator
++    DEPENDS mir1_wayland_generator
+     SOURCES ${GENERATED_FILES}
+ )
+ 
+ set_directory_properties(PROPERTIES CLEAN_NO_CUSTOM 1)
+ 
+-set(GENERATED_FILES ${GENERATED_FILES} PARENT_SCOPE)
+\ No newline at end of file
++set(GENERATED_FILES ${GENERATED_FILES} PARENT_SCOPE)
+diff --git a/src/wayland/generator/CMakeLists.txt b/src/wayland/generator/CMakeLists.txt
+index ad5b805..854e531 100644
+--- a/src/wayland/generator/CMakeLists.txt
++++ b/src/wayland/generator/CMakeLists.txt
+@@ -2,7 +2,7 @@ pkg_check_modules(XMLPP libxml++-2.6 REQUIRED)
+ 
+ include_directories(SYSTEM ${XMLPP_INCLUDE_DIRS})
+ 
+-add_executable(mir_wayland_generator
++add_executable(mir1_wayland_generator
+   wrapper_generator.cpp
+   utils.cpp                 utils.h
+   enum.cpp                  enum.h
+@@ -15,10 +15,10 @@ add_executable(mir_wayland_generator
+   emitter.cpp               emitter.h
+ )
+ 
+-target_link_libraries(mir_wayland_generator
++target_link_libraries(mir1_wayland_generator
+   ${XMLPP_LDFLAGS} ${XMLPP_LIBRARIES}
+ )
+ 
+-install(TARGETS mir_wayland_generator
++install(TARGETS mir1_wayland_generator
+     DESTINATION ${CMAKE_INSTALL_BINDIR}
+ )
+diff --git a/tests/miral/generated/CMakeLists.txt b/tests/miral/generated/CMakeLists.txt
+index eb8f448..678f326 100644
+--- a/tests/miral/generated/CMakeLists.txt
++++ b/tests/miral/generated/CMakeLists.txt
+@@ -4,16 +4,16 @@ set(OUTPUT_PATH_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.h"
+ add_custom_command(
+     OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.cpp
+     OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.h
+-    DEPENDS mir_wayland_generator
++    DEPENDS mir1_wayland_generator
+     DEPENDS ${PROTOCOL}
+-    COMMAND "sh" "-c" "${CMAKE_BINARY_DIR}/bin/mir_wayland_generator org_kde_kwin_ ${PROTOCOL} header >${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.h"
+-    COMMAND "sh" "-c" "${CMAKE_BINARY_DIR}/bin/mir_wayland_generator org_kde_kwin_ ${PROTOCOL} source >${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.cpp"
++    COMMAND "sh" "-c" "${CMAKE_BINARY_DIR}/bin/mir1_wayland_generator org_kde_kwin_ ${PROTOCOL} header >${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.h"
++    COMMAND "sh" "-c" "${CMAKE_BINARY_DIR}/bin/mir1_wayland_generator org_kde_kwin_ ${PROTOCOL} source >${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.cpp"
+ )
+ 
+ add_custom_target(refresh-test-wayland-wrapper
+     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.cpp
+     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.h
+-    DEPENDS mir_wayland_generator
++    DEPENDS mir1_wayland_generator
+     SOURCES
+         ${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.cpp
+         ${CMAKE_CURRENT_SOURCE_DIR}/server-decoration_wrapper.h
