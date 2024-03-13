@@ -1,0 +1,10 @@
+usr/include/mir1client/mir_toolkit/*.h
+usr/include/mir1client/mir_toolkit/extensions/*.h
+usr/include/mir1client/mir/client/*.h
+usr/include/mir1client/mir/events/*.h
+usr/include/mir1client/mir/event_printer.h
+usr/include/mir1client/mir_toolkit/events
+usr/include/mir1client/mir_toolkit/rs/mir_render_surface.h
+usr/lib/*/pkgconfig/mir1client.pc
+usr/lib/*/pkgconfig/mir1clientcpp.pc
+usr/lib/*/libmir1client.so

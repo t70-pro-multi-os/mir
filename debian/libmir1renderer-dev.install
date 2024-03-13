@@ -1,0 +1,2 @@
+usr/include/mir1renderer/mir/renderer/*.h
+usr/lib/*/pkgconfig/mir1renderer.pc

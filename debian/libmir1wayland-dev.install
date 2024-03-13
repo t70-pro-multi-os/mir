@@ -1,0 +1,3 @@
+usr/lib/*/pkgconfig/mir1wayland.pc
+usr/lib/*/libmir1wayland.so
+usr/include/mir1wayland

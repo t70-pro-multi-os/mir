@@ -76,7 +76,7 @@ Homepage: https://mir-server.io/
 Vcs-Browser: https://salsa.debian.org/mir-server-team/mir
 Vcs-Git: https://salsa.debian.org/mir-server-team/mir.git
 
-Package: libmirprotobuf3
+Package: libmir1protobuf3
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -92,7 +92,7 @@ Description: Mir Display Server - RPC definitions
 
 #TODO: Packaging infrastructure for better dependency generation,
 #      ala pkg-xorg's xviddriver:Provides and ABI detection.
-Package: libmirserver53
+Package: libmir1server53
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -105,7 +105,7 @@ Description: Mir Display Server - server library
  .
  Contains the shared library needed by server applications for Mir.
 
-Package: libmirplatform18
+Package: libmir1platform18
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -119,31 +119,29 @@ Description: Mir Display Server - platform library
  Contains the shared libraries required for the Mir server to interact with
  the underlying hardware platform.
 
-Package: libmircore-dev
+Package: libmir1core-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
- libmircore1 (= ${binary:Version}),
+ libmir1core1 (= ${binary:Version}),
 Description: Mir Display Server - core library - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains core header files required for server and/or client development.
 
-Package: libmircommon-dev
+Package: libmir1common-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmircommon7 (= ${binary:Version}),
-         libmircore-dev (= ${binary:Version}),
+Depends: libmir1common7 (= ${binary:Version}),
+         libmir1core-dev (= ${binary:Version}),
          libprotobuf-dev (>= 2.4.1),
          libxkbcommon-dev,
          ${misc:Depends},
-Breaks: mircommon-dev (<< 0.6)
-Replaces: mircommon-dev (<< 0.6)
 Description: Mir Display Server - common library - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -151,31 +149,29 @@ Description: Mir Display Server - common library - development headers
  Contains common header files required for server and/or client development.
 
 
-Package: libmirplatform-dev
+Package: libmir1platform-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirplatform18 (= ${binary:Version}),
-         libmircommon-dev (= ${binary:Version}),
+Depends: libmir1platform18 (= ${binary:Version}),
+         libmir1common-dev (= ${binary:Version}),
          libboost-program-options-dev,
          ${misc:Depends},
-Breaks: libmirplatform (<< 0.6)
-Replaces: libmirplatform (<< 0.6)
 Description: Mir Display Server - platform library - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required for hardware/driver support development.
 
-Package: libmirserver-dev
+Package: libmir1server-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirserver53 (= ${binary:Version}),
-         libmirplatform-dev (= ${binary:Version}),
-         libmircommon-dev (= ${binary:Version}),
+Depends: libmir1server53 (= ${binary:Version}),
+         libmir1platform-dev (= ${binary:Version}),
+         libmir1common-dev (= ${binary:Version}),
          libglm-dev,
          uuid-dev,
          ${misc:Depends},
@@ -185,16 +181,16 @@ Description: Mir Display Server - server library - development headers
  .
  Contains header files required to build Mir servers.
 
-Package: mirtest-dev
+Package: mir1test-dev
 Build-Profiles: <!noinsttest>
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmircommon-dev (= ${binary:Version}),
-         libmirplatform-dev (= ${binary:Version}),
-         libmirserver-dev (= ${binary:Version}),
-         mir-renderer-gl-dev (= ${binary:Version}),
+Depends: libmir1common-dev (= ${binary:Version}),
+         libmir1platform-dev (= ${binary:Version}),
+         libmir1server-dev (= ${binary:Version}),
+         mir1-renderer-gl-dev (= ${binary:Version}),
          libboost-filesystem-dev,
          libboost-system-dev,
          ${misc:Depends},
@@ -205,7 +201,7 @@ Description: Mir Display Server - test development headers and library
  Contains header files and static library for testing of server and/or client
  development.
 
-Package: libmirclient9
+Package: libmir1client9
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -218,17 +214,14 @@ Description: Mir Display Server - client library
  .
  Contains the shared library needed by client applications for Mir.
 
-Package: libmirclient-dev
+Package: libmir1client-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Breaks: libmirclientcpp-dev
-Replaces: libmirclientcpp-dev
-Provides: libmirclientcpp-dev (=1.5)
-Depends: libmirclient9 (= ${binary:Version}),
-         libmircommon-dev (= ${binary:Version}),
-         libmircookie-dev (= ${binary:Version}),
+Depends: libmir1client9 (= ${binary:Version}),
+         libmir1common-dev (= ${binary:Version}),
+         libmir1cookie-dev (= ${binary:Version}),
          libprotobuf-dev (>= 2.4.1),
          ${misc:Depends},
 Description: Mir Display Server - client library - development headers
@@ -295,7 +288,7 @@ Description: Mir Display Server - stress tests and other test tools
  .
  Contains a tool for stress testing the Mir display server
 
-Package: libmircore1
+Package: libmir1core1
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -308,7 +301,7 @@ Description: Mir Display Server - core library
  .
  Contains the 'core' shared library required for the Mir server and client.
 
-Package: libmircommon7
+Package: libmir1common7
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -427,7 +420,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirclient-dev (= ${binary:Version}),
+Depends: libmir1client-dev (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir client platform - library for Mesa - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
@@ -454,7 +447,7 @@ Description: Mir Display Server - desktop driver metapackage
  This package depends on a full set of graphics drivers for traditional desktop
  systems.
 
-Package: libmircookie2
+Package: libmir1cookie2
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -465,24 +458,24 @@ Description: Mir Display Server - spoof-resistant timestamps - runtime library
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- libmircookie provides a simple mechanism for a group of cooperating processes
+ libmir1cookie provides a simple mechanism for a group of cooperating processes
  to hand out and verify difficult-to-forge timestamps to untrusted 3rd parties.
  .
  This package contains the runtime library for generating and verifying the
  attestable timestamps.
 
-Package: libmircookie-dev
+Package: libmir1cookie-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmircookie2 (= ${binary:Version}),
+Depends: libmir1cookie2 (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir Display Server - spoof-resistant timestamps - cookie development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
- libmircookie provides a simple mechanism for a group of cooperating processes
+ libmir1cookie provides a simple mechanism for a group of cooperating processes
  to hand out and verify difficult-to-forge timestamps to untrusted 3rd parties.
  .
  This package contains the development headers for building programs that
@@ -506,21 +499,21 @@ Description: Mir Display Server - performance testing framework
  tests for Mir. It also contains a few interesting performance tests written
  using the framework.
 
-Package: libmirrenderer-dev
+Package: libmir1renderer-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
-         libmircommon-dev (= ${binary:Version}),
-         libmirplatform-dev (= ${binary:Version})
+         libmir1common-dev (= ${binary:Version}),
+         libmir1platform-dev (= ${binary:Version})
 Description: Mir Display Server - renderer - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains header files required for renderer development.
 
-Package: mir-renderer-gl-dev
+Package: mir1-renderer-gl-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
@@ -533,7 +526,7 @@ Description: Mir Display Server - GL renderer - development files
  Contains header files that define the interfaces through which platforms and
  renderers access the functionality needed to render with GL.
 
-Package: libmiral3
+Package: libmir1al3
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -545,29 +538,29 @@ Description: Mir Display Server - ABI preserving abstraction layer
  robust operation and a well-defined driver model.
  .
  MirAL provides an ABI-stable abstraction layer for Mir based shells,
- insulating them from mirserver ABI breaks.
+ insulating them from mir1server ABI breaks.
  .
  Contains the shared library containing MirAL abstraction layer.
 
-Package: libmiral-dev
+Package: libmir1al-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmiral3 (= ${binary:Version}),
-         libmirclient-dev (>= ${source:Version}), libmirclient-dev (<< ${source:Version}.1~),
+Depends: libmir1al3 (= ${binary:Version}),
+         libmir1client-dev (>= ${source:Version}), libmir1client-dev (<< ${source:Version}.1~),
          ${misc:Depends},
 Description: Mir Display Server - ABI preserving abstraction layer - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  MirAL provides an ABI-stable abstraction layer for Mir based shells,
- insulating them from mirserver ABI breaks.
+ insulating them from mir1server ABI breaks.
  .
  Contains header files required for development using the MirAL abstraction
  layer.
 
-Package: libmirwayland0
+Package: libmir1wayland0
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -581,15 +574,15 @@ Description: Mir Display Server - Wayland protocol extensions
  Contains the shared library containing generated wrappers for Wayland
  protocol extensions
 
-Package: libmirwayland-dev
+Package: libmir1wayland-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirwayland0 (= ${binary:Version}),
-         libmircore-dev (= ${binary:Version}),
+Depends: libmir1wayland0 (= ${binary:Version}),
+         libmir1core-dev (= ${binary:Version}),
          ${misc:Depends},
-         libmirwayland-bin (= ${binary:Version})
+         libmir1wayland-bin (= ${binary:Version})
 Description: Mir Display Server - Wayland protocol extensions - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -597,21 +590,21 @@ Description: Mir Display Server - Wayland protocol extensions - development head
  Contains the developer files for using the shared library containing generated
  wrappers for Wayland protocol extensions
 
-Package: libmirwayland-bin
+Package: libmir1wayland-bin
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: foreign
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${shlibs:Depends},
          ${misc:Depends},
-Breaks: libmirwayland-dev (<< 1.4.0+dev20)
-Replaces: libmirwayland-dev (<< 1.4.0+dev20)
+Breaks: libmir1wayland-dev (<< 1.4.0+dev20)
+Replaces: libmir1wayland-dev (<< 1.4.0+dev20)
 Description: Mir Display Server - generator for Wayland protocol extension wrappers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
  Contains the tool used for generating the Mir-style wrappers for Wayland
- protocol extensions found in libmirwayland
+ protocol extensions found in libmir1wayland
  .
  This can be useful for implementing Wayland protocol extensions not already
  implemented in Mir.

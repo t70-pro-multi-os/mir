@@ -1,0 +1,3 @@
+usr/include/mir1platform
+usr/lib/*/pkgconfig/mir1platform.pc
+usr/lib/*/libmir1platform.so
