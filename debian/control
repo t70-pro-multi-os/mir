@@ -230,11 +230,12 @@ Description: Mir Display Server - client library - development headers
  .
  Contains header files required to develop against Mir.
 
-Package: mir-demos
+Package: mir1-demos
 Architecture: linux-any
 Breaks: miral-examples
 Replaces: miral-examples
 Provides: miral-examples (=1.5)
+Conflicts: mir-demos
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Recommends: dmz-cursor-theme,
@@ -247,10 +248,11 @@ Description: Mir Display Server - demonstration programs
  .
  Contains demo applications that use the Mir display server
 
-Package: mir-utils
+Package: mir1-utils
 Architecture: linux-any
 Depends: ${misc:Depends},
          ${shlibs:Depends},
+Conflicts: mir-utils
 Suggests: mencoder,
 Description: Mir Display Server - utility programs
  Mir is a display server running on Linux systems, with a focus on efficiency,
@@ -270,18 +272,19 @@ Description: Mir Display Server - API documentation for Mir
  .
  This package installs the mir API documentation.
 
-Package: mir-test-tools
+Package: mir1-test-tools
 Build-Profiles: <!noinsttest>
 Architecture: linux-any
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
-Recommends: mir-demos,
+Recommends: mir1-demos,
             xmir,
             xwayland,
             glmark2-es2,
             glmark2-es2-mir,
             glmark2-es2-wayland
+Conflicts: mir-test-tools
 Description: Mir Display Server - stress tests and other test tools
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -490,7 +493,7 @@ Depends: ${misc:Depends},
          ${python3:Depends},
          python3-evdev,
          python3-babeltrace,
-         mir-demos
+         mir1-demos
 Description: Mir Display Server - performance testing framework
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
