@@ -258,7 +258,7 @@ Description: Mir Display Server - utility programs
  .
  Contains utility programs for probing and controlling a Mir server.
 
-Package: mir-doc
+Package: mir1-doc
 Section: doc
 Architecture: all
 Depends: ${misc:Depends},

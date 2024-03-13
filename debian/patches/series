@@ -28,3 +28,4 @@ ubports/1001-Rename-all-libraries-to-have-mir1-prefix.patch
 ubports/1002-Install-platforms-tools-to-usr-lib-mir1-rename-platf.patch
 ubports/1003-Rename-mir_wayland_generator-to-have-mir1-prefix.patch
 ubports/1004-wayland-put-the-fullpath-of-mir1_wayland_generator-i.patch
+ubports/1005-Doxygen-rename-mir-doc-to-mir1-doc.patch
