@@ -1,0 +1,153 @@
+From: Ratchanan Srirattanamet <ratchanan@ubports.com>
+Date: Wed, 13 Mar 2024 21:44:10 +0700
+Subject: Install platforms & tools to /usr/lib/*/mir1 & rename platforms'
+ -dev
+
+Bug-UBports: https://gitlab.com/ubports/development/core/packaging/mir/-/issues/5
+---
+ CMakeLists.txt                                     |  2 +-
+ src/CMakeLists.txt                                 |  2 +-
+ src/platforms/CMakeLists.txt                       |  2 +-
+ src/platforms/mesa/CMakeLists.txt                  |  8 ++++----
+ src/platforms/mesa/mir-client-platform-mesa.pc.in  |  7 -------
+ src/platforms/mesa/mir1-client-platform-mesa.pc.in |  7 +++++++
+ tools/abigail_check.sh                             |  6 +++---
+ tools/update_package_abis.sh                       | 12 ++++++------
+ 8 files changed, 23 insertions(+), 23 deletions(-)
+ delete mode 100644 src/platforms/mesa/mir-client-platform-mesa.pc.in
+ create mode 100644 src/platforms/mesa/mir1-client-platform-mesa.pc.in
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bfa6199..8e2f90c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -382,7 +382,7 @@ if (MIR_BUILD_PLATFORM_WAYLAND)
+   pkg_check_modules(EPOXY REQUIRED epoxy)
+ endif()
+ 
+-set(MIR_TRACEPOINT_LIB_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/mir/tools)
++set(MIR_TRACEPOINT_LIB_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/mir1/tools)
+ 
+ set(MIR_GENERATED_INCLUDE_DIRECTORIES)
+ add_subdirectory(src/)
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 3b02986..477d1b3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -12,7 +12,7 @@ add_subdirectory(cookie/)
+ # We need MIR_CLIENT_PLATFORM_PATH in both libmir1client and the platform
+ # implementations
+ set(MIR_CLIENT_PLATFORM_PATH
+-  ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/mir/client-platform
++  ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/mir1/client-platform
+ )
+ 
+ # Add the core and platform implementations before exposing any private APIs
+diff --git a/src/platforms/CMakeLists.txt b/src/platforms/CMakeLists.txt
+index 17f389a..bf39a8a 100644
+--- a/src/platforms/CMakeLists.txt
++++ b/src/platforms/CMakeLists.txt
+@@ -21,7 +21,7 @@ set(MIR_INPUT_PLATFORM_VERSION_SCRIPT
+ set(MIR_INPUT_PLATFORM_VERSION_SCRIPT ${MIR_INPUT_PLATFORM_VERSION_SCRIPT} PARENT_SCOPE)
+ 
+ set(MIR_SERVER_PLATFORM_PATH
+-  ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/mir/server-platform
++  ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/mir1/server-platform
+ )
+ set(MIR_SERVER_PLATFORM_PATH
+   ${MIR_SERVER_PLATFORM_PATH}
+diff --git a/src/platforms/mesa/CMakeLists.txt b/src/platforms/mesa/CMakeLists.txt
+index 8c39e5f..7972fed 100644
+--- a/src/platforms/mesa/CMakeLists.txt
++++ b/src/platforms/mesa/CMakeLists.txt
+@@ -1,8 +1,8 @@
+ set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include")
+ 
+ configure_file(
+-  ${CMAKE_CURRENT_SOURCE_DIR}/mir-client-platform-mesa.pc.in
+-  ${CMAKE_CURRENT_BINARY_DIR}/mir-client-platform-mesa.pc
++  ${CMAKE_CURRENT_SOURCE_DIR}/mir1-client-platform-mesa.pc.in
++  ${CMAKE_CURRENT_BINARY_DIR}/mir1-client-platform-mesa.pc
+   @ONLY
+ )
+ 
+@@ -17,10 +17,10 @@ add_subdirectory(client/)
+ 
+ install(
+   DIRECTORY ${CMAKE_SOURCE_DIR}/include/platforms/mesa/mir_toolkit
+-  DESTINATION "include/mirplatforms"
++  DESTINATION "include/mir1platforms"
+ )
+ 
+ install(
+-  FILES ${CMAKE_CURRENT_BINARY_DIR}/mir-client-platform-mesa.pc
++  FILES ${CMAKE_CURRENT_BINARY_DIR}/mir1-client-platform-mesa.pc
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+ )
+diff --git a/src/platforms/mesa/mir-client-platform-mesa.pc.in b/src/platforms/mesa/mir-client-platform-mesa.pc.in
+deleted file mode 100644
+index 0047617..0000000
+--- a/src/platforms/mesa/mir-client-platform-mesa.pc.in
++++ /dev/null
+@@ -1,7 +0,0 @@
+-includedir=@INCLUDEDIR@/mirplatforms
+-
+-Name: mir-client-platform-mesa
+-Description: Mir Mesa client platform development files
+-Version: @MIR_VERSION@
+-Requires.private: mir1client
+-Cflags: -I${includedir}
+diff --git a/src/platforms/mesa/mir1-client-platform-mesa.pc.in b/src/platforms/mesa/mir1-client-platform-mesa.pc.in
+new file mode 100644
+index 0000000..c660fe7
+--- /dev/null
++++ b/src/platforms/mesa/mir1-client-platform-mesa.pc.in
+@@ -0,0 +1,7 @@
++includedir=@INCLUDEDIR@/mir1platforms
++
++Name: mir1-client-platform-mesa
++Description: Mir Mesa client platform development files
++Version: @MIR_VERSION@
++Requires.private: mir1client
++Cflags: -I${includedir}
+diff --git a/tools/abigail_check.sh b/tools/abigail_check.sh
+index 3652fa4..96c36e3 100755
+--- a/tools/abigail_check.sh
++++ b/tools/abigail_check.sh
+@@ -19,9 +19,9 @@ declare -A libtype=(\
+     ["mirplatforminputevdev"]="plugin" )
+ 
+ declare -A package_name=(\
+-    ["mirclientplatformmesa"]="mir-client-platform-mesa" \
+-    ["mirplatformgraphicsmesakms"]="mir-platform-graphics-mesa-kms" \
+-    ["mirplatforminputevdev"]="mir-platform-input-evdev" )
++    ["mirclientplatformmesa"]="mir1-client-platform-mesa" \
++    ["mirplatformgraphicsmesakms"]="mir1-platform-graphics-mesa-kms" \
++    ["mirplatforminputevdev"]="mir1-platform-input-evdev" )
+ 
+ declare -A libsoname=(\
+     ["mirclientplatformmesa"]="mir/client-platform/mesa" \
+diff --git a/tools/update_package_abis.sh b/tools/update_package_abis.sh
+index 2f9caf9..254f1ef 100755
+--- a/tools/update_package_abis.sh
++++ b/tools/update_package_abis.sh
+@@ -18,13 +18,13 @@ packages="\
+     libmir1protobuf:MIRPROTOBUF_ABI \
+     libmir1server:MIRSERVER_ABI \
+     libmir1cookie:MIRCOOKIE_ABI \
+-    mir-client-platform-mesa:MIR_CLIENT_PLATFORM_ABI \
+-    mir-platform-graphics-mesa-x:MIR_SERVER_GRAPHICS_PLATFORM_ABI \
+-    mir-platform-graphics-mesa-kms:MIR_SERVER_GRAPHICS_PLATFORM_ABI \
+-    mir-platform-graphics-eglstream-kms:MIR_SERVER_GRAPHICS_PLATFORM_ABI \
+-    mir-platform-input-evdev:MIR_SERVER_INPUT_PLATFORM_ABI\
++    mir1-client-platform-mesa:MIR_CLIENT_PLATFORM_ABI \
++    mir1-platform-graphics-mesa-x:MIR_SERVER_GRAPHICS_PLATFORM_ABI \
++    mir1-platform-graphics-mesa-kms:MIR_SERVER_GRAPHICS_PLATFORM_ABI \
++    mir1-platform-graphics-eglstream-kms:MIR_SERVER_GRAPHICS_PLATFORM_ABI \
++    mir1-platform-input-evdev:MIR_SERVER_INPUT_PLATFORM_ABI\
+     libmir1wayland:MIRWAYLAND_ABI\
+-    mir-platform-graphics-wayland:MIR_SERVER_GRAPHICS_PLATFORM_ABI"
++    mir1-platform-graphics-wayland:MIR_SERVER_GRAPHICS_PLATFORM_ABI"
+ 
+ package_name()
+ {

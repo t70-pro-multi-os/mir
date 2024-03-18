@@ -1,0 +1,3 @@
+usr/include/mir1test
+usr/lib/*/pkgconfig/mir1test.pc
+usr/lib/*/libmir1-test-assist.a

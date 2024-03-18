@@ -1,0 +1,3 @@
+usr/include/mir1al/miral/*
+usr/lib/*/pkgconfig/mir1al.pc
+usr/lib/*/libmir1al.so

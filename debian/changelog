@@ -1,4 +1,19 @@
-mir (1.8.2+ubports-0ubports1) UNRELEASED; urgency=medium
+mir1 (1.8.3-0ubports1) noble; urgency=medium
+
+  * New upstream version 1.8.3.
+  * debian/patches: remove already applied patch
+    - 1004_xlib-workaround.patch
+  * Differentiate from Mir 2 in Debian and Ubuntu
+    - Rename all libraries to have mir1 prefix
+    - Rename platform pkgs & install platforms & tools to /usr/lib/*/mir1
+    - Rename mir_wayland_generator to have mir1 prefix
+    - Rename mir-doc to mir1-doc
+    - update_package_abis: handle having Mir version in the middle of pkg name
+    - Rename other packages to have mir1- prefix
+
+ -- Ratchanan Srirattanamet <ratchanan@ubports.com>  Thu, 14 Mar 2024 04:24:09 +0700
+
+mir (1.8.2+ubports-0ubports1) focal; urgency=medium
 
   * Use github link as source, Debian dropped hosting source
   * debian/patches:
@@ -7,7 +22,7 @@ mir (1.8.2+ubports-0ubports1) UNRELEASED; urgency=medium
 
  -- Oren Klopfer <oren@taumoda.com>  Sun, 23 Jul 2023 17:08:19 -0500
 
-mir (1.8.2+dfsg-3~ubports1) UNRELEASED; urgency=medium
+mir (1.8.2+dfsg-3~ubports1) focal; urgency=medium
 
   * Sync with Debian unstable
 

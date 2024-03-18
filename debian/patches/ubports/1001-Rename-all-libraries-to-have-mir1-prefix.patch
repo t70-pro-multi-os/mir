@@ -1,0 +1,2227 @@
+From: Ratchanan Srirattanamet <ratchanan@ubports.com>
+Date: Wed, 13 Mar 2024 20:09:45 +0700
+Subject: Rename all libraries to have mir1 prefix
+
+Bug-UBports: https://gitlab.com/ubports/development/core/packaging/mir/-/issues/5
+---
+ CMakeLists.txt                                     | 14 ++++----
+ benchmarks/CMakeLists.txt                          |  2 +-
+ benchmarks/frame-uniformity/CMakeLists.txt         |  6 ++--
+ doc/dso_versioning_guide.md                        | 14 ++++----
+ doc/mainpage.md                                    |  8 ++---
+ examples/example-server-lib/CMakeLists.txt         |  2 +-
+ examples/mir_demo_server/CMakeLists.txt            |  4 +--
+ examples/miral-shell/spinner/CMakeLists.txt        |  2 +-
+ examples/miral-system-compositor/CMakeLists.txt    |  2 +-
+ examples/mirclient/CMakeLists.txt                  | 36 +++++++++----------
+ examples/mirclient/README                          |  6 ++--
+ playground/CMakeLists.txt                          |  2 +-
+ src/CMakeLists.txt                                 |  4 +--
+ src/client/CMakeLists.txt                          | 32 ++++++++---------
+ src/client/input/CMakeLists.txt                    |  2 +-
+ src/client/lttng/CMakeLists.txt                    |  2 +-
+ src/client/mir1client.pc.in                        | 12 +++++++
+ src/client/mir1clientcpp.pc.in                     |  7 ++++
+ src/client/mirclient.pc.in                         | 12 -------
+ src/client/mirclientcpp.pc.in                      |  7 ----
+ src/client/rpc/CMakeLists.txt                      |  2 +-
+ src/common/CMakeLists.txt                          | 22 ++++++------
+ src/common/mir1common.pc.in                        |  9 +++++
+ src/common/mircommon.pc.in                         |  9 -----
+ src/cookie/CMakeLists.txt                          | 16 ++++-----
+ src/cookie/mir1cookie.pc.in                        | 10 ++++++
+ src/cookie/mircookie.pc.in                         | 10 ------
+ src/core/CMakeLists.txt                            | 18 +++++-----
+ src/core/mir1core.pc.in                            | 10 ++++++
+ src/core/mircore.pc.in                             | 10 ------
+ src/miral/CMakeLists.txt                           | 40 +++++++++++-----------
+ src/miral/mir1al.pc.in                             |  9 +++++
+ src/miral/miral.pc.in                              |  9 -----
+ src/platform/CMakeLists.txt                        | 20 +++++------
+ src/platform/mir1platform.pc.in                    | 11 ++++++
+ src/platform/mirplatform.pc.in                     | 11 ------
+ src/platforms/CMakeLists.txt                       |  2 +-
+ src/platforms/eglstream-kms/server/CMakeLists.txt  |  2 +-
+ src/platforms/evdev/CMakeLists.txt                 |  2 +-
+ src/platforms/mesa/client/CMakeLists.txt           |  2 +-
+ src/platforms/mesa/mir-client-platform-mesa.pc.in  |  2 +-
+ src/platforms/mesa/server/kms/CMakeLists.txt       |  2 +-
+ src/platforms/mesa/server/x11/CMakeLists.txt       |  2 +-
+ src/platforms/rpi-dispmanx/CMakeLists.txt          |  2 +-
+ src/platforms/wayland/CMakeLists.txt               |  2 +-
+ src/protobuf/CMakeLists.txt                        |  8 ++---
+ src/renderer/CMakeLists.txt                        | 14 ++++----
+ src/renderer/mir1renderer.pc.in                    | 10 ++++++
+ src/renderer/mirrenderer.pc.in                     | 10 ------
+ src/renderers/gl/CMakeLists.txt                    | 10 +++---
+ src/renderers/gl/mir-renderer-gl-dev.pc.in         |  7 ----
+ src/renderers/gl/mir1-renderer-gl-dev.pc.in        |  7 ++++
+ src/server/CMakeLists.txt                          | 38 ++++++++++----------
+ src/server/frontend/CMakeLists.txt                 |  2 +-
+ src/server/frontend_wayland/CMakeLists.txt         |  2 +-
+ src/server/frontend_xwayland/CMakeLists.txt        |  2 +-
+ src/server/mir1server.pc.in                        | 12 +++++++
+ src/server/mirserver.pc.in                         | 12 -------
+ src/utils/CMakeLists.txt                           |  6 ++--
+ src/wayland/CMakeLists.txt                         | 24 ++++++-------
+ src/wayland/mir1wayland.pc.in                      | 10 ++++++
+ src/wayland/mirwayland.pc.in                       | 10 ------
+ tests/CMakeLists.txt                               | 26 +++++++-------
+ tests/acceptance-tests/CMakeLists.txt              |  6 ++--
+ tests/acceptance-tests/wayland/CMakeLists.txt      |  2 +-
+ tests/integration-tests/CMakeLists.txt             |  2 +-
+ .../integration-tests/graphics/mesa/CMakeLists.txt |  4 +--
+ tests/loader-tests/CMakeLists.txt                  |  8 ++---
+ tests/mir1test.pc.in                               | 10 ++++++
+ tests/mir_test/CMakeLists.txt                      |  2 +-
+ tests/mir_test_doubles/CMakeLists.txt              |  4 +--
+ tests/mir_test_framework/CMakeLists.txt            | 12 +++----
+ tests/miral/CMakeLists.txt                         |  6 ++--
+ tests/mirtest.pc.in                                | 10 ------
+ tests/performance-tests/CMakeLists.txt             |  4 +--
+ tests/platform_test_harness/CMakeLists.txt         |  4 +--
+ tests/privileged-tests/CMakeLists.txt              |  2 +-
+ .../test-clients/impolite-shutdown/CMakeLists.txt  |  2 +-
+ tests/test-clients/mir-stress/CMakeLists.txt       |  2 +-
+ tests/umock-acceptance-tests/CMakeLists.txt        |  2 +-
+ tests/unit-tests/CMakeLists.txt                    | 10 +++---
+ tools/abigail_check.sh                             | 20 +++++------
+ tools/process_doxygen_xml.py                       |  6 ++--
+ tools/update_package_abis.sh                       | 18 +++++-----
+ 84 files changed, 378 insertions(+), 378 deletions(-)
+ create mode 100644 src/client/mir1client.pc.in
+ create mode 100644 src/client/mir1clientcpp.pc.in
+ delete mode 100644 src/client/mirclient.pc.in
+ delete mode 100644 src/client/mirclientcpp.pc.in
+ create mode 100644 src/common/mir1common.pc.in
+ delete mode 100644 src/common/mircommon.pc.in
+ create mode 100644 src/cookie/mir1cookie.pc.in
+ delete mode 100644 src/cookie/mircookie.pc.in
+ create mode 100644 src/core/mir1core.pc.in
+ delete mode 100644 src/core/mircore.pc.in
+ create mode 100644 src/miral/mir1al.pc.in
+ delete mode 100644 src/miral/miral.pc.in
+ create mode 100644 src/platform/mir1platform.pc.in
+ delete mode 100644 src/platform/mirplatform.pc.in
+ create mode 100644 src/renderer/mir1renderer.pc.in
+ delete mode 100644 src/renderer/mirrenderer.pc.in
+ delete mode 100644 src/renderers/gl/mir-renderer-gl-dev.pc.in
+ create mode 100644 src/renderers/gl/mir1-renderer-gl-dev.pc.in
+ create mode 100644 src/server/mir1server.pc.in
+ delete mode 100644 src/server/mirserver.pc.in
+ create mode 100644 src/wayland/mir1wayland.pc.in
+ delete mode 100644 src/wayland/mirwayland.pc.in
+ create mode 100644 tests/mir1test.pc.in
+ delete mode 100644 tests/mirtest.pc.in
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 50289c0..bfa6199 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -421,7 +421,7 @@ if (MIR_ENABLE_TESTS)
+     COMMAND /bin/sh -c "cd ${PROJECT_SOURCE_DIR} && tools/update_package_abis.sh --check --verbose")
+ endif ()
+ 
+-enable_coverage_report(mirserver)
++enable_coverage_report(mir1server)
+ 
+ add_custom_target(ptest
+     COMMAND "${CMAKE_SOURCE_DIR}/tools/run_ctests.sh" "--cost-file" "${CMAKE_BINARY_DIR}/ptest_ctest_cost_data.txt" "sh ${CMAKE_BINARY_DIR}/discover_all_tests.sh" "--" "$$ARGS"
+@@ -429,12 +429,12 @@ add_custom_target(ptest
+ 
+ add_custom_target(release-checks)
+ 
+-mir_check_no_unreleased_symbols(mirclient release-checks)
+-mir_check_no_unreleased_symbols(mircommon release-checks)
+-mir_check_no_unreleased_symbols(mircookie release-checks)
+-mir_check_no_unreleased_symbols(mirplatform release-checks)
+-mir_check_no_unreleased_symbols(mirprotobuf release-checks)
+-mir_check_no_unreleased_symbols(mirserver release-checks)
++mir_check_no_unreleased_symbols(mir1client release-checks)
++mir_check_no_unreleased_symbols(mir1common release-checks)
++mir_check_no_unreleased_symbols(mir1cookie release-checks)
++mir_check_no_unreleased_symbols(mir1platform release-checks)
++mir_check_no_unreleased_symbols(mir1protobuf release-checks)
++mir_check_no_unreleased_symbols(mir1server release-checks)
+ 
+ if (TARGET doc)
+   add_custom_target(doc-show
+diff --git a/benchmarks/CMakeLists.txt b/benchmarks/CMakeLists.txt
+index 1f33300..1bd7317 100644
+--- a/benchmarks/CMakeLists.txt
++++ b/benchmarks/CMakeLists.txt
+@@ -22,7 +22,7 @@ add_executable(benchmark_multiplexing_dispatchable
+ )
+ 
+ target_link_libraries(benchmark_multiplexing_dispatchable
+-  mircommon
++  mir1common
+ )
+ 
+ # Configure the version in the setup.py
+diff --git a/benchmarks/frame-uniformity/CMakeLists.txt b/benchmarks/frame-uniformity/CMakeLists.txt
+index 664b833..fc696d8 100644
+--- a/benchmarks/frame-uniformity/CMakeLists.txt
++++ b/benchmarks/frame-uniformity/CMakeLists.txt
+@@ -25,9 +25,9 @@ mir_add_wrapped_executable(frame_uniformity_test_client NOINSTALL
+ )
+ 
+ target_link_libraries(frame_uniformity_test_client
+-  mirserver
+-  mirclient
+-  mirplatform
++  mir1server
++  mir1client
++  mir1platform
+ 
+   # needed for fake_event_hub_server_configuration.h (which relies on private APIs)
+   mir-test-framework-static
+diff --git a/doc/dso_versioning_guide.md b/doc/dso_versioning_guide.md
+index 4ae0888..ea6ae41 100644
+--- a/doc/dso_versioning_guide.md
++++ b/doc/dso_versioning_guide.md
+@@ -65,14 +65,14 @@ When using versioned symbols the linker adds an extra, special symbol containing
+ the version(s) exported from the library. Consumers of the library resolve this
+ on library load. For example:
+ 
+-    $ objdump -C -T lib/libmirclient.so
++    $ objdump -C -T lib/libmir1client.so
+     …
+     00000000002a2080  w   DO .data.rel.ro   0000000000000080  MIR_CLIENT_8 vtable for mir::client::DefaultConnectionConfiguration
+     0000000000000000 g    DO *ABS*  0000000000000000  MIR_CLIENT_8 MIR_CLIENT_8
+     0000000000030ed2 g    DF .text  0000000000000098  MIR_CLIENT_8 mir::client::DefaultConnectionConfiguration::the_rpc_report()
+     …
+ 
+-This shows the special `MIR_CLIENT_8` symbol of the current libmirclient, along
++This shows the special `MIR_CLIENT_8` symbol of the current libmir1client, along
+ with a versioned symbol in the read-only data segment (the vtable for
+ `mir::client::DefaultConnectionConfiguration`) and a versioned symbol in the
+ text segment (the implementation of
+@@ -165,13 +165,13 @@ This benefit is currently theoretical, as there seems to be a Protobuf singleton
+ that aborts if we try this. But should that be resolved, it's theoretically
+ possible and of some benefit...
+ 
+-This situation will come about - the Qtmir plugin links to libmirclient and also
+-libEGL, and libEGL will link to libmirclient itself. There is no guarantee that
++This situation will come about - the Qtmir plugin links to libmir1client and also
++libEGL, and libEGL will link to libmir1client itself. There is no guarantee that
+ Qtmir and libEGL will link to the same SONAME, and so a process can end up
+-trying to load both `libmirclient.so.8` and `libmirclient.so.9` into its address
++trying to load both `libmir1client.so.8` and `libmir1client.so.9` into its address
+ space. Without symbol versioning this is potentially broken - there's no
+-mechanism for libEGL to only resolve symbols from `libmirclient.so.8` and Qtmir
+-to only resolve symbols from `libmirclient.so.9`, so in cases where symbols have
++mechanism for libEGL to only resolve symbols from `libmir1client.so.8` and Qtmir
++to only resolve symbols from `libmir1client.so.9`, so in cases where symbols have
+ changed use of those symbols will break.
+ 
+ By versioning the symbols we ensure that code always gets exactly the symbol
+diff --git a/doc/mainpage.md b/doc/mainpage.md
+index bc9d56e..367d3ba 100644
+--- a/doc/mainpage.md
++++ b/doc/mainpage.md
+@@ -15,14 +15,14 @@ ranging from Linux desktop to mobile and IoT devices powered by Ubuntu.
+ Using Mir for server development
+ --------------------------------
+ 
+-Install the headers and libraries for using libmiral in development:
++Install the headers and libraries for using libmir1al in development:
+ 
+-    sudo apt install libmiral-dev
++    sudo apt install libmir1al-dev
+ 
+-A `miral.pc` file is provided for use with `pkg-config` or other tools. For
++A `mir1al.pc` file is provided for use with `pkg-config` or other tools. For
+ example: 
+ 
+-    pkg-config --cflags miral
++    pkg-config --cflags mir1al
+ 
+ The server API is introduced here: \ref introducing_the_miral_api
+ 
+diff --git a/examples/example-server-lib/CMakeLists.txt b/examples/example-server-lib/CMakeLists.txt
+index 81e408a..081b3c8 100644
+--- a/examples/example-server-lib/CMakeLists.txt
++++ b/examples/example-server-lib/CMakeLists.txt
+@@ -18,4 +18,4 @@ target_include_directories(example-shell-lib
+     PRIVATE
+         ${FREETYPE_INCLUDE_DIRS}
+ )
+-target_link_libraries(example-shell-lib PUBLIC miral PRIVATE ${WAYLAND_CLIENT_LIBRARIES} ${FREETYPE_LIBRARIES})
++target_link_libraries(example-shell-lib PUBLIC mir1al PRIVATE ${WAYLAND_CLIENT_LIBRARIES} ${FREETYPE_LIBRARIES})
+diff --git a/examples/mir_demo_server/CMakeLists.txt b/examples/mir_demo_server/CMakeLists.txt
+index 2361b1b..6b8acf8 100644
+--- a/examples/mir_demo_server/CMakeLists.txt
++++ b/examples/mir_demo_server/CMakeLists.txt
+@@ -9,8 +9,8 @@ add_library(exampleserverconfig STATIC
+ )
+ 
+ target_link_libraries(exampleserverconfig
+-  mirserver
+-  mirwayland
++  mir1server
++  mir1wayland
+ )
+ 
+ include_directories(
+diff --git a/examples/miral-shell/spinner/CMakeLists.txt b/examples/miral-shell/spinner/CMakeLists.txt
+index 5213ac8..06e3673 100644
+--- a/examples/miral-shell/spinner/CMakeLists.txt
++++ b/examples/miral-shell/spinner/CMakeLists.txt
+@@ -68,7 +68,7 @@ pkg_check_modules(WAYLAND_EGL REQUIRED wayland-egl)
+ 
+ target_link_libraries(miral-spinner
+   example-shell-lib
+-  mirclientcpp
++  mir1clientcpp
+   EGL
+   ${WAYLAND_EGL_LDFLAGS} ${WAYLAND_EGL_LIBRARIES}
+   ${GLIB_LDFLAGS}
+diff --git a/examples/miral-system-compositor/CMakeLists.txt b/examples/miral-system-compositor/CMakeLists.txt
+index 8cc7f56..5a9d253 100644
+--- a/examples/miral-system-compositor/CMakeLists.txt
++++ b/examples/miral-system-compositor/CMakeLists.txt
+@@ -7,4 +7,4 @@ target_include_directories(miral-system-compositor
+     ${PROJECT_SOURCE_DIR}/include/client
+ )
+ 
+-target_link_libraries(miral-system-compositor miral)
++target_link_libraries(miral-system-compositor mir1al)
+diff --git a/examples/mirclient/CMakeLists.txt b/examples/mirclient/CMakeLists.txt
+index 5731234..c9665f2 100644
+--- a/examples/mirclient/CMakeLists.txt
++++ b/examples/mirclient/CMakeLists.txt
+@@ -8,32 +8,32 @@ add_library(mirdraw STATIC graphics_utils.cpp graphics.h)
+ target_include_directories(mirdraw PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ 
+ mir_add_wrapped_executable(mir_demo_client_basic basic.c)
+-target_link_libraries     (mir_demo_client_basic mirclient ${Boost_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
++target_link_libraries     (mir_demo_client_basic mir1client ${Boost_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+ 
+ mir_add_wrapped_executable(mir_demo_client_release_at_exit release_at_exit.c)
+-target_link_libraries     (mir_demo_client_release_at_exit mirclient)
++target_link_libraries     (mir_demo_client_release_at_exit mir1client)
+ 
+ mir_add_wrapped_executable(mir_demo_client_multiwin multiwin.c)
+-target_link_libraries     (mir_demo_client_multiwin mirclient)
++target_link_libraries     (mir_demo_client_multiwin mir1client)
+ 
+ mir_add_wrapped_executable(mir_demo_client_fingerpaint fingerpaint.c)
+-target_link_libraries     (mir_demo_client_fingerpaint mirclient)
++target_link_libraries     (mir_demo_client_fingerpaint mir1client)
+ 
+ mir_add_wrapped_executable(mir_demo_client_progressbar progressbar.c)
+-target_link_libraries     (mir_demo_client_progressbar mirclient)
++target_link_libraries     (mir_demo_client_progressbar mir1client)
+ 
+ mir_add_wrapped_executable(mir_demo_client_flicker flicker.c)
+-target_link_libraries     (mir_demo_client_flicker mirclient ${Boost_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
++target_link_libraries     (mir_demo_client_flicker mir1client ${Boost_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+ 
+ mir_add_wrapped_executable(mir_demo_client_prompt_session prompt_session.c)
+-target_link_libraries     (mir_demo_client_prompt_session mirclient)
++target_link_libraries     (mir_demo_client_prompt_session mir1client)
+ 
+ if (MIR_ENABLE_TESTS)
+   add_executable(mir_symbol_test
+       uses_non_client_symbol.cpp
+   )
+   target_link_libraries(mir_symbol_test
+-      mirclient
++      mir1client
+   )
+ 
+   # Regression tests for LP: #1415321
+@@ -44,7 +44,7 @@ if (MIR_ENABLE_TESTS)
+   )
+ 
+   # Test our testcase...
+-  mir_add_test(NAME Client-using-symbols-from-mircommon-fails-check
++  mir_add_test(NAME Client-using-symbols-from-mir1common-fails-check
+     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+     COMMAND /bin/sh -c "(objdump -T mir_symbol_test | grep *UND* | grep mir | grep -v MIR_CLIENT)"
+   )
+@@ -54,21 +54,21 @@ if (MIR_ENABLE_TESTS)
+     # To see reasons for failure:  ctest -V -R Clients-only-use-client-ABI
+     mir_add_test(NAME Clients-only-use-client-ABI
+       WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+-      COMMAND /bin/sh -c "!(objdump -p mir_demo_client*  | grep NEEDED | grep libmir | grep -v libmirclient)"
++      COMMAND /bin/sh -c "!(objdump -p mir_demo_client*  | grep NEEDED | grep libmir | grep -v libmir1client)"
+     )
+     # Again, test the testcase...
+-    mir_add_test(NAME Client-using-ABI-from-mircommon-fails-check
++    mir_add_test(NAME Client-using-ABI-from-mir1common-fails-check
+       WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+-      COMMAND /bin/sh -c "(objdump -p mir_symbol_test | grep NEEDED | grep libmir | grep -v libmirclient)"
++      COMMAND /bin/sh -c "(objdump -p mir_symbol_test | grep NEEDED | grep libmir | grep -v libmir1client)"
+     )
+   endif ()
+ endif ()
+ 
+ mir_add_wrapped_executable(mir_demo_client_prerendered_frames prerendered_frames.c)
+-target_link_libraries     (mir_demo_client_prerendered_frames mirclient m)
++target_link_libraries     (mir_demo_client_prerendered_frames mir1client m)
+ 
+ mir_add_wrapped_executable(mir_demo_client_chain_jumping_buffers chain_jumping_buffers.c)
+-target_link_libraries     (mir_demo_client_chain_jumping_buffers mirclient)
++target_link_libraries     (mir_demo_client_chain_jumping_buffers mir1client)
+ 
+ include_directories(${MIR_GENERATED_INCLUDE_DIRECTORIES})
+ 
+@@ -76,7 +76,7 @@ mir_add_wrapped_executable(mir_demo_client_wayland wayland_client.c)
+ target_link_libraries     (mir_demo_client_wayland ${WAYLAND_CLIENT_LDFLAGS} ${WAYLAND_CLIENT_LIBRARIES})
+ 
+ mir_add_wrapped_executable(mir_demo_client_screencast screencast.cpp)
+-target_link_libraries     (mir_demo_client_screencast mirclient)
++target_link_libraries     (mir_demo_client_screencast mir1client)
+ 
+ 
+ # The remaining examples are dependent on Mir EGL being supported.
+@@ -90,7 +90,7 @@ if (MIR_EGL_SUPPORTED)
+   target_include_directories(eglapp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ 
+   target_link_libraries(eglapp
+-    mirclient
++    mir1client
+     ${EGL_LIBRARIES}
+     ${GLESv2_LIBRARIES}
+   )
+@@ -148,9 +148,9 @@ if (MIR_EGL_SUPPORTED)
+   target_link_libraries     (mir_demo_client_scroll eglapp mirdraw ${GLESv2_LIBRARIES})
+ 
+   mir_add_wrapped_executable(mir_demo_client_multistream multi_stream.cpp)
+-  target_link_libraries     (mir_demo_client_multistream mirclient eglapp ${Boost_LIBRARIES})
++  target_link_libraries     (mir_demo_client_multistream mir1client eglapp ${Boost_LIBRARIES})
+ 
+   mir_add_wrapped_executable(mir_demo_client_render_surface render_surface.cpp)
+-  target_link_libraries     (mir_demo_client_render_surface mirclient eglapp)
++  target_link_libraries     (mir_demo_client_render_surface mir1client eglapp)
+ 
+ endif() # MIR_EGL_SUPPORTED
+diff --git a/examples/mirclient/README b/examples/mirclient/README
+index 49088af..6045380 100644
+--- a/examples/mirclient/README
++++ b/examples/mirclient/README
+@@ -1,5 +1,5 @@
+-examples for mir clients. you should have package 'libmirclient-dev' installed
++examples for mir clients. you should have package 'libmir1client-dev' installed
+ 
+ you can compile with a command like:
+-    g++ -std=c++0x -o mir_demo_client_scroll `pkg-config --libs --cflags mirclient` demo_client_scroll.cpp graphics_utils.cpp
+-    gcc -o mir_demo_client_flicker `pkg-config --libs --cflags mirclient` demo_client_flicker.c
++    g++ -std=c++0x -o mir_demo_client_scroll `pkg-config --libs --cflags mir1client` demo_client_scroll.cpp graphics_utils.cpp
++    gcc -o mir_demo_client_flicker `pkg-config --libs --cflags mir1client` demo_client_flicker.c
+diff --git a/playground/CMakeLists.txt b/playground/CMakeLists.txt
+index e92c9cb..fa6b897 100644
+--- a/playground/CMakeLists.txt
++++ b/playground/CMakeLists.txt
+@@ -9,7 +9,7 @@ mir_add_wrapped_executable(mir_demo_client_egldiamond_render_surface
+ )
+ 
+ target_link_libraries(mir_demo_client_egldiamond_render_surface
+-    mirclient
++    mir1client
+     ${EGL_LIBRARIES}
+     ${GLESv2_LIBRARIES}
+ )
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index fc815ea..3b02986 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-# We need MIRPLATFORM_ABI in both libmirplatform and the platform implementations.
++# We need MIRPLATFORM_ABI in both libmir1platform and the platform implementations.
+ set(MIRPLATFORM_ABI 18)
+ 
+ set(MIRAL_VERSION_MAJOR 2)
+@@ -9,7 +9,7 @@ set(MIRAL_VERSION ${MIRAL_VERSION_MAJOR}.${MIRAL_VERSION_MINOR}.${MIRAL_VERSION_
+ # Add the cookie implementation before exposing any APIs
+ add_subdirectory(cookie/)
+ 
+-# We need MIR_CLIENT_PLATFORM_PATH in both libmirclient and the platform
++# We need MIR_CLIENT_PLATFORM_PATH in both libmir1client and the platform
+ # implementations
+ set(MIR_CLIENT_PLATFORM_PATH
+   ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/mir/client-platform
+diff --git a/src/client/CMakeLists.txt b/src/client/CMakeLists.txt
+index 9ee857b..eeea6cc 100644
+--- a/src/client/CMakeLists.txt
++++ b/src/client/CMakeLists.txt
+@@ -6,13 +6,13 @@ set(LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+ set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include")
+ 
+ configure_file(
+-  ${CMAKE_CURRENT_SOURCE_DIR}/mirclient.pc.in
+-  ${CMAKE_CURRENT_BINARY_DIR}/mirclient.pc
++  ${CMAKE_CURRENT_SOURCE_DIR}/mir1client.pc.in
++  ${CMAKE_CURRENT_BINARY_DIR}/mir1client.pc
+   @ONLY
+ )
+ 
+-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/mirclientcpp.pc.in
+-  ${CMAKE_CURRENT_BINARY_DIR}/mirclientcpp.pc
++configure_file(${CMAKE_CURRENT_SOURCE_DIR}/mir1clientcpp.pc.in
++  ${CMAKE_CURRENT_BINARY_DIR}/mir1clientcpp.pc
+   @ONLY
+ )
+ 
+@@ -39,7 +39,7 @@ add_definitions(-DCLIENT_PLATFORM_VERSION="${MIR_CLIENT_PLATFORM_VERSION}")
+ add_definitions(-DMIR_LOG_COMPONENT_FALLBACK="mirclient")
+ 
+ set(MIR_CLIENT_SOURCES)
+-set(MIR_CLIENT_REFERENCES mircommon)
++set(MIR_CLIENT_REFERENCES mir1common)
+ 
+ add_subdirectory(rpc/)
+ add_subdirectory(lttng/)
+@@ -117,12 +117,12 @@ add_library(mirclientobjects OBJECT
+ 
+ # Ensure protobuf C++ headers have been produced before
+ # trying to compile mirclientobjects
+-add_dependencies(mirclientobjects mirprotobuf)
++add_dependencies(mirclientobjects mir1protobuf)
+ add_dependencies(mirclientobjects mircapnproto)
+ 
+-add_library(mirclient SHARED $<TARGET_OBJECTS:mirclientobjects> $<TARGET_OBJECTS:mirsharedinput> $<TARGET_OBJECTS:mirclientrpc>)
++add_library(mir1client SHARED $<TARGET_OBJECTS:mirclientobjects> $<TARGET_OBJECTS:mirsharedinput> $<TARGET_OBJECTS:mirclientrpc>)
+ 
+-set_target_properties(mirclient
++set_target_properties(mir1client
+ 
+   PROPERTIES
+   SOVERSION ${MIRCLIENT_ABI}
+@@ -131,14 +131,14 @@ set_target_properties(mirclient
+ )
+ 
+ set(LINKS
+-  mircommon
+-  mirprotobuf
+-  mircookie
++  mir1common
++  mir1protobuf
++  mir1cookie
+ 
+   ${XKBCOMMON_LIBRARIES}
+ )
+ 
+-target_link_libraries(mirclient
++target_link_libraries(mir1client
+   LINK_PRIVATE
+   mirclientlttng-static
+   LINK_PUBLIC
+@@ -147,19 +147,19 @@ target_link_libraries(mirclient
+ )
+ 
+ install(
+-  TARGETS mirclient
++  TARGETS mir1client
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+ install(
+   DIRECTORY ${CMAKE_SOURCE_DIR}/include/client/mir_toolkit
+             ${CMAKE_SOURCE_DIR}/include/client/mir
+-  DESTINATION "include/mirclient"
++  DESTINATION "include/mir1client"
+ )
+ 
+ install(
+-  FILES ${CMAKE_CURRENT_BINARY_DIR}/mirclient.pc
+-        ${CMAKE_CURRENT_BINARY_DIR}/mirclientcpp.pc
++  FILES ${CMAKE_CURRENT_BINARY_DIR}/mir1client.pc
++        ${CMAKE_CURRENT_BINARY_DIR}/mir1clientcpp.pc
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+ )
+ 
+diff --git a/src/client/input/CMakeLists.txt b/src/client/input/CMakeLists.txt
+index dff6cfc..884f347 100644
+--- a/src/client/input/CMakeLists.txt
++++ b/src/client/input/CMakeLists.txt
+@@ -20,7 +20,7 @@ add_library(mirsharedinput OBJECT
+   input_devices.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/xkb_mapper.cpp
+ )
+-add_dependencies(mirsharedinput mirprotobuf mircapnproto)
++add_dependencies(mirsharedinput mir1protobuf mircapnproto)
+ 
+ list(APPEND MIR_CLIENT_REFERENCES ${XKBCOMMON_LIBRARIES})
+ 
+diff --git a/src/client/lttng/CMakeLists.txt b/src/client/lttng/CMakeLists.txt
+index 0c3d14e..8e7e6bd 100644
+--- a/src/client/lttng/CMakeLists.txt
++++ b/src/client/lttng/CMakeLists.txt
+@@ -38,7 +38,7 @@ target_link_libraries(
+   -ldl
+ )
+ 
+-add_dependencies(mirclientlttng-static mirprotobuf)
++add_dependencies(mirclientlttng-static mir1protobuf)
+ 
+ target_link_libraries(
+   mirclientlttng
+diff --git a/src/client/mir1client.pc.in b/src/client/mir1client.pc.in
+new file mode 100644
+index 0000000..3e31f08
+--- /dev/null
++++ b/src/client/mir1client.pc.in
+@@ -0,0 +1,12 @@
++prefix=@PREFIX@
++exec_prefix=@EXEC_PREFIX@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@/mir1client
++
++Name: mir1client
++Description: Mir client library
++Version: @MIR_VERSION@
++Requires: mir1core
++Requires.private: protobuf-lite >= 2.4.1, mir1cookie, xkbcommon
++Libs: -L${libdir} -lmir1client
++Cflags: -I${includedir}
+diff --git a/src/client/mir1clientcpp.pc.in b/src/client/mir1clientcpp.pc.in
+new file mode 100644
+index 0000000..03cc6eb
+--- /dev/null
++++ b/src/client/mir1clientcpp.pc.in
+@@ -0,0 +1,7 @@
++includedir=@INCLUDEDIR@/mir1client
++
++Name: mir1clientcpp
++Description: C++ wrapper for mir1client
++Version: @MIRAL_VERSION@
++Requires: mir1client
++Cflags: -I${includedir}
+diff --git a/src/client/mirclient.pc.in b/src/client/mirclient.pc.in
+deleted file mode 100644
+index 3ad6fd6..0000000
+--- a/src/client/mirclient.pc.in
++++ /dev/null
+@@ -1,12 +0,0 @@
+-prefix=@PREFIX@
+-exec_prefix=@EXEC_PREFIX@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@/mirclient
+-
+-Name: mirclient
+-Description: Mir client library
+-Version: @MIR_VERSION@
+-Requires: mircore
+-Requires.private: protobuf-lite >= 2.4.1, mircookie, xkbcommon
+-Libs: -L${libdir} -lmirclient
+-Cflags: -I${includedir}
+diff --git a/src/client/mirclientcpp.pc.in b/src/client/mirclientcpp.pc.in
+deleted file mode 100644
+index 3646208..0000000
+--- a/src/client/mirclientcpp.pc.in
++++ /dev/null
+@@ -1,7 +0,0 @@
+-includedir=@INCLUDEDIR@/mirclient
+-
+-Name: mirclientcpp
+-Description: C++ wrapper for mirclient
+-Version: @MIRAL_VERSION@
+-Requires: mirclient
+-Cflags: -I${includedir}
+diff --git a/src/client/rpc/CMakeLists.txt b/src/client/rpc/CMakeLists.txt
+index 509ed5e..f84f650 100644
+--- a/src/client/rpc/CMakeLists.txt
++++ b/src/client/rpc/CMakeLists.txt
+@@ -9,4 +9,4 @@ add_library(mirclientrpc OBJECT
+   mir_display_server_debug.cpp
+ )
+ 
+-add_dependencies(mirclientrpc mirprotobuf)
++add_dependencies(mirclientrpc mir1protobuf)
+diff --git a/src/common/CMakeLists.txt b/src/common/CMakeLists.txt
+index f208a50..ed3d8be 100644
+--- a/src/common/CMakeLists.txt
++++ b/src/common/CMakeLists.txt
+@@ -30,7 +30,7 @@ list(APPEND MIR_COMMON_SOURCES
+ set(PREFIX "${CMAKE_INSTALL_PREFIX}")
+ set(EXEC_PREFIX "${CMAKE_INSTALL_PREFIX}")
+ set(LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+-set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mircommon")
++set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1common")
+ 
+ set(
+   MIR_GENERATED_INCLUDE_DIRECTORIES
+@@ -41,7 +41,7 @@ set(
+ set(MIRCOMMON_ABI 7)
+ set(symbol_map ${CMAKE_CURRENT_SOURCE_DIR}/symbols.map)
+ 
+-add_library(mircommon SHARED
++add_library(mir1common SHARED
+   input/mir_input_config.cpp
+   input/mir_input_config_serialization.cpp
+   input/mir_touchpad_config.cpp
+@@ -57,15 +57,15 @@ add_library(mircommon SHARED
+   ${MIR_COMMON_SOURCES}
+ )
+ 
+-target_link_libraries(mircommon
++target_link_libraries(mir1common
+   mircapnproto
+-  mircore
++  mir1core
+   ${MIR_COMMON_REFERENCES}
+ )
+ 
+-add_dependencies(mircommon mircapnproto)
++add_dependencies(mir1common mircapnproto)
+ 
+-set_target_properties(mircommon
++set_target_properties(mir1common
+ 
+   PROPERTIES
+   SOVERSION ${MIRCOMMON_ABI}
+@@ -73,18 +73,18 @@ set_target_properties(mircommon
+   LINK_DEPENDS ${symbol_map}
+ )
+ 
+-install(TARGETS mircommon LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(TARGETS mir1common LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+ install(
+   DIRECTORY ${CMAKE_SOURCE_DIR}/include/common/mir
+-  DESTINATION "include/mircommon"
++  DESTINATION "include/mir1common"
+ )
+ 
+ set(LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+ set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include")
+ 
+-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/mircommon.pc.in
+-    ${CMAKE_CURRENT_BINARY_DIR}/mircommon.pc
++configure_file(${CMAKE_CURRENT_SOURCE_DIR}/mir1common.pc.in
++    ${CMAKE_CURRENT_BINARY_DIR}/mir1common.pc
+     @ONLY
+ )
+-install(FILES       ${CMAKE_CURRENT_BINARY_DIR}/mircommon.pc    DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
++install(FILES       ${CMAKE_CURRENT_BINARY_DIR}/mir1common.pc    DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
+diff --git a/src/common/mir1common.pc.in b/src/common/mir1common.pc.in
+new file mode 100644
+index 0000000..b8576d5
+--- /dev/null
++++ b/src/common/mir1common.pc.in
+@@ -0,0 +1,9 @@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@/mir1common
++
++Name: mir1common
++Description: Mir server library
++Version: @MIR_VERSION@
++Requires: mir1core
++Libs: -L${libdir} -lmir1common
++Cflags: -I${includedir}
+diff --git a/src/common/mircommon.pc.in b/src/common/mircommon.pc.in
+deleted file mode 100644
+index 611387e..0000000
+--- a/src/common/mircommon.pc.in
++++ /dev/null
+@@ -1,9 +0,0 @@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@/mircommon
+-
+-Name: mircommon
+-Description: Mir server library
+-Version: @MIR_VERSION@
+-Requires: mircore
+-Libs: -L${libdir} -lmircommon
+-Cflags: -I${includedir}
+diff --git a/src/cookie/CMakeLists.txt b/src/cookie/CMakeLists.txt
+index 9a36ac4..77619e4 100644
+--- a/src/cookie/CMakeLists.txt
++++ b/src/cookie/CMakeLists.txt
+@@ -6,8 +6,8 @@ set(LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+ set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include")
+ 
+ configure_file(
+-  ${CMAKE_CURRENT_SOURCE_DIR}/mircookie.pc.in
+-  ${CMAKE_CURRENT_BINARY_DIR}/mircookie.pc
++  ${CMAKE_CURRENT_SOURCE_DIR}/mir1cookie.pc.in
++  ${CMAKE_CURRENT_BINARY_DIR}/mir1cookie.pc
+   @ONLY
+ )
+ 
+@@ -20,34 +20,34 @@ include_directories(
+ set(MIRCOOKIE_ABI 2)
+ set(symbol_map ${CMAKE_SOURCE_DIR}/src/cookie/symbols.map)
+ 
+-add_library(mircookie SHARED
++add_library(mir1cookie SHARED
+   authority.cpp
+   const_memcmp.cpp
+   hmac_cookie.cpp
+ )
+ 
+-set_target_properties(mircookie
++set_target_properties(mir1cookie
+   PROPERTIES
+   SOVERSION ${MIRCOOKIE_ABI}
+   LINK_FLAGS "-Wl,--exclude-libs=ALL -Wl,--version-script,${symbol_map}"
+   LINK_DEPENDS ${symbol_map}
+ )
+ 
+-target_link_libraries(mircookie
++target_link_libraries(mir1cookie
+   ${NETTLE_LDFLAGS} ${NETTLE_LIBS}
+ )
+ 
+ install(
+-  TARGETS mircookie
++  TARGETS mir1cookie
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+ install(
+   DIRECTORY ${CMAKE_SOURCE_DIR}/include/cookie/mir
+-  DESTINATION "include/mircookie"
++  DESTINATION "include/mir1cookie"
+ )
+ 
+ install(
+-  FILES ${CMAKE_CURRENT_BINARY_DIR}/mircookie.pc
++  FILES ${CMAKE_CURRENT_BINARY_DIR}/mir1cookie.pc
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+ )
+diff --git a/src/cookie/mir1cookie.pc.in b/src/cookie/mir1cookie.pc.in
+new file mode 100644
+index 0000000..4880818
+--- /dev/null
++++ b/src/cookie/mir1cookie.pc.in
+@@ -0,0 +1,10 @@
++prefix=@PREFIX@
++exec_prefix=@EXEC_PREFIX@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@/mir1cookie
++
++Name: mir1cookie
++Description: Mir client library
++Version: @MIR_VERSION@
++Libs: -L${libdir} -lmir1cookie
++Cflags: -I${includedir}
+diff --git a/src/cookie/mircookie.pc.in b/src/cookie/mircookie.pc.in
+deleted file mode 100644
+index 4c2c474..0000000
+--- a/src/cookie/mircookie.pc.in
++++ /dev/null
+@@ -1,10 +0,0 @@
+-prefix=@PREFIX@
+-exec_prefix=@EXEC_PREFIX@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@/mircookie
+-
+-Name: mircookie
+-Description: Mir client library
+-Version: @MIR_VERSION@
+-Libs: -L${libdir} -lmircookie
+-Cflags: -I${includedir}
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index 2ef01ce..643679d 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -1,9 +1,9 @@
+ set(MIRCORE_ABI 1)
+ 
+-# We don't need libmircore to have an unused dependency on libpthread
++# We don't need libmir1core to have an unused dependency on libpthread
+ string (REPLACE " -pthread " " " CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS})
+ 
+-add_library(mircore SHARED
++add_library(mir1core SHARED
+     anonymous_shm_file.cpp
+     fatal.cpp
+     fd.cpp
+@@ -31,14 +31,14 @@ add_library(mircore SHARED
+ )
+ 
+ target_link_libraries(
+-  mircore
++  mir1core
+ 
+   ${Boost_SYSTEM_LIBRARY}
+ )
+ 
+ set(symbol_map ${CMAKE_CURRENT_SOURCE_DIR}/symbols.map)
+ 
+-set_target_properties(mircore
++set_target_properties(mir1core
+     PROPERTIES
+     SOVERSION ${MIRCORE_ABI}
+     LINK_FLAGS "-Wl,--exclude-libs=ALL -Wl,--version-script,${symbol_map}"
+@@ -51,19 +51,19 @@ set(LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+ set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include")
+ 
+ configure_file(
+-    ${CMAKE_CURRENT_SOURCE_DIR}/mircore.pc.in
+-    ${CMAKE_CURRENT_BINARY_DIR}/mircore.pc
++    ${CMAKE_CURRENT_SOURCE_DIR}/mir1core.pc.in
++    ${CMAKE_CURRENT_BINARY_DIR}/mir1core.pc
+     @ONLY
+ )
+ 
+-install(TARGETS mircore LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(TARGETS mir1core LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+ install(
+     DIRECTORY ${CMAKE_SOURCE_DIR}/include/core/mir ${CMAKE_SOURCE_DIR}/include/core/mir_toolkit
+-    DESTINATION "include/mircore"
++    DESTINATION "include/mir1core"
+ )
+ 
+ install(
+-    FILES ${CMAKE_CURRENT_BINARY_DIR}/mircore.pc
++    FILES ${CMAKE_CURRENT_BINARY_DIR}/mir1core.pc
+     DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+ )
+diff --git a/src/core/mir1core.pc.in b/src/core/mir1core.pc.in
+new file mode 100644
+index 0000000..bc53b74
+--- /dev/null
++++ b/src/core/mir1core.pc.in
+@@ -0,0 +1,10 @@
++prefix=@PREFIX@
++exec_prefix=@EXEC_PREFIX@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@/mir1core
++
++Name: mir1core
++Description: Mir core library
++Version: @MIR_VERSION@
++Libs: -L${libdir} -lmir1core
++Cflags: -I${includedir}
+diff --git a/src/core/mircore.pc.in b/src/core/mircore.pc.in
+deleted file mode 100644
+index 8e1c614..0000000
+--- a/src/core/mircore.pc.in
++++ /dev/null
+@@ -1,10 +0,0 @@
+-prefix=@PREFIX@
+-exec_prefix=@EXEC_PREFIX@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@/mircore
+-
+-Name: mircore
+-Description: Mir core library
+-Version: @MIR_VERSION@
+-Libs: -L${libdir} -lmircore
+-Cflags: -I${includedir}
+diff --git a/src/miral/CMakeLists.txt b/src/miral/CMakeLists.txt
+index 4ba7061..3bbc0bb 100644
+--- a/src/miral/CMakeLists.txt
++++ b/src/miral/CMakeLists.txt
+@@ -11,11 +11,11 @@ set(miral_include ${PROJECT_SOURCE_DIR}/include/miral)
+ 
+ pkg_check_modules(YAML REQUIRED yaml-cpp)
+ 
+-add_library(mirclientcpp INTERFACE)
++add_library(mir1clientcpp INTERFACE)
+ 
+ add_definitions(-DMIR_LOG_COMPONENT_FALLBACK="miral")
+ 
+-add_library(miral-internal STATIC
++add_library(mir1al-internal STATIC
+     active_outputs.cpp                  active_outputs.h
+     basic_window_manager.cpp            basic_window_manager.h window_manager_tools_implementation.h
+     coordinate_translator.cpp           coordinate_translator.h
+@@ -31,12 +31,12 @@ add_library(miral-internal STATIC
+ )
+ 
+ # Already implied by the linker's symbol version script, but can avoid accidents
+-set_target_properties(miral-internal
++set_target_properties(mir1al-internal
+     PROPERTIES COMPILE_FLAGS "${CMAKE_CXXFLAGS}  -fvisibility=hidden")
+ 
+ set_source_files_properties(xcursor.c PROPERTIES COMPILE_DEFINITIONS _GNU_SOURCE)
+ 
+-add_library(miral SHARED
++add_library(mir1al SHARED
+     add_init_callback.cpp               ${miral_include}/miral/add_init_callback.h
+     application.cpp                     ${miral_include}/miral/application.h
+     application_authorizer.cpp          ${miral_include}/miral/application_authorizer.h
+@@ -81,37 +81,37 @@ if(HAS_W_NO_ATTRIBUTE_ALIAS)
+             PROPERTIES COMPILE_FLAGS "${CMAKE_CXXFLAGS} -Wno-attribute-alias")
+ endif()
+ 
+-target_include_directories(mirclientcpp
++target_include_directories(mir1clientcpp
+     INTERFACE "${miral_include}" ${MIRCLIENT_INCLUDE_DIRS}
+ )
+ 
+-target_include_directories(miral-internal
++target_include_directories(mir1al-internal
+     PRIVATE "${miral_include}" ${MIRCLIENT_INCLUDE_DIRS}
+     PRIVATE ${MIRSERVER_INCLUDE_DIRS}
+ )
+ 
+-target_link_libraries(miral-internal
++target_link_libraries(mir1al-internal
+     PRIVATE
+-        mirserver
++        mir1server
+         ${WAYLAND_CLIENT_LDFLAGS} ${WAYLAND_CLIENT_LIBRARIES}
+         ${YAML_LIBRARIES}
+ )
+ 
+-target_include_directories(miral
++target_include_directories(mir1al
+     PUBLIC  "${miral_include}" ${MIRCLIENT_INCLUDE_DIRS}
+     PRIVATE ${MIRSERVER_INCLUDE_DIRS}
+ )
+ 
+-target_link_libraries(miral
++target_link_libraries(mir1al
+     PUBLIC
+-        mirclient
+-        mircommon
++        mir1client
++        mir1common
+     PRIVATE
+-        miral-internal
+-        mirserver
++        mir1al-internal
++        mir1server
+ )
+ 
+-set_target_properties(miral
++set_target_properties(mir1al
+         PROPERTIES
+         SOVERSION ${MIRAL_ABI}
+         LINK_FLAGS "-Wl,--exclude-libs=ALL -Wl,--version-script,${symbol_map}"
+@@ -121,8 +121,8 @@ set_target_properties(miral
+ set(LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+ set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include")
+ 
+-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/miral.pc.in
+-    ${CMAKE_CURRENT_BINARY_DIR}/miral.pc
++configure_file(${CMAKE_CURRENT_SOURCE_DIR}/mir1al.pc.in
++    ${CMAKE_CURRENT_BINARY_DIR}/mir1al.pc
+     @ONLY
+ )
+ 
+@@ -137,6 +137,6 @@ if(TARGET doc)
+             DEPENDS doc)
+ endif()
+ 
+-install(TARGETS     miral                           LIBRARY DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}")
+-install(DIRECTORY   ${CMAKE_SOURCE_DIR}/include/miral       DESTINATION "${INCLUDEDIR}")
+-install(FILES       ${CMAKE_CURRENT_BINARY_DIR}/miral.pc    DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
++install(TARGETS     mir1al                           LIBRARY DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}")
++install(DIRECTORY   ${CMAKE_SOURCE_DIR}/include/miral/miral  DESTINATION "${INCLUDEDIR}/mir1al")
++install(FILES       ${CMAKE_CURRENT_BINARY_DIR}/mir1al.pc    DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
+diff --git a/src/miral/mir1al.pc.in b/src/miral/mir1al.pc.in
+new file mode 100644
+index 0000000..0908536
+--- /dev/null
++++ b/src/miral/mir1al.pc.in
+@@ -0,0 +1,9 @@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@/mir1al
++
++Name: mir1al
++Description: Mir Abstraction Layer library
++Version: @MIRAL_VERSION@
++Requires: mir1clientcpp
++Libs: -L${libdir} -lmir1al
++Cflags: -I${includedir}
+diff --git a/src/miral/miral.pc.in b/src/miral/miral.pc.in
+deleted file mode 100644
+index b5f19f1..0000000
+--- a/src/miral/miral.pc.in
++++ /dev/null
+@@ -1,9 +0,0 @@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@/miral
+-
+-Name: miral
+-Description: Mir Abstraction Layer library
+-Version: @MIRAL_VERSION@
+-Requires: mirclientcpp
+-Libs: -L${libdir} -lmiral
+-Cflags: -I${includedir}
+diff --git a/src/platform/CMakeLists.txt b/src/platform/CMakeLists.txt
+index 4ffd220..6d03773 100644
+--- a/src/platform/CMakeLists.txt
++++ b/src/platform/CMakeLists.txt
+@@ -28,7 +28,7 @@ add_subdirectory(udev)
+ set(MIR_PLATFORM_OBJECTS ${MIR_PLATFORM_OBJECTS} PARENT_SCOPE)
+ set(MIR_PLATFORM_REFERENCES ${MIR_PLATFORM_REFERENCES} PARENT_SCOPE)
+ 
+-add_library(mirplatform SHARED
++add_library(mir1platform SHARED
+   ${MIR_PLATFORM_OBJECTS}
+ 
+   ${PROJECT_SOURCE_DIR}/include/platform/mir/input/input_sink.h
+@@ -36,14 +36,14 @@ add_library(mirplatform SHARED
+   ${PROJECT_SOURCE_DIR}/include/platform/mir/executor.h
+ )
+ 
+-target_link_libraries(mirplatform
++target_link_libraries(mir1platform
+ 
+-  mircommon
++  mir1common
+   ${MIR_PLATFORM_REFERENCES}
+ )
+ 
+ set_target_properties(
+-  mirplatform
++  mir1platform
+ 
+   PROPERTIES
+   SOVERSION ${MIRPLATFORM_ABI}
+@@ -51,18 +51,18 @@ set_target_properties(
+   LINK_DEPENDS ${symbol_map}
+ )
+ 
+-install(TARGETS mirplatform LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(TARGETS mir1platform LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+-set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mirplatform")
+-set(COMMON_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mircommon")
++set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1platform")
++set(COMMON_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1common")
+ set(LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+ 
+ configure_file(
+-  ${CMAKE_CURRENT_SOURCE_DIR}/mirplatform.pc.in
+-  ${CMAKE_CURRENT_BINARY_DIR}/mirplatform.pc
++  ${CMAKE_CURRENT_SOURCE_DIR}/mir1platform.pc.in
++  ${CMAKE_CURRENT_BINARY_DIR}/mir1platform.pc
+ )
+ 
+ install(
+-  FILES ${CMAKE_CURRENT_BINARY_DIR}/mirplatform.pc
++  FILES ${CMAKE_CURRENT_BINARY_DIR}/mir1platform.pc
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+ )
+diff --git a/src/platform/mir1platform.pc.in b/src/platform/mir1platform.pc.in
+new file mode 100644
+index 0000000..058b5b7
+--- /dev/null
++++ b/src/platform/mir1platform.pc.in
+@@ -0,0 +1,11 @@
++prefix=@PREFIX@
++exec_prefix=@EXEC_PREFIX@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@
++
++Name: mir1platform
++Description: Mir platform library
++Version: @MIR_VERSION@
++Requires: mir1common, mir1core
++Libs: -L@LIBDIR@ -lmir1platform
++Cflags: -I@INCLUDEDIR@ -I@COMMON_INCLUDEDIR@
+diff --git a/src/platform/mirplatform.pc.in b/src/platform/mirplatform.pc.in
+deleted file mode 100644
+index d7df573..0000000
+--- a/src/platform/mirplatform.pc.in
++++ /dev/null
+@@ -1,11 +0,0 @@
+-prefix=@PREFIX@
+-exec_prefix=@EXEC_PREFIX@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@
+-
+-Name: mirplatform
+-Description: Mir platform library
+-Version: @MIR_VERSION@
+-Requires: mircommon, mircore
+-Libs: -L@LIBDIR@ -lmirplatform
+-Cflags: -I@INCLUDEDIR@ -I@COMMON_INCLUDEDIR@
+diff --git a/src/platforms/CMakeLists.txt b/src/platforms/CMakeLists.txt
+index b913b97..17f389a 100644
+--- a/src/platforms/CMakeLists.txt
++++ b/src/platforms/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ # This needs to change whenever the ABI between the platform
+ # modules and the server changes in an incompatible way.
+-# This ABI is much smaller than the full libmirplatform ABI.
++# This ABI is much smaller than the full libmir1platform ABI.
+ #
+ # TODO: Add an extra driver-ABI check target.
+ set(MIR_SERVER_INPUT_PLATFORM_ABI 7)
+diff --git a/src/platforms/eglstream-kms/server/CMakeLists.txt b/src/platforms/eglstream-kms/server/CMakeLists.txt
+index bed3548..2c4f573 100644
+--- a/src/platforms/eglstream-kms/server/CMakeLists.txt
++++ b/src/platforms/eglstream-kms/server/CMakeLists.txt
+@@ -40,7 +40,7 @@ target_link_libraries(
+   mirplatformgraphicseglstreamkms
+ 
+   PRIVATE
+-  mirplatform
++  mir1platform
+   server_platform_common
+   kms_utils
+   ${Boost_PROGRAM_OPTIONS_LIBRARY}
+diff --git a/src/platforms/evdev/CMakeLists.txt b/src/platforms/evdev/CMakeLists.txt
+index 79f8607..b8cc04f 100644
+--- a/src/platforms/evdev/CMakeLists.txt
++++ b/src/platforms/evdev/CMakeLists.txt
+@@ -44,7 +44,7 @@ set_target_properties(
+ )
+ 
+ target_link_libraries(mirplatforminputevdev
+-  mirplatform # udev wrapper
++  mir1platform # udev wrapper
+   ${Boost_PROGRAM_OPTIONS_LIBRARY}
+   ${LIBINPUT_LDFLAGS} ${LIBINPUT_LIBRARIES}
+ )
+diff --git a/src/platforms/mesa/client/CMakeLists.txt b/src/platforms/mesa/client/CMakeLists.txt
+index d4b5b9e..586d8af 100644
+--- a/src/platforms/mesa/client/CMakeLists.txt
++++ b/src/platforms/mesa/client/CMakeLists.txt
+@@ -35,7 +35,7 @@ set_target_properties(
+ )
+ 
+ target_link_libraries(mirclientplatformmesa
+-  mirclient
++  mir1client
+   mirsharedmesa-static
+   client_platform_common
+   ${DRM_LDFLAGS} ${DRM_LIBRARIES}
+diff --git a/src/platforms/mesa/mir-client-platform-mesa.pc.in b/src/platforms/mesa/mir-client-platform-mesa.pc.in
+index 86c2411..0047617 100644
+--- a/src/platforms/mesa/mir-client-platform-mesa.pc.in
++++ b/src/platforms/mesa/mir-client-platform-mesa.pc.in
+@@ -3,5 +3,5 @@ includedir=@INCLUDEDIR@/mirplatforms
+ Name: mir-client-platform-mesa
+ Description: Mir Mesa client platform development files
+ Version: @MIR_VERSION@
+-Requires.private: mirclient
++Requires.private: mir1client
+ Cflags: -I${includedir}
+diff --git a/src/platforms/mesa/server/kms/CMakeLists.txt b/src/platforms/mesa/server/kms/CMakeLists.txt
+index 7d6f375..21d0e6f 100644
+--- a/src/platforms/mesa/server/kms/CMakeLists.txt
++++ b/src/platforms/mesa/server/kms/CMakeLists.txt
+@@ -58,7 +58,7 @@ add_library(mirplatformgraphicsmesakms MODULE
+ target_link_libraries(
+   mirplatformgraphicsmesakms
+   PRIVATE
+-  mirplatform
++  mir1platform
+   mirsharedmesaservercommon-static
+   ${Boost_PROGRAM_OPTIONS_LIBRARY}
+   ${Boost_IOSTREAMS_LIBRARY}
+diff --git a/src/platforms/mesa/server/x11/CMakeLists.txt b/src/platforms/mesa/server/x11/CMakeLists.txt
+index dd3020c..daef04b 100644
+--- a/src/platforms/mesa/server/x11/CMakeLists.txt
++++ b/src/platforms/mesa/server/x11/CMakeLists.txt
+@@ -22,7 +22,7 @@ add_library(mirplatformservermesax11 MODULE
+ target_link_libraries(
+   mirplatformservermesax11
+   PRIVATE
+-  mirplatform
++  mir1platform
+   ${EGL_LDFLAGS} ${EGL_LIBRARIES}
+   ${GL_LDFLAGS} ${GL_LIBRARIES}
+   X11
+diff --git a/src/platforms/rpi-dispmanx/CMakeLists.txt b/src/platforms/rpi-dispmanx/CMakeLists.txt
+index 972df95..a3210b7 100644
+--- a/src/platforms/rpi-dispmanx/CMakeLists.txt
++++ b/src/platforms/rpi-dispmanx/CMakeLists.txt
+@@ -45,7 +45,7 @@ set(symbol_map ${CMAKE_CURRENT_BINARY_DIR}/symbols.map)
+ target_link_libraries(
+   mirplatformgraphicsrpidispmanx
+   PRIVATE
+-  mirplatform
++  mir1platform
+   server_platform_common
+   ${Boost_PROGRAM_OPTIONS_LIBRARY}
+   ${Boost_IOSTREAMS_LIBRARY}
+diff --git a/src/platforms/wayland/CMakeLists.txt b/src/platforms/wayland/CMakeLists.txt
+index 400fe6c..a5f4111 100644
+--- a/src/platforms/wayland/CMakeLists.txt
++++ b/src/platforms/wayland/CMakeLists.txt
+@@ -30,7 +30,7 @@ PUBLIC
+ 
+ target_link_libraries(mirplatformwayland-graphics
+ PUBLIC
+-    mirplatform
++    mir1platform
+     server_platform_common
+     ${Boost_PROGRAM_OPTIONS_LIBRARY}
+     ${EGL_LIBRARIES}
+diff --git a/src/protobuf/CMakeLists.txt b/src/protobuf/CMakeLists.txt
+index c0263e0..0fb5fcf 100644
+--- a/src/protobuf/CMakeLists.txt
++++ b/src/protobuf/CMakeLists.txt
+@@ -15,21 +15,21 @@ protobuf_generate_cpp(
+ 
+ set(symbol_map ${CMAKE_SOURCE_DIR}/src/protobuf/symbols.map)
+ 
+-add_library(mirprotobuf SHARED
++add_library(mir1protobuf SHARED
+   google_protobuf_guard.cpp
+   ${GENERATED_PROTOBUF_SRCS}
+   ${GENERATED_PROTOBUF_HDRS}
+ )
+ 
+ target_link_libraries(
+-  mirprotobuf
++  mir1protobuf
+   ${PROTOBUF_LITE_LIBRARIES}
+ )
+ 
+ set(MIRPROTOBUF_ABI 3)
+ 
+ set_target_properties(
+-  mirprotobuf
++  mir1protobuf
+ 
+   PROPERTIES
+   SOVERSION ${MIRPROTOBUF_ABI}
+@@ -46,6 +46,6 @@ set(
+   PARENT_SCOPE)
+ 
+ install(
+-  TARGETS mirprotobuf
++  TARGETS mir1protobuf
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+ )
+diff --git a/src/renderer/CMakeLists.txt b/src/renderer/CMakeLists.txt
+index 10581ca..ed5c13b 100644
+--- a/src/renderer/CMakeLists.txt
++++ b/src/renderer/CMakeLists.txt
+@@ -1,18 +1,18 @@
+ install(
+   DIRECTORY ${CMAKE_SOURCE_DIR}/include/renderer/mir
+-  DESTINATION "include/mirrenderer"
++  DESTINATION "include/mir1renderer"
+ )
+ 
+-set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mirrenderer")
+-set(PLATFORM_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mirplatform")
+-set(COMMON_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mircommon")
++set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1renderer")
++set(PLATFORM_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1platform")
++set(COMMON_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1common")
+ 
+ configure_file(
+-  ${CMAKE_CURRENT_SOURCE_DIR}/mirrenderer.pc.in
+-  ${CMAKE_CURRENT_BINARY_DIR}/mirrenderer.pc
++  ${CMAKE_CURRENT_SOURCE_DIR}/mir1renderer.pc.in
++  ${CMAKE_CURRENT_BINARY_DIR}/mir1renderer.pc
+ )
+ 
+ install(
+-  FILES ${CMAKE_CURRENT_BINARY_DIR}/mirrenderer.pc
++  FILES ${CMAKE_CURRENT_BINARY_DIR}/mir1renderer.pc
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+ )
+diff --git a/src/renderer/mir1renderer.pc.in b/src/renderer/mir1renderer.pc.in
+new file mode 100644
+index 0000000..fb92b23
+--- /dev/null
++++ b/src/renderer/mir1renderer.pc.in
+@@ -0,0 +1,10 @@
++prefix=@PREFIX@
++exec_prefix=@EXEC_PREFIX@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@
++
++Name: mir1renderer
++Description: Mir renderer
++Version: @MIR_VERSION@
++Cflags: -I@INCLUDEDIR@ -I@PLATFORM_INCLUDEDIR@ -I@COMMON_INCLUDEDIR@
++
+diff --git a/src/renderer/mirrenderer.pc.in b/src/renderer/mirrenderer.pc.in
+deleted file mode 100644
+index 3f0ccb0..0000000
+--- a/src/renderer/mirrenderer.pc.in
++++ /dev/null
+@@ -1,10 +0,0 @@
+-prefix=@PREFIX@
+-exec_prefix=@EXEC_PREFIX@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@
+-
+-Name: mirrenderer
+-Description: Mir renderer
+-Version: @MIR_VERSION@
+-Cflags: -I@INCLUDEDIR@ -I@PLATFORM_INCLUDEDIR@ -I@COMMON_INCLUDEDIR@
+-
+diff --git a/src/renderers/gl/CMakeLists.txt b/src/renderers/gl/CMakeLists.txt
+index 7b92ca6..4bc6531 100644
+--- a/src/renderers/gl/CMakeLists.txt
++++ b/src/renderers/gl/CMakeLists.txt
+@@ -1,18 +1,18 @@
+ set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include")
+ 
+ configure_file(
+-  ${CMAKE_CURRENT_SOURCE_DIR}/mir-renderer-gl-dev.pc.in
+-  ${CMAKE_CURRENT_BINARY_DIR}/mir-renderer-gl-dev.pc
++  ${CMAKE_CURRENT_SOURCE_DIR}/mir1-renderer-gl-dev.pc.in
++  ${CMAKE_CURRENT_BINARY_DIR}/mir1-renderer-gl-dev.pc
+   @ONLY
+ )
+ 
+ install(
+   DIRECTORY ${CMAKE_SOURCE_DIR}/include/renderers/gl/mir
+-  DESTINATION "include/mirrenderer"
++  DESTINATION "include/mir1renderer"
+ )
+ 
+ install(
+-  FILES ${CMAKE_CURRENT_BINARY_DIR}/mir-renderer-gl-dev.pc
++  FILES ${CMAKE_CURRENT_BINARY_DIR}/mir1-renderer-gl-dev.pc
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+ )
+ 
+@@ -28,7 +28,7 @@ include_directories(
+ )
+ 
+ ADD_LIBRARY(
+-  mirrenderergl OBJECT
++  mir1renderergl OBJECT
+ 
+   program_family.cpp
+   renderer.cpp
+diff --git a/src/renderers/gl/mir-renderer-gl-dev.pc.in b/src/renderers/gl/mir-renderer-gl-dev.pc.in
+deleted file mode 100644
+index 486e884..0000000
+--- a/src/renderers/gl/mir-renderer-gl-dev.pc.in
++++ /dev/null
+@@ -1,7 +0,0 @@
+-includedir=@INCLUDEDIR@/mirrenderer
+-
+-Name: mir-renderer-gl-dev
+-Description: Mir GL renderer development files
+-Version: @MIR_VERSION@
+-Requires: mircore
+-Cflags: -I${includedir}
+diff --git a/src/renderers/gl/mir1-renderer-gl-dev.pc.in b/src/renderers/gl/mir1-renderer-gl-dev.pc.in
+new file mode 100644
+index 0000000..d68ecd2
+--- /dev/null
++++ b/src/renderers/gl/mir1-renderer-gl-dev.pc.in
+@@ -0,0 +1,7 @@
++includedir=@INCLUDEDIR@/mir1renderer
++
++Name: mir1-renderer-gl-dev
++Description: Mir GL renderer development files
++Version: @MIR_VERSION@
++Requires: mir1core
++Cflags: -I${includedir}
+diff --git a/src/server/CMakeLists.txt b/src/server/CMakeLists.txt
+index 5f78de5..6d20c43 100644
+--- a/src/server/CMakeLists.txt
++++ b/src/server/CMakeLists.txt
+@@ -41,11 +41,11 @@ add_subdirectory(console/)
+ set(PREFIX "${CMAKE_INSTALL_PREFIX}")
+ set(EXEC_PREFIX "${CMAKE_INSTALL_PREFIX}")
+ set(LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+-set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mirserver")
++set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1server")
+ 
+ configure_file(
+-  ${CMAKE_CURRENT_SOURCE_DIR}/mirserver.pc.in
+-  ${CMAKE_CURRENT_BINARY_DIR}/mirserver.pc
++  ${CMAKE_CURRENT_SOURCE_DIR}/mir1server.pc.in
++  ${CMAKE_CURRENT_BINARY_DIR}/mir1server.pc
+ )
+ 
+ configure_file(
+@@ -53,7 +53,7 @@ configure_file(
+   ${PROJECT_SOURCE_DIR}/include/server/mir/version.h
+ )
+ 
+-add_library(mirserverobjects OBJECT
++add_library(mir1serverobjects OBJECT
+   run_mir.cpp
+   report_exception.cpp
+   terminate_with_current_exception.cpp
+@@ -79,7 +79,7 @@ set_property(
+     PROPERTY COMPILE_OPTIONS -Wno-variadic-macros)
+ 
+ set(MIR_SERVER_OBJECTS
+-  $<TARGET_OBJECTS:mirserverobjects>
++  $<TARGET_OBJECTS:mir1serverobjects>
+   $<TARGET_OBJECTS:mirinput>
+   $<TARGET_OBJECTS:mirscene>
+   $<TARGET_OBJECTS:mircompositor>
+@@ -98,7 +98,7 @@ set(MIR_SERVER_OBJECTS
+   $<TARGET_OBJECTS:mirthread>
+   $<TARGET_OBJECTS:mirconsole>
+ 
+-  $<TARGET_OBJECTS:mirrenderergl>
++  $<TARGET_OBJECTS:mir1renderergl>
+   $<TARGET_OBJECTS:mirgl>
+ )
+ 
+@@ -117,18 +117,18 @@ set(MIR_SERVER_REFERENCES
+ set(MIR_SERVER_OBJECTS ${MIR_SERVER_OBJECTS} PARENT_SCOPE)
+ set(MIR_SERVER_REFERENCES ${MIR_SERVER_REFERENCES} PARENT_SCOPE)
+ 
+-add_library(mirserver SHARED
++add_library(mir1server SHARED
+   ${MIR_SERVER_OBJECTS}
+ )
+ 
+-target_link_libraries(mirserver LINK_PUBLIC
++target_link_libraries(mir1server LINK_PUBLIC
+ 
+-  mirclient
+-  mirplatform
+-  mircommon
+-  mirprotobuf
+-  mircookie
+-  mirwayland
++  mir1client
++  mir1platform
++  mir1common
++  mir1protobuf
++  mir1cookie
++  mir1wayland
+ 
+   server_platform_common
+   ${DRM_LDFLAGS} ${DRM_LIBRARIES}
+@@ -161,21 +161,21 @@ target_include_directories(mirshell
+ 
+ set(MIRSERVER_INCLUDE_DIRS ${UUID_INCLUDE_DIRS} PARENT_SCOPE)
+ 
+-install(TARGETS mirserver
++install(TARGETS mir1server
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+ )
+ install(DIRECTORY
+-  ${CMAKE_SOURCE_DIR}/include/platform/mir DESTINATION "include/mirplatform"
++  ${CMAKE_SOURCE_DIR}/include/platform/mir DESTINATION "include/mir1platform"
+ )
+ install(DIRECTORY
+-  ${CMAKE_SOURCE_DIR}/include/server/mir DESTINATION "include/mirserver"
++  ${CMAKE_SOURCE_DIR}/include/server/mir DESTINATION "include/mir1server"
+ )
+ 
+ set(MIRSERVER_ABI 53) # Be sure to increment MIR_VERSION_MINOR at the same time
+ set(symbol_map ${CMAKE_CURRENT_SOURCE_DIR}/symbols.map)
+ 
+ set_target_properties(
+-  mirserver
++  mir1server
+ 
+   PROPERTIES
+   SOVERSION ${MIRSERVER_ABI}
+@@ -183,6 +183,6 @@ set_target_properties(
+   LINK_DEPENDS ${symbol_map}
+ )
+ 
+-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/mirserver.pc
++install(FILES ${CMAKE_CURRENT_BINARY_DIR}/mir1server.pc
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+ )
+diff --git a/src/server/frontend/CMakeLists.txt b/src/server/frontend/CMakeLists.txt
+index b7d50dc..bd326ac 100644
+--- a/src/server/frontend/CMakeLists.txt
++++ b/src/server/frontend/CMakeLists.txt
+@@ -45,5 +45,5 @@ add_library(
+ )
+ 
+ # Fix build race condition - ensure the protobuf header is built before us.
+-add_dependencies(mirfrontend mirprotobuf)
++add_dependencies(mirfrontend mir1protobuf)
+ 
+diff --git a/src/server/frontend_wayland/CMakeLists.txt b/src/server/frontend_wayland/CMakeLists.txt
+index e53dc27..42395fa 100644
+--- a/src/server/frontend_wayland/CMakeLists.txt
++++ b/src/server/frontend_wayland/CMakeLists.txt
+@@ -1,7 +1,7 @@
+ include_directories(../frontend_xwayland ${CMAKE_CURRENT_BINARY_DIR})
+ 
+ # One day, maybe, we can add include dependences to an OBJECT library. Until then...
+-get_property(mirwayland_includes TARGET mirwayland PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
++get_property(mirwayland_includes TARGET mir1wayland PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
+ include_directories(${mirwayland_includes})
+ 
+ set(
+diff --git a/src/server/frontend_xwayland/CMakeLists.txt b/src/server/frontend_xwayland/CMakeLists.txt
+index 694b0bc..bd1332f 100644
+--- a/src/server/frontend_xwayland/CMakeLists.txt
++++ b/src/server/frontend_xwayland/CMakeLists.txt
+@@ -18,7 +18,7 @@ add_definitions(-DMIR_LOG_COMPONENT="xwayland")
+ include_directories(../frontend_wayland)
+ 
+ # One day, maybe, we can add include dependences to an OBJECT library. Until then...
+-get_property(mirwayland_includes TARGET mirwayland PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
++get_property(mirwayland_includes TARGET mir1wayland PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
+ include_directories(${mirwayland_includes})
+ 
+ add_library(mirfrontend-xwayland OBJECT
+diff --git a/src/server/mir1server.pc.in b/src/server/mir1server.pc.in
+new file mode 100644
+index 0000000..0324f3e
+--- /dev/null
++++ b/src/server/mir1server.pc.in
+@@ -0,0 +1,12 @@
++prefix=@PREFIX@
++exec_prefix=@EXEC_PREFIX@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@
++
++Name: mir1server
++Description: Mir server library
++Version: @MIR_VERSION@
++Requires.private: mir1client
++Requires: mir1platform uuid mir1core
++Libs: -L@LIBDIR@ -lmir1server
++Cflags: -I@INCLUDEDIR@
+diff --git a/src/server/mirserver.pc.in b/src/server/mirserver.pc.in
+deleted file mode 100644
+index 87db9ff..0000000
+--- a/src/server/mirserver.pc.in
++++ /dev/null
+@@ -1,12 +0,0 @@
+-prefix=@PREFIX@
+-exec_prefix=@EXEC_PREFIX@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@
+-
+-Name: mirserver
+-Description: Mir server library
+-Version: @MIR_VERSION@
+-Requires.private: mirclient
+-Requires: mirplatform uuid mircore
+-Libs: -L@LIBDIR@ -lmirserver
+-Cflags: -I@INCLUDEDIR@
+diff --git a/src/utils/CMakeLists.txt b/src/utils/CMakeLists.txt
+index 628e475..f6145b1 100644
+--- a/src/utils/CMakeLists.txt
++++ b/src/utils/CMakeLists.txt
+@@ -8,7 +8,7 @@ include_directories(
+ 
+ # Note that production binaries don't have underscores in their names
+ mir_add_wrapped_executable(mirout out.c)
+-target_link_libraries(mirout mirclient m)
++target_link_libraries(mirout mir1client m)
+ 
+ if (MIR_EGL_SUPPORTED)
+ mir_add_wrapped_executable(mirvanity vanity.c)
+@@ -16,11 +16,11 @@ target_link_libraries(mirvanity eglapp)
+ endif()
+ 
+ mir_add_wrapped_executable(mirin in.cpp)
+-target_link_libraries(mirin mirclient)
++target_link_libraries(mirin mir1client)
+ 
+ mir_add_wrapped_executable(mirscreencast screencast.cpp)
+ target_link_libraries(mirscreencast
+-  mirclient
++  mir1client
+   ${EGL_LIBRARIES}
+   ${GLESv2_LIBRARIES}
+ )
+diff --git a/src/wayland/CMakeLists.txt b/src/wayland/CMakeLists.txt
+index e6a5a83..aa28078 100644
+--- a/src/wayland/CMakeLists.txt
++++ b/src/wayland/CMakeLists.txt
+@@ -9,40 +9,40 @@ set(STANDARD_SOURCES
+   wayland_base.cpp
+ )
+ 
+-add_library(mirwayland SHARED
++add_library(mir1wayland SHARED
+     ${GENERATED_FILES}
+     ${STANDARD_SOURCES}
+ )
+ 
+-target_link_libraries(mirwayland
++target_link_libraries(mir1wayland
+   LINK_PUBLIC
+-    mircore
++    mir1core
+     ${WAYLAND_SERVER_LIBRARIES}
+   LINK_PRIVATE
+-    mircommon
++    mir1common
+ )
+ 
+-target_include_directories(mirwayland
++target_include_directories(mir1wayland
+   PUBLIC
+     ${PROJECT_SOURCE_DIR}/include/wayland
+     ${CMAKE_CURRENT_SOURCE_DIR}/generated
+ )
+ 
+-set_target_properties(mirwayland
++set_target_properties(mir1wayland
+     PROPERTIES
+     SOVERSION ${MIRWAYLAND_ABI}
+     LINK_FLAGS "-Wl,--exclude-libs=ALL -Wl,--version-script,${symbol_map}"
+     LINK_DEPENDS ${symbol_map}
+ )
+ 
+-set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mirwayland")
++set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1wayland")
+ 
+-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/mirwayland.pc.in
+-    ${CMAKE_CURRENT_BINARY_DIR}/mirwayland.pc
++configure_file(${CMAKE_CURRENT_SOURCE_DIR}/mir1wayland.pc.in
++    ${CMAKE_CURRENT_BINARY_DIR}/mir1wayland.pc
+     @ONLY
+ )
+ 
+-install(TARGETS     mirwayland                           LIBRARY DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}")
+-install(FILES       ${CMAKE_CURRENT_BINARY_DIR}/mirwayland.pc    DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
+-install(DIRECTORY   ${CMAKE_SOURCE_DIR}/include/wayland/mir      DESTINATION "include/mirwayland")
++install(TARGETS     mir1wayland                           LIBRARY DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}")
++install(FILES       ${CMAKE_CURRENT_BINARY_DIR}/mir1wayland.pc    DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
++install(DIRECTORY   ${CMAKE_SOURCE_DIR}/include/wayland/mir      DESTINATION "include/mir1wayland")
+ 
+diff --git a/src/wayland/mir1wayland.pc.in b/src/wayland/mir1wayland.pc.in
+new file mode 100644
+index 0000000..6e14848
+--- /dev/null
++++ b/src/wayland/mir1wayland.pc.in
+@@ -0,0 +1,10 @@
++prefix=@PREFIX@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@
++
++Name: mir1wayland
++Description: Mir Wayland library
++Version: @MIRAL_VERSION@
++Requires: mir1common, mir1core
++Libs: -L${libdir} -lmir1wayland
++Cflags: -I${includedir}
+diff --git a/src/wayland/mirwayland.pc.in b/src/wayland/mirwayland.pc.in
+deleted file mode 100644
+index 578b7a5..0000000
+--- a/src/wayland/mirwayland.pc.in
++++ /dev/null
+@@ -1,10 +0,0 @@
+-prefix=@PREFIX@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@
+-
+-Name: mirwayland
+-Description: Mir Wayland library
+-Version: @MIRAL_VERSION@
+-Requires: mircommon, mircore
+-Libs: -L${libdir} -lmirwayland
+-Cflags: -I${includedir}
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index 73a8d53..5b824c8 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -187,17 +187,17 @@ add_subdirectory(client-language/)
+ add_subdirectory(test-clients/)
+ add_subdirectory(loader-tests/)
+ 
+-add_library(mir-test-assist STATIC
++add_library(mir1-test-assist STATIC
+   $<TARGET_OBJECTS:mir-public-test>
+   $<TARGET_OBJECTS:mir-public-test-doubles>
+   $<TARGET_OBJECTS:mir-public-test-framework>
+ )
+ 
+-target_link_libraries(mir-test-assist
++target_link_libraries(mir1-test-assist
+ PUBLIC
+-  mirclient
+-  miral
+-  mirserver
++  mir1client
++  mir1al
++  mir1server
+ 
+   ${Boost_LIBRARIES}
+   ${GTEST_BOTH_LIBRARIES}
+@@ -209,25 +209,25 @@ PRIVATE
+ 
+ set(PREFIX "${CMAKE_INSTALL_PREFIX}")
+ set(LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+-set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mirtest")
++set(INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/mir1test")
+ configure_file(
+-  ${CMAKE_CURRENT_SOURCE_DIR}/mirtest.pc.in
+-  ${CMAKE_CURRENT_BINARY_DIR}/mirtest.pc
++  ${CMAKE_CURRENT_SOURCE_DIR}/mir1test.pc.in
++  ${CMAKE_CURRENT_BINARY_DIR}/mir1test.pc
+ )
+ 
+-install(TARGETS mir-test-assist
++install(TARGETS mir1-test-assist
+   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+ )
+ install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/test/mir
+-  DESTINATION "include/mirtest"
++  DESTINATION "include/mir1test"
+ )
+ install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/test/mir_test_framework
+-  DESTINATION "include/mirtest"
++  DESTINATION "include/mir1test"
+ )
+ install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/test/miral
+-  DESTINATION "include/mirtest"
++  DESTINATION "include/mir1test"
+ )
+-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/mirtest.pc
++install(FILES ${CMAKE_CURRENT_BINARY_DIR}/mir1test.pc
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+ )
+ 
+diff --git a/tests/acceptance-tests/CMakeLists.txt b/tests/acceptance-tests/CMakeLists.txt
+index ef2ec9b..c96cc21 100644
+--- a/tests/acceptance-tests/CMakeLists.txt
++++ b/tests/acceptance-tests/CMakeLists.txt
+@@ -103,11 +103,11 @@ mir_precompiled_header(mir_acceptance_tests ${CMAKE_CURRENT_SOURCE_DIR}/precompi
+ add_dependencies(mir_acceptance_tests GMock)
+ 
+ target_link_libraries(mir_acceptance_tests
+-  mir-test-assist
++  mir1-test-assist
+   mir-test-doubles-platform-static
+ 
+-  mirclient
+-  mirserver
++  mir1client
++  mir1server
+ 
+   ${CMAKE_THREAD_LIBS_INIT} # Link in pthread.
+ )
+diff --git a/tests/acceptance-tests/wayland/CMakeLists.txt b/tests/acceptance-tests/wayland/CMakeLists.txt
+index f94fd38..29629d0 100644
+--- a/tests/acceptance-tests/wayland/CMakeLists.txt
++++ b/tests/acceptance-tests/wayland/CMakeLists.txt
+@@ -9,7 +9,7 @@ add_library(
+ target_link_libraries(
+   miral_wlcs_integration
+ 
+-  mir-test-assist
++  mir1-test-assist
+   ${WAYLAND_CLIENT_LDFLAGS} ${WAYLAND_CLIENT_LIBRARIES}
+ )
+ 
+diff --git a/tests/integration-tests/CMakeLists.txt b/tests/integration-tests/CMakeLists.txt
+index fc7f769..2b35d04 100644
+--- a/tests/integration-tests/CMakeLists.txt
++++ b/tests/integration-tests/CMakeLists.txt
+@@ -57,7 +57,7 @@ target_link_libraries(
+   mir-test-doubles-static
+   mirdraw
+ 
+-  mircommon
++  mir1common
+ 
+   ${Boost_LIBRARIES}
+   ${GTEST_BOTH_LIBRARIES}
+diff --git a/tests/integration-tests/graphics/mesa/CMakeLists.txt b/tests/integration-tests/graphics/mesa/CMakeLists.txt
+index 3bcd442..5af728b 100644
+--- a/tests/integration-tests/graphics/mesa/CMakeLists.txt
++++ b/tests/integration-tests/graphics/mesa/CMakeLists.txt
+@@ -15,7 +15,7 @@ if (MIR_BUILD_PLATFORM_MESA_KMS)
+       mir-test-framework-static
+       mir-test-doubles-static
+       mirsharedmesaservercommon-static
+-      mircommon
++      mir1common
+ 
+       ${PROTOBUF_LITE_LIBRARIES}
+       # Mesa platform dependencies
+@@ -46,7 +46,7 @@ if (MIR_BUILD_PLATFORM_MESA_X11)
+       mir-test-framework-static
+       mir-test-doubles-static
+       mirsharedmesaservercommon-static
+-      mircommon
++      mir1common
+ 
+       ${PROTOBUF_LITE_LIBRARIES}
+       # Mesa platform dependencies
+diff --git a/tests/loader-tests/CMakeLists.txt b/tests/loader-tests/CMakeLists.txt
+index 15a85d4..c5b0121 100644
+--- a/tests/loader-tests/CMakeLists.txt
++++ b/tests/loader-tests/CMakeLists.txt
+@@ -8,11 +8,11 @@
+ mir_add_wrapped_executable(mir_test_reload_protobuf NOINSTALL test_reload.c)
+ 
+ #
+-# XXX I would like to detect the full file name from the mirprotobuf target
++# XXX I would like to detect the full file name from the mir1protobuf target
+ #     too, but it seems only the "LOCATION" property works (and provides too
+ #     much info including full directory path).
+ #
+-get_target_property(mirprotobuf_soname mirprotobuf SOVERSION)
++get_target_property(mir1protobuf_soname mir1protobuf SOVERSION)
+ 
+ #
+ # Being a wrapped executable means we already have the correct LD_LIBRARY_PATH
+@@ -20,11 +20,11 @@ get_target_property(mirprotobuf_soname mirprotobuf SOVERSION)
+ # directory portability).
+ #
+ target_compile_definitions(mir_test_reload_protobuf PRIVATE
+-  -DDEFAULT_LIB_NAME="libmirprotobuf.so.${mirprotobuf_soname}"
++  -DDEFAULT_LIB_NAME="libmir1protobuf.so.${mir1protobuf_soname}"
+ )
+ 
+ # Only a build-time dependency. Don't link to it!
+-add_dependencies(mir_test_reload_protobuf mirprotobuf)
++add_dependencies(mir_test_reload_protobuf mir1protobuf)
+ 
+ target_link_libraries(mir_test_reload_protobuf dl)
+ 
+diff --git a/tests/mir1test.pc.in b/tests/mir1test.pc.in
+new file mode 100644
+index 0000000..84dee52
+--- /dev/null
++++ b/tests/mir1test.pc.in
+@@ -0,0 +1,10 @@
++prefix=@PREFIX@
++libdir=@LIBDIR@
++includedir=@INCLUDEDIR@
++
++Name: mir1test
++Description: Mir test assist library
++Version: @MIR_VERSION@
++Requires: mir1al mir1server mir1platform mir1client mir1-renderer-gl-dev protobuf-lite
++Libs: -L@LIBDIR@ -lmir1-test-assist -ldl -lboost_filesystem -lboost_system
++Cflags: -I@INCLUDEDIR@
+diff --git a/tests/mir_test/CMakeLists.txt b/tests/mir_test/CMakeLists.txt
+index 1f9a464..2a99805 100644
+--- a/tests/mir_test/CMakeLists.txt
++++ b/tests/mir_test/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-# We don't want LTO objects in a published archive (libmir-test-assist.a)
++# We don't want LTO objects in a published archive (libmir1-test-assist.a)
+ string (REPLACE " -flto " " " CMAKE_C_FLAGS ${CMAKE_C_FLAGS})
+ string (REPLACE " -flto " " " CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS})
+ 
+diff --git a/tests/mir_test_doubles/CMakeLists.txt b/tests/mir_test_doubles/CMakeLists.txt
+index 0c010c3..2502706 100644
+--- a/tests/mir_test_doubles/CMakeLists.txt
++++ b/tests/mir_test_doubles/CMakeLists.txt
+@@ -73,7 +73,7 @@ if (MIR_BUILD_PLATFORM_MESA_KMS)
+   )
+ endif()
+ 
+-# We don't want LTO objects in a published archive (libmir-test-assist.a)
++# We don't want LTO objects in a published archive (libmir1-test-assist.a)
+ string (REPLACE " -flto " " " CMAKE_C_FLAGS ${CMAKE_C_FLAGS})
+ string (REPLACE " -flto " " " CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS})
+ 
+@@ -93,7 +93,7 @@ add_dependencies(mir-test-doubles-static GMock)
+ 
+ target_link_libraries(mir-test-doubles-static
+ 
+-  mirserver
++  mir1server
+ 
+   mir-test-framework-static
+ 
+diff --git a/tests/mir_test_framework/CMakeLists.txt b/tests/mir_test_framework/CMakeLists.txt
+index d6dfeca..c732778 100644
+--- a/tests/mir_test_framework/CMakeLists.txt
++++ b/tests/mir_test_framework/CMakeLists.txt
+@@ -21,7 +21,7 @@ add_definitions(
+     -DMIR_BUILD_PREFIX="${CMAKE_BINARY_DIR}"
+     )
+ 
+-# We don't want LTO objects in a published archive (libmir-test-assist.a)
++# We don't want LTO objects in a published archive (libmir1-test-assist.a)
+ string (REPLACE " -flto " " " CMAKE_C_FLAGS ${CMAKE_C_FLAGS})
+ string (REPLACE " -flto " " " CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS})
+ 
+@@ -100,8 +100,8 @@ add_dependencies(mir-test-framework-static GMock)
+ 
+ target_link_libraries(mir-test-framework-static
+ 
+-  mirserver
+-  mirclient
++  mir1server
++  mir1client
+   ${Boost_LIBRARIES}
+   ${GTEST_BOTH_LIBRARIES}
+   ${GMOCK_LIBRARIES}
+@@ -121,7 +121,7 @@ target_link_libraries(
+   mirclientplatformstub
+ 
+   mir-test-framework-static
+-  mircommon
++  mir1common
+   ${UMOCKDEV_LDFLAGS} ${UMOCKDEV_LIBRARIES}
+ )
+ 
+@@ -145,7 +145,7 @@ add_library(
+   mirplatforminputstub MODULE
+   $<TARGET_OBJECTS:mir-test-input-framework>
+   $<TARGET_OBJECTS:mirevdevutilsobjects>)
+-target_link_libraries(mirplatforminputstub mircommon)
++target_link_libraries(mirplatforminputstub mir1common)
+ 
+ set_target_properties(
+   mirplatforminputstub PROPERTIES
+@@ -196,7 +196,7 @@ add_library(
+ target_link_libraries(
+   mirplatformgraphicsthrow
+ 
+-  mirplatform
++  mir1platform
+ )
+ 
+ set_target_properties(
+diff --git a/tests/miral/CMakeLists.txt b/tests/miral/CMakeLists.txt
+index 37c1d9e..5a5d249 100644
+--- a/tests/miral/CMakeLists.txt
++++ b/tests/miral/CMakeLists.txt
+@@ -56,8 +56,8 @@ target_include_directories(miral-test-internal
+ target_link_libraries(miral-test-internal
+     ${GTEST_BOTH_LIBRARIES}
+     ${GMOCK_LIBRARIES}
+-    miral-internal
+-    mir-test-assist
++    mir1al-internal
++    mir1-test-assist
+ )
+ 
+ add_subdirectory(generated/)
+@@ -81,7 +81,7 @@ mir_add_wrapped_executable(miral-test NOINSTALL
+ set_source_files_properties(server_example_decoration.cpp PROPERTIES COMPILE_FLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}/generated/")
+ 
+ target_link_libraries(miral-test
+-    mir-test-assist
++    mir1-test-assist
+     ${WAYLAND_CLIENT_LDFLAGS} ${WAYLAND_CLIENT_LIBRARIES}
+     ${UUID_LDFLAGS} ${UUID_LIBRARIES}
+ )
+diff --git a/tests/mirtest.pc.in b/tests/mirtest.pc.in
+deleted file mode 100644
+index 6dec4f6..0000000
+--- a/tests/mirtest.pc.in
++++ /dev/null
+@@ -1,10 +0,0 @@
+-prefix=@PREFIX@
+-libdir=@LIBDIR@
+-includedir=@INCLUDEDIR@
+-
+-Name: mirtest
+-Description: Mir test assist library
+-Version: @MIR_VERSION@
+-Requires: miral mirserver mirplatform mirclient mir-renderer-gl-dev protobuf-lite
+-Libs: -L@LIBDIR@ -lmir-test-assist -ldl -lboost_filesystem -lboost_system
+-Cflags: -I@INCLUDEDIR@
+diff --git a/tests/performance-tests/CMakeLists.txt b/tests/performance-tests/CMakeLists.txt
+index 18b3315..d80a754 100644
+--- a/tests/performance-tests/CMakeLists.txt
++++ b/tests/performance-tests/CMakeLists.txt
+@@ -10,7 +10,7 @@ if (MIR_EGL_SUPPORTED)
+ endif()
+ 
+ target_link_libraries(mir_performance_tests
+-  mir-test-assist
++  mir1-test-assist
+ )
+ 
+ add_dependencies(mir_performance_tests GMock)
+@@ -21,4 +21,4 @@ add_custom_target(mir-smoke-test-runner ALL
+ 
+ install(PROGRAMS ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/mir-smoke-test-runner
+     DESTINATION ${CMAKE_INSTALL_PREFIX}/bin
+-)
+\ No newline at end of file
++)
+diff --git a/tests/platform_test_harness/CMakeLists.txt b/tests/platform_test_harness/CMakeLists.txt
+index be67027..3c7c46b 100644
+--- a/tests/platform_test_harness/CMakeLists.txt
++++ b/tests/platform_test_harness/CMakeLists.txt
+@@ -22,7 +22,7 @@ target_link_libraries(
+   mir_platform_graphics_test_harness
+     PRIVATE
+       ${MIR_SERVER_REFERENCES}
+-      # We pull in mirserver here not to actually link it, but to use the
++      # We pull in mir1server here not to actually link it, but to use the
+       # list of library dependencies associated with the target
+-      mirserver
++      mir1server
+ )
+diff --git a/tests/privileged-tests/CMakeLists.txt b/tests/privileged-tests/CMakeLists.txt
+index e6c1d9a..6ff6d62 100644
+--- a/tests/privileged-tests/CMakeLists.txt
++++ b/tests/privileged-tests/CMakeLists.txt
+@@ -25,6 +25,6 @@ target_link_libraries(
+ 
+   mir-test-static
+   mir-test-framework-static
+-  mirclient
++  mir1client
+ )
+ 
+diff --git a/tests/test-clients/impolite-shutdown/CMakeLists.txt b/tests/test-clients/impolite-shutdown/CMakeLists.txt
+index 6afe32a..f962f2d 100644
+--- a/tests/test-clients/impolite-shutdown/CMakeLists.txt
++++ b/tests/test-clients/impolite-shutdown/CMakeLists.txt
+@@ -4,7 +4,7 @@ mir_add_wrapped_executable(mir_test_client_impolite_shutdown NOINSTALL
+ 
+ target_link_libraries(mir_test_client_impolite_shutdown
+   mirdraw
+-  mirclient
++  mir1client
+ 
+   ${Boost_LIBRARIES}
+   ${CMAKE_THREAD_LIBS_INIT}
+diff --git a/tests/test-clients/mir-stress/CMakeLists.txt b/tests/test-clients/mir-stress/CMakeLists.txt
+index 15488cd..428a8b3 100644
+--- a/tests/test-clients/mir-stress/CMakeLists.txt
++++ b/tests/test-clients/mir-stress/CMakeLists.txt
+@@ -8,5 +8,5 @@ mir_add_wrapped_executable(mir_stress
+ )
+ 
+ target_link_libraries(mir_stress 
+-  mirclient
++  mir1client
+ )
+diff --git a/tests/umock-acceptance-tests/CMakeLists.txt b/tests/umock-acceptance-tests/CMakeLists.txt
+index d87f256..ad5beb3 100644
+--- a/tests/umock-acceptance-tests/CMakeLists.txt
++++ b/tests/umock-acceptance-tests/CMakeLists.txt
+@@ -20,7 +20,7 @@ set_property(
+ add_dependencies(mir_umock_acceptance_tests GMock)
+ 
+ target_link_libraries(mir_umock_acceptance_tests
+-  mir-test-assist
++  mir1-test-assist
+   mir-test-framework-static
+   mir-test-doubles-static
+ 
+diff --git a/tests/unit-tests/CMakeLists.txt b/tests/unit-tests/CMakeLists.txt
+index 8e5d816..9450a86 100644
+--- a/tests/unit-tests/CMakeLists.txt
++++ b/tests/unit-tests/CMakeLists.txt
+@@ -39,7 +39,7 @@ include_directories(
+ )
+ 
+ add_library(example SHARED library_example.cpp)
+-target_link_libraries(example mircommon)
++target_link_libraries(example mir1common)
+ set_target_properties(
+   example PROPERTIES
+   LIBRARY_OUTPUT_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test-data/shared-libraries
+@@ -155,14 +155,14 @@ target_link_libraries(
+ 
+   exampleserverconfig
+   mirdraw
+-  mircommon
++  mir1common
+   client_platform_common
+   server_platform_common
+ 
+   mir-test-static
+   mir-test-framework-static
+ 
+-  mircommon
++  mir1common
+ 
+   ${PROTOBUF_LITE_LIBRARIES}
+   ${GTEST_BOTH_LIBRARIES}
+@@ -195,8 +195,8 @@ target_link_libraries(
+ 
+   exampleserverconfig
+   mirdraw
+-  mircommon
+-  mirclient
++  mir1common
++  mir1client
+   client_platform_common
+ 
+   mir-test-static
+diff --git a/tools/abigail_check.sh b/tools/abigail_check.sh
+index f059050..3652fa4 100755
+--- a/tools/abigail_check.sh
++++ b/tools/abigail_check.sh
+@@ -3,12 +3,12 @@
+ set -e
+ 
+ declare -A abi_var_for=(\
+-    ["mircore"]="MIRCORE_ABI" \
+-    ["mirclient"]="MIRCLIENT_ABI" \
+-    ["mircommon"]="MIRCOMMON_ABI" \
+-    ["mirplatform"]="MIRPLATFORM_ABI" \
+-    ["mirserver"]="MIRSERVER_ABI" \
+-    ["mircookie"]="MIRCOOKIE_ABI" \
++    ["mir1core"]="MIRCORE_ABI" \
++    ["mir1client"]="MIRCLIENT_ABI" \
++    ["mir1common"]="MIRCOMMON_ABI" \
++    ["mir1platform"]="MIRPLATFORM_ABI" \
++    ["mir1server"]="MIRSERVER_ABI" \
++    ["mir1cookie"]="MIRCOOKIE_ABI" \
+     ["mirclientplatformmesa"]="MIR_CLIENT_PLATFORM_ABI" \
+     ["mirplatformgraphicsmesakms"]="MIR_SERVER_GRAPHICS_PLATFORM_ABI" \
+     ["mirplatforminputevdev"]="MIR_SERVER_INPUT_PLATFORM_ABI" )
+@@ -137,16 +137,16 @@ function header_packages_for()
+     if is_plugin ${name};
+     then
+         # Some plugin headers are defined in this package
+-        pkg="libmirplatform-dev"
++        pkg="libmir1platform-dev"
+     fi
+ 
+     # Only interested in other mir dev package deps
+     local dev_deps=$(apt-cache depends ${pkg} | grep Depends: | grep -o "\<libmir.*-dev\>"|  tr '\n' ' ')
+ 
+     # Workaround missing dependency
+-    if [ ${name} == "mirserver" ] || [ ${name} == "mirplatforminputevdev" ];
++    if [ ${name} == "mir1server" ] || [ ${name} == "mirplatforminputevdev" ];
+     then
+-        dev_deps="${dev_deps} libmirclient-dev"
++        dev_deps="${dev_deps} libmir1client-dev"
+     fi
+ 
+     echo "${pkg} ${dev_deps}"
+@@ -225,7 +225,7 @@ function run_abi_check()
+     local soname=$(soname_for ${name} ${unpack_dir})
+     local suppressions="--suppressions ${GENERIC_SUPPRESSIONS}"
+ 
+-    if [ name == "mirclient" ];
++    if [ name == "mir1client" ];
+     then
+         local suppressions="--suppressions ${GENERIC_SUPPRESSIONS} --suppressions ${CLIENT_SUPPRESSIONS}"
+     fi
+diff --git a/tools/process_doxygen_xml.py b/tools/process_doxygen_xml.py
+index 64a4f6b..f11585b 100755
+--- a/tools/process_doxygen_xml.py
++++ b/tools/process_doxygen_xml.py
+@@ -10,9 +10,9 @@ To use:
+ 
+ 1. Go to your build folder and run "make doc"
+ 2. Create summary by running "../tools/process_doxygen_xml.py doc/xml/*.xml > raw-output"
+-3. For each symbol map (e.g. mirserver)
+-3.1. cat raw-output | grep "^mirserver public" | sed "s/mirserver public: /    /" | sort > mirserver-public-symbols
+-3.2. vi -d mirserver-public-symbols ../src/server/symbols.map"""
++3. For each symbol map (e.g. mir1server)
++3.1. cat raw-output | grep "^mir1server public" | sed "s/mir1server public: /    /" | sort > mir1server-public-symbols
++3.2. vi -d mir1server-public-symbols ../src/server/symbols.map"""
+ 
+ debug = False
+ 
+diff --git a/tools/update_package_abis.sh b/tools/update_package_abis.sh
+index 6aa7e85..2f9caf9 100755
+--- a/tools/update_package_abis.sh
++++ b/tools/update_package_abis.sh
+@@ -10,20 +10,20 @@ then
+ fi
+ 
+ packages="\
+-    libmiral:MIRAL_ABI \
+-    libmircore:MIRCORE_ABI \
+-    libmirclient:MIRCLIENT_ABI \
+-    libmircommon:MIRCOMMON_ABI \
+-    libmirplatform:MIRPLATFORM_ABI \
+-    libmirprotobuf:MIRPROTOBUF_ABI \
+-    libmirserver:MIRSERVER_ABI \
+-    libmircookie:MIRCOOKIE_ABI \
++    libmir1al:MIRAL_ABI \
++    libmir1core:MIRCORE_ABI \
++    libmir1client:MIRCLIENT_ABI \
++    libmir1common:MIRCOMMON_ABI \
++    libmir1platform:MIRPLATFORM_ABI \
++    libmir1protobuf:MIRPROTOBUF_ABI \
++    libmir1server:MIRSERVER_ABI \
++    libmir1cookie:MIRCOOKIE_ABI \
+     mir-client-platform-mesa:MIR_CLIENT_PLATFORM_ABI \
+     mir-platform-graphics-mesa-x:MIR_SERVER_GRAPHICS_PLATFORM_ABI \
+     mir-platform-graphics-mesa-kms:MIR_SERVER_GRAPHICS_PLATFORM_ABI \
+     mir-platform-graphics-eglstream-kms:MIR_SERVER_GRAPHICS_PLATFORM_ABI \
+     mir-platform-input-evdev:MIR_SERVER_INPUT_PLATFORM_ABI\
+-    libmirwayland:MIRWAYLAND_ABI\
++    libmir1wayland:MIRWAYLAND_ABI\
+     mir-platform-graphics-wayland:MIR_SERVER_GRAPHICS_PLATFORM_ABI"
+ 
+ package_name()
