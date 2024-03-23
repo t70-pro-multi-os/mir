@@ -1,3 +1,15 @@
+mir (2.14.1-5) unstable; urgency=medium
+
+  [ Matthias Klose ]
+  * debian/patches:
+    + Add 2001_time64.patch. Fix FTBFS with time_t64. (Closes: #1064171).
+
+  [ Mike Gabriel ]
+  * debian/patches:
+    + Trivially rebase 2002_dont-dpkg-gensymbols-by-upstream.patch.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 23 Mar 2024 07:29:01 +0100
+
 mir (2.14.1-4.1) unstable; urgency=medium
 
   * Non-maintainer upload.
