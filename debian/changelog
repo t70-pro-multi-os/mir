@@ -1,3 +1,10 @@
+mir (2.14.1-4.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * Rename libraries for 64-bit time_t transition.  Closes: #1064171
+
+ -- Benjamin Drung <bdrung@debian.org>  Wed, 28 Feb 2024 20:03:56 +0000
+
 mir (2.14.1-4) unstable; urgency=medium
 
   * debian/control: Bump required wlcs version

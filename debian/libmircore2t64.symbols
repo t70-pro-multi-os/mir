@@ -1,4 +1,4 @@
-libmircore.so.2 libmircore2 #MINVER#
+libmircore.so.2 libmircore2t64 #MINVER#
 * Build-Depends-Package: libmircore-dev
  MIR_CORE_2.9@MIR_CORE_2.9 2.8.0
  (c++|arch-bits=64)"mir::AnonymousShmFile::AnonymousShmFile(unsigned long)@MIR_CORE_2.9" 2.8.0

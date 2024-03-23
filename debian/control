@@ -8,7 +8,7 @@ Uploaders:
  Mike Gabriel <sunweaver@debian.org>,
  Debian UBports Team <team+ubports@tracker.debian.org>,
  Marius Gripsgard <mariogrip@debian.org>,
-Build-Depends: cmake,
+Build-Depends: dpkg-dev (>= 1.22.5), cmake,
                pkgconf,
                debhelper-compat (= 13),
                doxygen,
@@ -71,7 +71,10 @@ Vcs-Git: https://salsa.debian.org/mir-server-team/mir.git
 
 #TODO: Packaging infrastructure for better dependency generation,
 #      ala pkg-xorg's xviddriver:Provides and ABI detection.
-Package: libmirserver58
+Package: libmirserver58t64
+Provides: ${t64:Provides}
+Replaces: libmirserver58
+Breaks: libmirserver58 (<< ${source:Version})
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -84,7 +87,10 @@ Description: Mir Display Server - server library
  .
  Contains the shared library needed by server applications for Mir.
 
-Package: libmirplatform26
+Package: libmirplatform26t64
+Provides: ${t64:Provides}
+Replaces: libmirplatform26
+Breaks: libmirplatform26 (<< ${source:Version})
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -104,7 +110,7 @@ Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
- libmircore2 (= ${binary:Version}),
+ libmircore2t64 (= ${binary:Version}),
 Description: Mir Display Server - core library - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -116,7 +122,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmircommon9 (= ${binary:Version}),
+Depends: libmircommon9t64 (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          libxkbcommon-dev,
          ${misc:Depends},
@@ -134,7 +140,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirplatform26 (= ${binary:Version}),
+Depends: libmirplatform26t64 (= ${binary:Version}),
          libmircommon-dev (= ${binary:Version}),
          libboost-program-options-dev,
          ${misc:Depends},
@@ -151,7 +157,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirserver58 (= ${binary:Version}),
+Depends: libmirserver58t64 (= ${binary:Version}),
          libmirplatform-dev (= ${binary:Version}),
          libmircommon-dev (= ${binary:Version}),
          libglm-dev,
@@ -243,7 +249,10 @@ Description: Mir Display Server - wlcs integration
  .
  Contains libraries for integration with the wlcs test suite
 
-Package: libmircore2
+Package: libmircore2t64
+Provides: ${t64:Provides}
+Replaces: libmircore2
+Breaks: libmircore2 (<< ${source:Version})
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -256,7 +265,10 @@ Description: Mir Display Server - core library
  .
  Contains the 'core' shared library required for the Mir server and client.
 
-Package: libmircommon9
+Package: libmircommon9t64
+Provides: ${t64:Provides}
+Replaces: libmircommon9
+Breaks: libmircommon9 (<< ${source:Version})
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -460,7 +472,10 @@ Description: Mir Display Server - x driver metapackage
  This package depends on a full set of graphics and input drivers for X
  systems.
 
-Package: libmircookie2
+Package: libmircookie2t64
+Provides: ${t64:Provides}
+Replaces: libmircookie2
+Breaks: libmircookie2 (<< ${source:Version})
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -482,7 +497,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmircookie2 (= ${binary:Version}),
+Depends: libmircookie2t64 (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir Display Server - spoof-resistant timestamps - cookie development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
@@ -521,7 +536,10 @@ Description: Mir Display Server - GL renderer - development files
  Contains header files that define the interfaces through which platforms and
  renderers access the functionality needed to render with GL.
 
-Package: libmiral5
+Package: libmiral5t64
+Provides: ${t64:Provides}
+Replaces: libmiral5
+Breaks: libmiral5 (<< ${source:Version})
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -542,7 +560,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmiral5 (= ${binary:Version}),
+Depends: libmiral5t64 (= ${binary:Version}),
          libmircommon-dev (>= ${source:Version}), libmircommon-dev (<< ${source:Version}.1~),
          ${misc:Depends},
 Description: Mir Display Server - ABI preserving abstraction layer - development headers
@@ -555,7 +573,10 @@ Description: Mir Display Server - ABI preserving abstraction layer - development
  Contains header files required for development using the MirAL abstraction
  layer.
 
-Package: libmiroil3
+Package: libmiroil3t64
+Provides: ${t64:Provides}
+Replaces: libmiroil3
+Breaks: libmiroil3 (<< ${source:Version})
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -575,7 +596,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmiroil3 (= ${binary:Version}),
+Depends: libmiroil3t64 (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir Display Server - Lomiri compatibility library - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
@@ -586,7 +607,10 @@ Description: Mir Display Server - Lomiri compatibility library - development hea
  Contains header files required for development using the Lomiri compatibility
  library.
 
-Package: libmirwayland4
+Package: libmirwayland4t64
+Provides: ${t64:Provides}
+Replaces: libmirwayland4
+Breaks: libmirwayland4 (<< ${source:Version})
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -605,7 +629,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmirwayland4 (= ${binary:Version}),
+Depends: libmirwayland4t64 (= ${binary:Version}),
          libmircommon-dev (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          ${misc:Depends},
