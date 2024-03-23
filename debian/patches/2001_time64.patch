@@ -1,0 +1,10 @@
+--- a/tests/mir_test_framework/open_wrapper.cpp
++++ b/tests/mir_test_framework/open_wrapper.cpp
+@@ -20,6 +20,7 @@
+  * the build to fail with duplicate definitions.
+  */
+ #undef _FILE_OFFSET_BITS
++#undef _TIME_BITS
+ 
+ #include "mir_test_framework/open_wrapper.h"
+ #include "mir_test_framework/interposer_helper.h"
