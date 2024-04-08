@@ -6,17 +6,17 @@ Subject: miral: fix missing dsi enumeration
   them except for this file, Virtual, DSI, and DPI are enumerated. make miral's 
   output enumeration consistent with rest of mir graphics.
 
-Index: mir-1.8.2/include/miral/miral/output.h
-===================================================================
---- mir-1.8.2.orig/include/miral/miral/output.h
-+++ mir-1.8.2/include/miral/miral/output.h
-@@ -55,6 +55,9 @@ public:
+--- a/include/miral/miral/output.h
++++ b/include/miral/miral/output.h
+@@ -54,7 +54,10 @@
+         hdmia,
          hdmib,
          tv,
-         edp,
-+        virtual,
+-        edp
++        edp,
++        virt,
 +        dsi,
-+        dpi,
++        dpi
      };
  
      explicit Output(const mir::graphics::DisplayConfigurationOutput &output);
