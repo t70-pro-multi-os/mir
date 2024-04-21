@@ -1,3 +1,18 @@
+mir (2.14.1-6) unstable; urgency=medium
+
+  [ Helmut Grohne ]
+  * debian/:
+    + Improve cross building: Use packages mir_wayland_generator during cross
+      builds. (Closes: #1069578)
+  * debian/control:
+    + Fix noinsttest build profile: skip package mir-wlcs-integration.
+
+  [ Mike Gabriel ]
+  * debian/control:
+    + Bump Standards-Version to 4.7.0. No changes needed.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 21 Apr 2024 10:25:29 +0200
+
 mir (2.14.1-5) unstable; urgency=medium
 
   [ Matthias Klose ]
