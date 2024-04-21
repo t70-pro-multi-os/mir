@@ -73,6 +73,10 @@ ifneq (,$(filter noinsttest,$(DEB_BUILD_PROFILES)))
 	COMMON_CONFIGURE_OPTIONS += -DMIR_ENABLE_TESTS=OFF
 endif
 
+ifneq (,$(filter cross,$(DEB_BUILD_PROFILES)))
+        COMMON_CONFIGURE_OPTIONS += -DMIR_WAYLAND_GENERATOR_EXECUTABLE=/usr/bin/mir_wayland_generator
+endif
+
 # We can't guarantee non-Ubuntu builds will build against WLCS packages we
 # control, so disable it on non-Ubuntu builds
 #ifeq ($(filter Ubuntu,$(DEB_VENDOR)),)
