@@ -142,7 +142,7 @@ override_dh_shlibdeps:
 	dh_shlibdeps -Xmir-test-data
 
 override_dh_gencontrol:
-	dh_gencontrol -Nlibmir1al3 -Nlibmir1al-dev
+	dh_gencontrol -Nlibmir1al3 -Nlibmir1al-dev -- -V'libmir1al3:Version=$(MIRAL_VERSION)'
 	dh_gencontrol -plibmir1al3 -plibmir1al-dev -- -v$(MIRAL_VERSION) -V'libmir1al3:Version=$(MIRAL_VERSION)'
 
 get-orig-source:
