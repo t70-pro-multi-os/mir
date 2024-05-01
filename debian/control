@@ -187,7 +187,8 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
-Depends: libmir1common-dev (= ${binary:Version}),
+Depends: libmir1al-dev (= ${binary:Version}),
+         libmir1common-dev (= ${binary:Version}),
          libmir1platform-dev (= ${binary:Version}),
          libmir1server-dev (= ${binary:Version}),
          mir1-renderer-gl-dev (= ${binary:Version}),
