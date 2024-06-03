@@ -4,9 +4,7 @@
 	dh $@ --with python3
 
 override_dh_auto_configure:
-	# Debian defines CMAKE_INSTALL_SYSCONFDIR as /usr/etc, which is wrong.
-	# So until Debian bug 719148 is fixed, do it ourselves.
-	dh_auto_configure -- -DCMAKE_INSTALL_SYSCONFDIR=/etc
+	dh_auto_configure
 	dh_auto_configure --sourcedirectory=tests/autopilot --buildsystem=pybuild
 
 override_dh_auto_build:
