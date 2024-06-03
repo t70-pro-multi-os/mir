@@ -21,7 +21,7 @@ Build-Depends: cmake,
                libmir1client-dev (>= 0.26.0),
                libmir1server-dev (>= 0.26.0),
                pkg-config,
-               python3,
+               python3-all,
                python3-pil:native,
                python3-setuptools,
 Standards-Version: 3.9.8
