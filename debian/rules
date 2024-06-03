@@ -1,7 +1,7 @@
 #!/usr/bin/make -f
 
 %:
-	dh $@ --parallel --fail-missing --with python3
+	dh $@ --with python3
 
 override_dh_auto_configure:
 	# Debian defines CMAKE_INSTALL_SYSCONFDIR as /usr/etc, which is wrong.
@@ -15,4 +15,4 @@ override_dh_install:
 	    $$python setup.py install --root=$(CURDIR)/debian/tmp --install-layout=deb; \
 	done; \
 	cd $(CURDIR)
-	dh_install -X'*.pyc' --fail-missing
+	dh_install -X'*.pyc'
