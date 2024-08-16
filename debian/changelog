@@ -1,3 +1,13 @@
+mir (2.14.1-7) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 0001_add-missing-header-for-count_if.patch. Fix FTBFS against GCC-14.
+      (Closes: #1075277).
+  * debian/*.symbols:
+    + Drop files. (Closes: #1015543).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 16 Aug 2024 10:37:55 +0200
+
 mir (2.14.1-6) unstable; urgency=medium
 
   [ Helmut Grohne ]
