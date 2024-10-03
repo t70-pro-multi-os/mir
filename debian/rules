@@ -52,10 +52,10 @@ ifeq ($(filter ppc64el,$(DEB_HOST_ARCH)),ppc64el)
 	endif
 endif
 ifeq ($(filter riscv64,$(DEB_HOST_ARCH)),riscv64)
-       # Disable spurious error on GCC-12
-       ifneq ($(shell gcc --version | grep '12.[[:digit:]]\+.[[:digit:]]\+$$'),)
-               COMMON_CONFIGURE_OPTIONS += -DMIR_COMPILER_QUIRKS="test_linearising_executor.cpp:use-after-free"
-       endif
+	# Disable spurious error on GCC>=12
+	ifneq ($(shell gcc --version | grep] '1[234].[[:digit:]]\+.[[:digit:]]\+$$'),)
+		COMMON_CONFIGURE_OPTIONS += -DMIR_COMPILER_QUIRKS="test_linearising_executor.cpp:use-after-free"
+	endif
 endif
 
 # Disable LTO if optimizations are off
