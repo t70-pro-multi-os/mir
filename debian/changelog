@@ -1,3 +1,14 @@
+mir (2.14.1-8) UNRELEASED; urgency=medium
+
+  * debian/rules:
+    + Set XDG_RUNTIME_DIR to /tmp during unit tests.
+    + Set more compiler quirks on ppc64el and apply them when build with gcc-12,
+      gcc-13 and gcc-14.
+    + Set compiler quirks on riscv64 for gcc-12, gcc-13 and gcc-14.
+    + Disable pre-compiled headers for gcc-12, gcc-13 and gcc-14.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 03 Oct 2024 11:15:31 +0200
+
 mir (2.14.1-7) unstable; urgency=medium
 
   * debian/patches:
