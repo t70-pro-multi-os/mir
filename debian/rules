@@ -80,6 +80,11 @@ ifneq (,$(filter cross,$(DEB_BUILD_PROFILES)))
         COMMON_CONFIGURE_OPTIONS += -DMIR_WAYLAND_GENERATOR_EXECUTABLE=/usr/bin/mir_wayland_generator
 endif
 
+# Disable pre-compiled headers on GCC>=12
+ifneq ($(shell gcc --version | grep '1[234].[[:digit:]]\+.[[:digit:]]\+$$'),)
+  COMMON_CONFIGURE_OPTIONS += -DMIR_USE_PRECOMPILED_HEADERS=OFF
+endif
+
 # We can't guarantee non-Ubuntu builds will build against WLCS packages we
 # control, so disable it on non-Ubuntu builds
 #ifeq ($(filter Ubuntu,$(DEB_VENDOR)),)
