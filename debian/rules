@@ -68,6 +68,15 @@ ifneq ($(shell ld --version | grep '2.43.1$$'),)
 	DEB_BUILD_MAINT_OPTIONS += optimize=-lto
 endif
 
+# We can't guarantee non-Ubuntu builds will build against WLCS packages we
+# control, so disable it on non-Ubuntu builds
+#ifeq ($(filter Ubuntu,$(DEB_VENDOR)),)
+	COMMON_CONFIGURE_OPTIONS += -DMIR_RUN_WLCS_TESTS=OFF
+#endif
+
+# see, if this prevents from build failures on some exotic architectures (like e.g. mips64el):
+COMMON_CONFIGURE_OPTIONS += -DMIR_USE_LD=ld
+
 ifneq (,$(filter noinsttest,$(DEB_BUILD_PROFILES)))
 	COMMON_CONFIGURE_OPTIONS += -DMIR_ENABLE_TESTS=OFF
 endif
@@ -80,15 +89,6 @@ endif
 ifneq ($(shell gcc --version | grep '1[234].[[:digit:]]\+.[[:digit:]]\+$$'),)
   COMMON_CONFIGURE_OPTIONS += -DMIR_USE_PRECOMPILED_HEADERS=OFF
 endif
-
-# We can't guarantee non-Ubuntu builds will build against WLCS packages we
-# control, so disable it on non-Ubuntu builds
-#ifeq ($(filter Ubuntu,$(DEB_VENDOR)),)
-COMMON_CONFIGURE_OPTIONS += -DMIR_RUN_WLCS_TESTS=OFF
-#endif
-
-# see, if this prevents from build failures on some exotic architectures (like e.g. mips64el):
-COMMON_CONFIGURE_OPTIONS += -DMIR_USE_LD=ld
 
 export DEB_BUILD_MAINT_OPTIONS
 
