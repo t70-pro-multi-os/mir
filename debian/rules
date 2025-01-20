@@ -45,7 +45,6 @@ COMMON_CONFIGURE_OPTIONS = \
   -DCMAKE_INSTALL_LIBEXECDIR="lib/$(DEB_HOST_MULTIARCH)/mir"\
   -DMIR_BUILD_INTERPROCESS_TESTS=OFF\
   -DMIR_FATAL_COMPILE_WARNINGS=OFF\
-  -DMIR_LINK_TIME_OPTIMIZATION=ON\
 
 ifeq ($(filter ppc64el,$(DEB_HOST_ARCH)),ppc64el)
 	# Disable spurious error on GCC>=12
@@ -69,7 +68,7 @@ ifeq ($(filter noopt,$(DEB_BUILD_OPTIONS)),noopt)
 	DEB_BUILD_MAINT_OPTIONS += optimize=-lto
 else
   # Disable LTO, due to failing to build
-  ifneq (,$(filter $(DEB_HOST_ARCH),mips64el ppc64 s390x))
+  ifneq (,$(filter $(DEB_HOST_ARCH),mips64el ppc64 s390x arm64 armhf armel))
 	COMMON_CONFIGURE_OPTIONS += -DMIR_LINK_TIME_OPTIMIZATION=OFF
 	DEB_BUILD_MAINT_OPTIONS += optimize=-lto
   else
