@@ -62,18 +62,10 @@ ifeq ($(filter riscv64,$(DEB_HOST_ARCH)),riscv64)
 	endif
 endif
 
-# Disable LTO if optimizations are off
-ifeq ($(filter noopt,$(DEB_BUILD_OPTIONS)),noopt)
-	COMMON_CONFIGURE_OPTIONS += -DMIR_LINK_TIME_OPTIMIZATION=OFF
+# Disable LTO on broken binutils
+# https://bugs.launchpad.net/ubuntu/+source/binutils/+bug/2070302
+ifneq ($(shell ld --version | grep '2.43.1$$'),)
 	DEB_BUILD_MAINT_OPTIONS += optimize=-lto
-else
-  # Disable LTO, due to failing to build
-  ifneq (,$(filter $(DEB_HOST_ARCH),mips64el ppc64 s390x arm64 armhf armel))
-	COMMON_CONFIGURE_OPTIONS += -DMIR_LINK_TIME_OPTIMIZATION=OFF
-	DEB_BUILD_MAINT_OPTIONS += optimize=-lto
-  else
-	COMMON_CONFIGURE_OPTIONS += -DMIR_LINK_TIME_OPTIMIZATION=ON
-  endif
 endif
 
 ifneq (,$(filter noinsttest,$(DEB_BUILD_PROFILES)))
