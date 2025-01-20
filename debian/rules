@@ -1,5 +1,8 @@
 #!/usr/bin/make -f
 
+BUILD_HOME=$(CURDIR)/debian/home
+BUILD_XDG_RUNTIME_DIR=$(CURDIR)/debian/run
+
 include /usr/share/dpkg/default.mk
 include debian/opts.mk
 
@@ -22,7 +25,9 @@ override_dh_auto_test-arch:
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 ifeq ($(filter mipsel riscv64,$(DEB_HOST_ARCH)),)
 ifeq ($(DEB_HOST_ARCH_ENDIAN),little)
-	XDG_RUNTIME_DIR=/tmp GTEST_OUTPUT=xml:./ dh_auto_build -- ARGS="-V" ptest
+	mkdir -p $(BUILD_HOME)
+	mkdir -p $(BUILD_XDG_RUNTIME_DIR)
+	export HOME="$(BUILD_HOME)" && export XDG_RUNTIME_DIR="$(BUILD_XDG_RUNTIME_DIR)" && GTEST_OUTPUT=xml:./ dh_auto_build -- ARGS="-V" ptest
 else
 	echo "Testsuite disabled on $(DEB_HOST_ARCH) due to lack of big-endian support."
 endif
@@ -163,6 +168,11 @@ override_dh_shlibdeps:
 override_dh_gencontrol:
 	dh_gencontrol -Nlibmiral5t64 -Nlibmiral-dev
 	dh_gencontrol -plibmiral5t64 -plibmiral-dev -- -v$(MIRAL_VERSION) -V'libmiral5t64:Version=$(MIRAL_VERSION)'
+
+override_dh_clean:
+	dh_clean
+	rm -Rfv $(BUILD_HOME)
+	rm -Rfv $(BUILD_XDG_RUNTIME_DIR)
 
 get-orig-source:
 	uscan --noconf --force-download --rename --download-current-version --destdir=..
