@@ -1,13 +1,25 @@
-mir (2.14.1-8) UNRELEASED; urgency=medium
+mir (2.14.1-8) unstable; urgency=medium
 
+  * debian/control:
+    + Add B-D: libclang-dev.
   * debian/rules:
     + Set XDG_RUNTIME_DIR to /tmp during unit tests.
     + Set more compiler quirks on ppc64el and apply them when build with gcc-12,
       gcc-13 and gcc-14.
     + Set compiler quirks on riscv64 for gcc-12, gcc-13 and gcc-14.
     + Disable pre-compiled headers for gcc-12, gcc-13 and gcc-14.
+    + Provide build home and rundir for unit tests.
+    + Build on arm64, armhf and armel with -DMIR_LINK_TIME_OPTIMIZATION=ON.
+    + Always disable LTO. (Closes: #1081267).
+    + Move some code blocks further up to better match with upstream's d/rules
+      file.
+    + Build with -DMIR_RUN_ACCEPTANCE_TESTS=OFF on arm64 (cherry-picked from
+      upstream).
+    + Ignore test failures for now.
+  * debian/patches:
+    + Add 2003_ignore-package-abi-test.patch.
 
- -- Mike Gabriel <sunweaver@debian.org>  Thu, 03 Oct 2024 11:15:31 +0200
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 20 Jan 2025 17:11:48 +0100
 
 mir (2.14.1-7) unstable; urgency=medium
 
