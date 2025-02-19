@@ -1,3 +1,9 @@
+mir (2.19.3-1) UNRELEASED; urgency=medium
+
+  * New upstream release.
+
+ -- Simon Quigley <tsimonq2@debian.org>  Wed, 19 Feb 2025 14:37:46 -0600
+
 mir (2.14.1-8) unstable; urgency=medium
 
   * debian/control:
