@@ -1414,7 +1414,7 @@ Files: HACKING.md
  debian/libmiral5.install
  debian/libmiral5.symbols
  debian/libmircommon-dev.install
- debian/libmircommon9.install
+ debian/libmircommon11.install
  debian/libmircookie-dev.install
  debian/libmircookie2.install
  debian/libmircookie2.symbols
@@ -1425,10 +1425,10 @@ Files: HACKING.md
  debian/libmiroil3.install
  debian/libmiroil3.symbols
  debian/libmirplatform-dev.install
- debian/libmirplatform24.install
+ debian/libmirplatform30.install
  debian/libmirrenderer-dev.install
  debian/libmirserver-dev.install
- debian/libmirserver58.install
+ debian/libmirserver62.install
  debian/libmirwayland-bin.install
  debian/libmirwayland-bin.manpages
  debian/libmirwayland-dev.install
@@ -1452,10 +1452,10 @@ Files: HACKING.md
  debian/mir-doc.doc-base
  debian/mir-doc.examples
  debian/mir-doc.install
- debian/mir-platform-graphics-eglstream-kms20.install
- debian/mir-platform-graphics-gbm-kms20.install
- debian/mir-platform-graphics-wayland20.install
- debian/mir-platform-graphics-x20.install
+ debian/mir-platform-graphics-eglstream-kms22.install
+ debian/mir-platform-graphics-gbm-kms22.install
+ debian/mir-platform-graphics-wayland22.install
+ debian/mir-platform-graphics-x22.install
  debian/mir-platform-input-evdev8.install
  debian/mir-renderer-gl-dev.install
  debian/mir-test-tools.install

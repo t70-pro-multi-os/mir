@@ -149,9 +149,9 @@ MIRAL_VERSION=$(MIRAL_RELEASE).$(DEB_VERSION)
 
 # TODO: we'll use a symbol file once mir is abi stable
 override_dh_makeshlibs:
-	dh_makeshlibs -Nlibmiral5t64 -V -Nmir-test-tools
-	# libmiral5 *has* a symbols file, so we don't need to -V it!
-	dh_makeshlibs -plibmiral5t64 -- -v$(MIRAL_RELEASE)
+	dh_makeshlibs -Nlibmiral7 -V -Nmir-test-tools
+	# libmiral7 *has* a symbols file, so we don't need to -V it!
+	dh_makeshlibs -plibmiral7 -- -v$(MIRAL_RELEASE)
 
 override_dh_missing:
 	dh_missing --fail-missing
@@ -165,8 +165,8 @@ override_dh_shlibdeps:
 	dh_shlibdeps -Xmir-test-data
 
 override_dh_gencontrol:
-	dh_gencontrol -Nlibmiral5t64 -Nlibmiral-dev
-	dh_gencontrol -plibmiral5t64 -plibmiral-dev -- -v$(MIRAL_VERSION) -V'libmiral5t64:Version=$(MIRAL_VERSION)'
+	dh_gencontrol -Nlibmiral7 -Nlibmiral-dev
+	dh_gencontrol -plibmiral7 -plibmiral-dev -- -v$(MIRAL_VERSION) -V'libmiral7:Version=$(MIRAL_VERSION)'
 
 override_dh_clean:
 	dh_clean

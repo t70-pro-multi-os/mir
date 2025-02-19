@@ -1,6 +1,21 @@
 mir (2.19.3-1) UNRELEASED; urgency=medium
 
-  * New upstream release.
+  * New upstream release:
+    - Rename binary packages for ABI bumps:
+      + libmirserver58t64 -> libmirserver62
+      + libmirplatform26t64 -> libmirplatform30
+      + libmircommon9t64 -> libmircommon11
+      + mir-platform-graphics-x20 -> mir-platform-graphics-x22
+      + mir-platform-graphics-gbm-kms20 -> mir-platform-graphics-gbm-kms22
+      + mir-platform-graphics-eglstream-kms20 ->
+        mir-platform-graphics-eglstream-kms22
+      + mir-platform-graphics-wayland20 -> mir-platform-graphics-wayland22
+      + mir-platform-rendering-egl-generic20 ->
+        mir-platform-rendering-egl-generic22
+      + mir-platform-input-evdev8 -> mir-platform-input-evdev10
+      + libmiral5t64 -> libmiral7
+      + libmiroil3t64 -> libmiroil5
+      + libmirwayland4t64 -> libmirwayland5
 
  -- Simon Quigley <tsimonq2@debian.org>  Wed, 19 Feb 2025 14:37:46 -0600
 
