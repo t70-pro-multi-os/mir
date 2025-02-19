@@ -4,8 +4,8 @@ Forwarded: not-required, Debian-specific patch
 
 --- a/src/miral/CMakeLists.txt
 +++ b/src/miral/CMakeLists.txt
-@@ -131,7 +131,7 @@
-     MIR_LINK_TIME_OPTIMIZATION AND  # g++ generates slightly different symbols without LTO (but we don't care)
+@@ -156,7 +156,7 @@ if (CMAKE_COMPILER_IS_GNUCXX   AND  # cl
+     MIR_USE_LD EQUAL "ld"      AND  # lld on 22.04 generates slightly different symbols (but we don't care)
      MIR_DPKG_GENSYMBOLS)
  
 -    set(MIR_CHECK_MIRAL_SYMBOLS_DEFAULT ALL)

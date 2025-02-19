@@ -16,6 +16,14 @@ mir (2.19.3-1) UNRELEASED; urgency=medium
       + libmiral5t64 -> libmiral7
       + libmiroil3t64 -> libmiroil5
       + libmirwayland4t64 -> libmirwayland5
+    - Refresh patches:
+      + debian/patches/1003_cross.patch
+      + debian/patches/2002_dont-dpkg-gensymbols-by-upstream.patch
+      + debian/patches/2003_ignore-package-abi-test.patch
+    - Remove patches (applied upstream):
+      + debian/patches/0001_add-missing-header-for-count_if.patch
+      + debian/patches/1002_arch-indep-only-install-target.patch
+      + debian/patches/2001_time64.patch
 
  -- Simon Quigley <tsimonq2@debian.org>  Wed, 19 Feb 2025 14:37:46 -0600
 
