@@ -1,0 +1,2 @@
+usr/include/mir*-internal/*
+usr/lib/*/pkgconfig/mir*-internal.pc

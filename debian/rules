@@ -96,9 +96,9 @@ $(info COMMON_CONFIGURE_OPTIONS: ${COMMON_CONFIGURE_OPTIONS})
 $(info DEB_BUILD_MAINT_OPTIONS: ${DEB_BUILD_MAINT_OPTIONS})
 
 ifneq ($(filter amd64 i386,$(DEB_HOST_ARCH)),)
-	AVAILABLE_PLATFORMS=gbm-kms\;x11\;wayland\;eglstream-kms
+	AVAILABLE_PLATFORMS=atomic-kms\;gbm-kms\;x11\;wayland\;eglstream-kms
 else
-	AVAILABLE_PLATFORMS=gbm-kms\;x11\;wayland
+	AVAILABLE_PLATFORMS=atomic-kms\;gbm-kms\;x11\;wayland
 endif
 
 override_dh_auto_configure:

@@ -16,6 +16,7 @@ mir (2.19.3-1) UNRELEASED; urgency=medium
       + libmiral5t64 -> libmiral7
       + libmiroil3t64 -> libmiroil5
       + libmirwayland4t64 -> libmirwayland5
+    - Add several additional packages.
     - Refresh patches:
       + debian/patches/1003_cross.patch
       + debian/patches/2002_dont-dpkg-gensymbols-by-upstream.patch
