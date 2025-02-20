@@ -126,20 +126,6 @@ endif
 	# Run cmake again to pick up wlcs tests, because reasons?
 	cmake build-$(DEB_HOST_ARCH)
 
-# binary-only builds still need the doc files, otherwise the
-# install target fails
-override_dh_auto_build-arch: override_dh_auto_build-indep
-	dh_auto_build
-
-# Only build the docs when we need them
-override_dh_auto_build-indep:
-	dh_auto_build -- doc
-
-override_dh_auto_install-indep:
-	dh_auto_build -- DESTDIR=$(CURDIR)/debian/tmp doc-install
-	cd debian/tmp/usr/share/doc/mir-doc/html/ && rdfind -makesymlinks true .
-	cd debian/tmp/usr/share/doc/mir-doc/html/ && symlinks -rc .
-
 # Reconstruct the MirAL version
 MIRAL_VERSION_MAJOR = $(shell perl -n -e '/^set\(MIRAL_VERSION_MAJOR ([0-9]*)\)$$/ && print $$1' src/CMakeLists.txt)
 MIRAL_VERSION_MINOR = $(shell perl -n -e '/^set\(MIRAL_VERSION_MINOR ([0-9]*)\)$$/ && print $$1' src/CMakeLists.txt)

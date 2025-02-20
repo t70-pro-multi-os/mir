@@ -209,18 +209,6 @@ Description: Mir Display Server - demonstration programs
  .
  Contains demo applications that use the Mir display server
 
-Package: mir-doc
-Section: doc
-Architecture: all
-Depends: ${misc:Depends},
-Recommends: python3,
-            python3-pil,
-Description: Mir Display Server - API documentation for Mir
- Mir is a display server running on Linux systems, with a focus on efficiency,
- robust operation and a well-defined driver model.
- .
- This package installs the mir API documentation.
-
 Package: mir-test-tools
 Build-Profiles: <!noinsttest>
 Architecture: linux-any
