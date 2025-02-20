@@ -30,6 +30,7 @@ mir (2.19.3-1) UNRELEASED; urgency=medium
   * Add symbols files for each library file based on upstream's.
   * Remove the mir-doc package, upstream replaced it with online
     documentation.
+  * Remove dh_missing --fail-missing, it is redundant in recent debhelper.
 
  -- Simon Quigley <tsimonq2@debian.org>  Wed, 19 Feb 2025 14:37:46 -0600
 

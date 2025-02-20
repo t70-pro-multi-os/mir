@@ -139,9 +139,6 @@ override_dh_makeshlibs:
 	# libmiral7 *has* a symbols file, so we don't need to -V it!
 	dh_makeshlibs -plibmiral7 -- -v$(MIRAL_RELEASE)
 
-override_dh_missing:
-	dh_missing --fail-missing
-
 # Don't try to strip libraries used as test data
 override_dh_strip:
 	dh_strip -Xmir-test-data
