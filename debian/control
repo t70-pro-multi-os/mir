@@ -387,7 +387,7 @@ Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
-Description: Display server for Ubuntu - virtual display platform
+Description: Mir Display Server - virtual display platform
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
@@ -451,7 +451,7 @@ Depends: ${misc:Depends},
          mir-platform-graphics-atomic-kms22,
          mir-platform-input-evdev10,
          mir-platform-rendering-egl-generic,
-Description: Display server for Ubuntu - gbm-kms driver metapackage
+Description: Mir Display Server - gbm-kms driver metapackage
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
@@ -510,7 +510,7 @@ Architecture: linux-any
 Multi-Arch: same
 Pre-Depends: ${misc:Pre-Depends}
 Depends: mir-platform-graphics-virtual22
-Description: Display server for Ubuntu - virtual display provider metapackage
+Description: Mir Display Server - virtual display provider metapackage
  Mir is a display server running on linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
  .
@@ -706,6 +706,6 @@ Depends: ${misc:Depends},
          xwayland,
          dmz-cursor-theme,
          xkb-data
-Description: Display server for Ubuntu - kiosk hosting X11 apps
+Description: Mir Display Server - kiosk hosting X11 apps
  .
  Contains an "X11 kiosk" compositor based on the Mir display server
