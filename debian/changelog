@@ -26,6 +26,7 @@ mir (2.19.3-1) UNRELEASED; urgency=medium
       + debian/patches/1002_arch-indep-only-install-target.patch
       + debian/patches/2001_time64.patch
     - Add a build dependency on libxcb-randr0-dev.
+    - debian/mir-demos.install: refresh installed files.
   * Add symbols files for each library file based on upstream's.
   * Remove the mir-doc package, upstream replaced it with online
     documentation.
