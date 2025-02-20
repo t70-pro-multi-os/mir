@@ -24,6 +24,7 @@ mir (2.19.3-1) UNRELEASED; urgency=medium
       + debian/patches/0001_add-missing-header-for-count_if.patch
       + debian/patches/1002_arch-indep-only-install-target.patch
       + debian/patches/2001_time64.patch
+  * Add symbols files for each library file based on upstream's.
 
  -- Simon Quigley <tsimonq2@debian.org>  Wed, 19 Feb 2025 14:37:46 -0600
 
