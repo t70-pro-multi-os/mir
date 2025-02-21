@@ -1,3 +1,4 @@
+# SymbolsHelper-Confirmed: 2.19.3 amd64
 libmircore.so.2 libmircore2 #MINVER#
 * Build-Depends-Package: libmircore-dev
  MIR_CORE_2.9@MIR_CORE_2.9 2.8.0

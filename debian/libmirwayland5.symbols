@@ -1,3 +1,4 @@
+# SymbolsHelper-Confirmed: 2.19.3 amd64 armel armhf i386 loong64 powerpc ppc64 s390x sparc64 x32
 libmirwayland.so.5 libmirwayland5 #MINVER#
 * Build-Depends-Package: libmirwayland-dev
  MIRWAYLAND_2.17@MIRWAYLAND_2.17 2.19.3
@@ -2132,6 +2133,12 @@ libmirwayland.so.5 libmirwayland5 #MINVER#
  _ZN5boost6detail17sp_counted_impl_pINS_16exception_detail15error_info_baseEED0Ev@Base 2.19.3
  _ZN5boost6detail17sp_counted_impl_pINS_16exception_detail15error_info_baseEED1Ev@Base 2.19.3
  _ZN5boost6detail17sp_counted_impl_pINS_16exception_detail15error_info_baseEED2Ev@Base 2.19.3
+ (arch=armel)_ZN9__gnu_cxx24__concurrence_lock_errorD0Ev@Base 2.19.3
+ (arch=armel)_ZN9__gnu_cxx24__concurrence_lock_errorD1Ev@Base 2.19.3
+ (arch=armel)_ZN9__gnu_cxx24__concurrence_lock_errorD2Ev@Base 2.19.3
+ (arch=armel)_ZN9__gnu_cxx26__concurrence_unlock_errorD0Ev@Base 2.19.3
+ (arch=armel)_ZN9__gnu_cxx26__concurrence_unlock_errorD1Ev@Base 2.19.3
+ (arch=armel)_ZN9__gnu_cxx26__concurrence_unlock_errorD2Ev@Base 2.19.3
  _ZNK3mir7wayland10Compositor18destroy_and_deleteEv@MIRWAYLAND_2.17 2.19.3
  _ZNK3mir7wayland10Compositor6Global14interface_nameEv@MIRWAYLAND_2.17 2.19.3
  _ZNK3mir7wayland10DataDevice15send_drop_eventEv@MIRWAYLAND_2.17 2.19.3
@@ -2379,20 +2386,32 @@ libmirwayland.so.5 libmirwayland5 #MINVER#
  _ZNK5boost16exception_detail25error_info_container_impl5cloneEv@Base 2.19.3
  _ZNK5boost16exception_detail25error_info_container_impl7add_refEv@Base 2.19.3
  _ZNK5boost16exception_detail25error_info_container_impl7releaseEv@Base 2.19.3
- _ZNSt15_Sp_counted_ptrIDnLN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv@Base 2.19.3
- _ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv@Base 2.19.3
- _ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE10_M_releaseEv@Base 2.19.3
- _ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE24_M_release_last_use_coldEv@Base 2.19.3
- _ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv@Base 2.19.3
- _ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv@Base 2.19.3
- _ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info@Base 2.19.3
- _ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EED0Ev@Base 2.19.3
- _ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EED1Ev@Base 2.19.3
- _ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EED2Ev@Base 2.19.3
+ (arch=armel)_ZNK9__gnu_cxx24__concurrence_lock_error4whatEv@Base 2.19.3
+ (arch=armel)_ZNK9__gnu_cxx26__concurrence_unlock_error4whatEv@Base 2.19.3
+ (optional=templinst|arch=x32)_ZNSt11unique_lockISt5mutexE6unlockEv@Base 2.19.3
+ (optional=templinst|arch=armel)_ZNSt15_Sp_counted_ptrIDnLN9__gnu_cxx12_Lock_policyE1EE10_M_disposeEv@Base 2.19.3
+ (arch=!armel)_ZNSt15_Sp_counted_ptrIDnLN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv@Base 2.19.3
+ (optional=templinst|arch=armel)_ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE1EE10_M_destroyEv@Base 2.19.3
+ (optional=templinst|arch=armel)_ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE1EE10_M_releaseEv@Base 2.19.3
+ (arch=!armel)_ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv@Base 2.19.3
+ (arch=!armel)_ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE10_M_releaseEv@Base 2.19.3
+ (arch=amd64 loong64 ppc64 s390x)_ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE24_M_release_last_use_coldEv@Base 2.19.3
+ (optional=templinst|arch=armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE1EE10_M_destroyEv@Base 2.19.3
+ (optional=templinst|arch=armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE1EE10_M_disposeEv@Base 2.19.3
+ (optional=templinst|arch=armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE1EE14_M_get_deleterERKSt9type_info@Base 2.19.3
+ (optional=templinst|arch=armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE1EED0Ev@Base 2.19.3
+ (optional=templinst|arch=armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE1EED1Ev@Base 2.19.3
+ (optional=templinst|arch=armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE1EED2Ev@Base 2.19.3
+ (arch=!armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv@Base 2.19.3
+ (arch=!armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv@Base 2.19.3
+ (arch=!armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info@Base 2.19.3
+ (arch=!armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EED0Ev@Base 2.19.3
+ (arch=!armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EED1Ev@Base 2.19.3
+ (arch=!armel)_ZNSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EED2Ev@Base 2.19.3
  _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE10_M_disposeEv@Base 2.19.3
  _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE6appendEPKc@Base 2.19.3
- _ZNSt8_Rb_treeIN3mir10IntWrapperINS0_7wayland6detail20DestroyListenerIdTagEiEESt4pairIKS5_St8functionIFvvEEESt10_Select1stISB_ESt4lessIS5_ESaISB_EE22_M_emplace_hint_uniqueIJRKSt21piecewise_construct_tSt5tupleIJRS7_EESM_IJEEEEESt17_Rb_tree_iteratorISB_ESt23_Rb_tree_const_iteratorISB_EDpOT_@Base 2.19.3
- _ZSt19piecewise_construct@Base 2.19.3
+ (arch=amd64)_ZNSt8_Rb_treeIN3mir10IntWrapperINS0_7wayland6detail20DestroyListenerIdTagEiEESt4pairIKS5_St8functionIFvvEEESt10_Select1stISB_ESt4lessIS5_ESaISB_EE22_M_emplace_hint_uniqueIJRKSt21piecewise_construct_tSt5tupleIJRS7_EESM_IJEEEEESt17_Rb_tree_iteratorISB_ESt23_Rb_tree_const_iteratorISB_EDpOT_@Base 2.19.3
+ (arch=amd64)_ZSt19piecewise_construct@Base 2.19.3
  _ZTIN3mir7wayland10Compositor6GlobalE@MIRWAYLAND_2.17 2.19.3
  _ZTIN3mir7wayland10CompositorE@MIRWAYLAND_2.17 2.19.3
  _ZTIN3mir7wayland10DataDeviceE@MIRWAYLAND_2.17 2.19.3
@@ -2519,9 +2538,16 @@ libmirwayland.so.5 libmirwayland5 #MINVER#
  _ZTIN5boost6detail15sp_counted_baseE@Base 2.19.3
  _ZTIN5boost6detail17sp_counted_impl_pINS_16exception_detail15error_info_baseEEE@Base 2.19.3
  _ZTIN5boost9exceptionE@Base 2.19.3
- _ZTISt11_Mutex_baseILN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
- _ZTISt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
- _ZTISt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
+ (arch=armel)_ZTIN9__gnu_cxx24__concurrence_lock_errorE@Base 2.19.3
+ (arch=armel)_ZTIN9__gnu_cxx26__concurrence_unlock_errorE@Base 2.19.3
+ (arch=armel)_ZTIN9__gnu_cxx7__mutexE@Base 2.19.3
+ (arch=armel)_ZTISt11_Mutex_baseILN9__gnu_cxx12_Lock_policyE1EE@Base 2.19.3
+ (arch=!armel)_ZTISt11_Mutex_baseILN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
+ (arch=armel)_ZTISt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE1EE@Base 2.19.3
+ (arch=!armel)_ZTISt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
+ (arch=armel armhf)_ZTISt19_Sp_make_shared_tag@Base 2.19.3
+ (arch=armel)_ZTISt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE1EE@Base 2.19.3
+ (arch=!armel)_ZTISt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
  _ZTSN3mir7wayland10Compositor6GlobalE@Base 2.19.3
  _ZTSN3mir7wayland10CompositorE@Base 2.19.3
  _ZTSN3mir7wayland10DataDeviceE@Base 2.19.3
@@ -2648,10 +2674,16 @@ libmirwayland.so.5 libmirwayland5 #MINVER#
  _ZTSN5boost6detail15sp_counted_baseE@Base 2.19.3
  _ZTSN5boost6detail17sp_counted_impl_pINS_16exception_detail15error_info_baseEEE@Base 2.19.3
  _ZTSN5boost9exceptionE@Base 2.19.3
- _ZTSSt11_Mutex_baseILN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
- _ZTSSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
+ (arch=armel)_ZTSN9__gnu_cxx24__concurrence_lock_errorE@Base 2.19.3
+ (arch=armel)_ZTSN9__gnu_cxx26__concurrence_unlock_errorE@Base 2.19.3
+ (arch=armel)_ZTSN9__gnu_cxx7__mutexE@Base 2.19.3
+ (arch=armel)_ZTSSt11_Mutex_baseILN9__gnu_cxx12_Lock_policyE1EE@Base 2.19.3
+ (arch=!armel)_ZTSSt11_Mutex_baseILN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
+ (arch=armel)_ZTSSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE1EE@Base 2.19.3
+ (arch=!armel)_ZTSSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
  _ZTSSt19_Sp_make_shared_tag@Base 2.19.3
- _ZTSSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
+ (arch=armel)_ZTSSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE1EE@Base 2.19.3
+ (arch=!armel)_ZTSSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
  _ZTTN3mir7wayland10CompositorE@Base 2.19.3
  _ZTTN3mir7wayland10DataDeviceE@Base 2.19.3
  _ZTTN3mir7wayland10DataSourceE@Base 2.19.3
@@ -2861,179 +2893,94 @@ libmirwayland.so.5 libmirwayland5 #MINVER#
  _ZTVN5boost16exception_detail25error_info_container_implE@Base 2.19.3
  _ZTVN5boost6detail17sp_counted_impl_pINS_16exception_detail15error_info_baseEEE@Base 2.19.3
  _ZTVN5boost9exceptionE@Base 2.19.3
- _ZTVSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
- _ZThn16_N5boost10wrapexceptISt9bad_allocED0Ev@Base 2.19.3
- _ZThn16_N5boost10wrapexceptISt9bad_allocED1Ev@Base 2.19.3
- _ZThn8_N5boost10wrapexceptISt9bad_allocED0Ev@Base 2.19.3
- _ZThn8_N5boost10wrapexceptISt9bad_allocED1Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland10CompositorD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10CompositorD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10DataDeviceD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10DataDeviceD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10DataSourceD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10DataSourceD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10MirShellV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10MirShellV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10SubsurfaceD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10SubsurfaceD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10ViewporterD0Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland10ViewporterD1Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland10XdgPopupV6D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10XdgPopupV6D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10XdgShellV6D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10XdgShellV6D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10XdgSurfaceD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland10XdgSurfaceD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11TextInputV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11TextInputV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11TextInputV2D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11TextInputV2D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11TextInputV3D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11TextInputV3D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11XdgOutputV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11XdgOutputV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11XdgToplevelD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland11XdgToplevelD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland12InputPanelV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland12InputPanelV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland12LayerShellV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland12LayerShellV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland12ShellSurfaceD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland12ShellSurfaceD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland12XdgSurfaceV6D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland12XdgSurfaceV6D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13InputMethodV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13InputMethodV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13InputMethodV2D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13InputMethodV2D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13SessionLockV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13SessionLockV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13SubcompositorD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13SubcompositorD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13XdgPositionerD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13XdgPositionerD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13XdgToplevelV6D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland13XdgToplevelV6D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland14LayerSurfaceV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland14LayerSurfaceV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland15IdleInhibitorV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland15IdleInhibitorV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland15LockedPointerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland15LockedPointerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland15MirPositionerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland15MirPositionerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland15XdgActivationV1D0Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland15XdgActivationV1D1Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland15XdgPositionerV6D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland15XdgPositionerV6D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland16VirtualPointerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland16VirtualPointerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland17ConfinedPointerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland17ConfinedPointerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland17DataDeviceManagerD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland17DataDeviceManagerD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland17FractionalScaleV1D0Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland17FractionalScaleV1D1Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland17RelativePointerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland17RelativePointerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland17VirtualKeyboardV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland17VirtualKeyboardV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18MirDialogSurfaceV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18MirDialogSurfaceV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18TextInputManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18TextInputManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18TextInputManagerV2D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18TextInputManagerV2D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18TextInputManagerV3D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18TextInputManagerV3D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18XdgOutputManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland18XdgOutputManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland19InputPanelSurfaceV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland19InputPanelSurfaceV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland19InputPopupSurfaceV2D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland19InputPopupSurfaceV2D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland19MirRegularSurfaceV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland19MirRegularSurfaceV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20IdleInhibitManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20IdleInhibitManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20InputMethodContextV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20InputMethodContextV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20InputMethodManagerV2D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20InputMethodManagerV2D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20PointerConstraintsV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20PointerConstraintsV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20SessionLockManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20SessionLockManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20SessionLockSurfaceV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20SessionLockSurfaceV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20WlrScreencopyFrameV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20WlrScreencopyFrameV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland20XdgActivationTokenV1D0Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland20XdgActivationTokenV1D1Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland21MirSatelliteSurfaceV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland21MirSatelliteSurfaceV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland22WlrScreencopyManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland22WlrScreencopyManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland22XdgDecorationManagerV1D0Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland22XdgDecorationManagerV1D1Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland23ForeignToplevelHandleV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland23ForeignToplevelHandleV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland23PrimarySelectionOfferV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland23PrimarySelectionOfferV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland23VirtualPointerManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland23VirtualPointerManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland23XdgToplevelDecorationV1D0Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland23XdgToplevelDecorationV1D1Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland24ForeignToplevelManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland24ForeignToplevelManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland24FractionalScaleManagerV1D0Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland24FractionalScaleManagerV1D1Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland24PrimarySelectionDeviceV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland24PrimarySelectionDeviceV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland24PrimarySelectionSourceV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland24PrimarySelectionSourceV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland24RelativePointerManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland24RelativePointerManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland24VirtualKeyboardManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland24VirtualKeyboardManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland25InputMethodKeyboardGrabV2D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland25InputMethodKeyboardGrabV2D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland27MirFloatingRegularSurfaceV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland27MirFloatingRegularSurfaceV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland31PrimarySelectionDeviceManagerV1D0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland31PrimarySelectionDeviceManagerV1D1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland3ShmD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland3ShmD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland4SeatD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland4SeatD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland5ShellD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland5ShellD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland5TouchD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland5TouchD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland6BufferD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland6BufferD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland6OutputD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland6OutputD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland6RegionD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland6RegionD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland7PointerD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland7PointerD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland7ShmPoolD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland7ShmPoolD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland7SurfaceD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland7SurfaceD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland8CallbackD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland8CallbackD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland8KeyboardD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland8KeyboardD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland8ResourceD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland8ResourceD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland8ViewportD0Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland8ViewportD1Ev@Base 2.19.3
- _ZTv0_n24_N3mir7wayland8XdgPopupD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland8XdgPopupD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland9DataOfferD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland9DataOfferD1Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland9XdgWmBaseD0Ev@MIRWAYLAND_2.17 2.19.3
- _ZTv0_n24_N3mir7wayland9XdgWmBaseD1Ev@MIRWAYLAND_2.17 2.19.3
+ (arch=armel)_ZTVN9__gnu_cxx24__concurrence_lock_errorE@Base 2.19.3
+ (arch=armel)_ZTVN9__gnu_cxx26__concurrence_unlock_errorE@Base 2.19.3
+ (arch=armel)_ZTVSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE1EE@Base 2.19.3
+ (arch=!armel)_ZTVSt23_Sp_counted_ptr_inplaceIbSaIvELN9__gnu_cxx12_Lock_policyE2EE@Base 2.19.3
  _ZZNSt19_Sp_make_shared_tag5_S_tiEvE5__tag@Base 2.19.3
+ (c++|arch=!armhf !i386)"non-virtual thunk to boost::wrapexcept<std::bad_alloc>::~wrapexcept()@Base" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::Buffer::~Buffer()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::Callback::~Callback()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !i386 !powerpc)"virtual thunk to mir::wayland::Compositor::~Compositor()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !powerpc)"virtual thunk to mir::wayland::ConfinedPointerV1::~ConfinedPointerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !i386)"virtual thunk to mir::wayland::DataDevice::~DataDevice()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::DataDeviceManager::~DataDeviceManager()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !i386 !powerpc)"virtual thunk to mir::wayland::DataOffer::~DataOffer()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !i386 !x32)"virtual thunk to mir::wayland::DataSource::~DataSource()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::ForeignToplevelHandleV1::~ForeignToplevelHandleV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::ForeignToplevelManagerV1::~ForeignToplevelManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !i386 !x32)"virtual thunk to mir::wayland::FractionalScaleManagerV1::~FractionalScaleManagerV1()@Base" 2.19.3
+ (c++|arch=!armel !i386 !powerpc)"virtual thunk to mir::wayland::FractionalScaleV1::~FractionalScaleV1()@Base" 2.19.3
+ (c++|arch=!i386)"virtual thunk to mir::wayland::IdleInhibitManagerV1::~IdleInhibitManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::IdleInhibitorV1::~IdleInhibitorV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !i386 !powerpc)"virtual thunk to mir::wayland::InputMethodContextV1::~InputMethodContextV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !x32)"virtual thunk to mir::wayland::InputMethodKeyboardGrabV2::~InputMethodKeyboardGrabV2()@MIRWAYLAND_2.17" 2.19.3
+ (c++)"virtual thunk to mir::wayland::InputMethodManagerV2::~InputMethodManagerV2()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::InputMethodV1::~InputMethodV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!i386)"virtual thunk to mir::wayland::InputMethodV2::~InputMethodV2()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !powerpc !x32)"virtual thunk to mir::wayland::InputPanelSurfaceV1::~InputPanelSurfaceV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc !x32)"virtual thunk to mir::wayland::InputPanelV1::~InputPanelV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !powerpc !x32)"virtual thunk to mir::wayland::InputPopupSurfaceV2::~InputPopupSurfaceV2()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::Keyboard::~Keyboard()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!x32)"virtual thunk to mir::wayland::LayerShellV1::~LayerShellV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::LayerSurfaceV1::~LayerSurfaceV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++)"virtual thunk to mir::wayland::LockedPointerV1::~LockedPointerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::MirDialogSurfaceV1::~MirDialogSurfaceV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !powerpc !x32)"virtual thunk to mir::wayland::MirFloatingRegularSurfaceV1::~MirFloatingRegularSurfaceV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!i386 !x32)"virtual thunk to mir::wayland::MirPositionerV1::~MirPositionerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !x32)"virtual thunk to mir::wayland::MirRegularSurfaceV1::~MirRegularSurfaceV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=amd64 loong64 ppc64 s390x sparc64)"virtual thunk to mir::wayland::MirSatelliteSurfaceV1::~MirSatelliteSurfaceV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++)"virtual thunk to mir::wayland::MirShellV1::~MirShellV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++)"virtual thunk to mir::wayland::Output::~Output()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !x32)"virtual thunk to mir::wayland::Pointer::~Pointer()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !i386 !powerpc)"virtual thunk to mir::wayland::PointerConstraintsV1::~PointerConstraintsV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel)"virtual thunk to mir::wayland::PrimarySelectionDeviceManagerV1::~PrimarySelectionDeviceManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::PrimarySelectionDeviceV1::~PrimarySelectionDeviceV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !powerpc !x32)"virtual thunk to mir::wayland::PrimarySelectionOfferV1::~PrimarySelectionOfferV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++)"virtual thunk to mir::wayland::PrimarySelectionSourceV1::~PrimarySelectionSourceV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=amd64 loong64 ppc64 s390x sparc64)"virtual thunk to mir::wayland::Region::~Region()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::RelativePointerManagerV1::~RelativePointerManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::RelativePointerV1::~RelativePointerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !x32)"virtual thunk to mir::wayland::Resource::~Resource()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !x32)"virtual thunk to mir::wayland::Seat::~Seat()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::SessionLockManagerV1::~SessionLockManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !powerpc !x32)"virtual thunk to mir::wayland::SessionLockSurfaceV1::~SessionLockSurfaceV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !x32)"virtual thunk to mir::wayland::SessionLockV1::~SessionLockV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel)"virtual thunk to mir::wayland::Shell::~Shell()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !powerpc !x32)"virtual thunk to mir::wayland::ShellSurface::~ShellSurface()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::Shm::~Shm()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !i386 !powerpc)"virtual thunk to mir::wayland::ShmPool::~ShmPool()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::Subcompositor::~Subcompositor()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !powerpc !x32)"virtual thunk to mir::wayland::Subsurface::~Subsurface()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=amd64 loong64 ppc64 s390x sparc64)"virtual thunk to mir::wayland::Surface::~Surface()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !i386 !powerpc)"virtual thunk to mir::wayland::TextInputManagerV1::~TextInputManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !x32)"virtual thunk to mir::wayland::TextInputManagerV2::~TextInputManagerV2()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc !x32)"virtual thunk to mir::wayland::TextInputManagerV3::~TextInputManagerV3()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::TextInputV1::~TextInputV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::TextInputV2::~TextInputV2()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !i386 !powerpc)"virtual thunk to mir::wayland::TextInputV3::~TextInputV3()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc !x32)"virtual thunk to mir::wayland::Touch::~Touch()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::Viewport::~Viewport()@Base" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::Viewporter::~Viewporter()@Base" 2.19.3
+ (c++|arch=!armel !armhf !i386)"virtual thunk to mir::wayland::VirtualKeyboardManagerV1::~VirtualKeyboardManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::VirtualKeyboardV1::~VirtualKeyboardV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !powerpc !x32)"virtual thunk to mir::wayland::VirtualPointerManagerV1::~VirtualPointerManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::VirtualPointerV1::~VirtualPointerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !x32)"virtual thunk to mir::wayland::WlrScreencopyFrameV1::~WlrScreencopyFrameV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!i386)"virtual thunk to mir::wayland::WlrScreencopyManagerV1::~WlrScreencopyManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::XdgActivationTokenV1::~XdgActivationTokenV1()@Base" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::XdgActivationV1::~XdgActivationV1()@Base" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::XdgDecorationManagerV1::~XdgDecorationManagerV1()@Base" 2.19.3
+ (c++|arch=!powerpc)"virtual thunk to mir::wayland::XdgOutputManagerV1::~XdgOutputManagerV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !i386 !powerpc)"virtual thunk to mir::wayland::XdgOutputV1::~XdgOutputV1()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::XdgPopup::~XdgPopup()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !powerpc)"virtual thunk to mir::wayland::XdgPopupV6::~XdgPopupV6()@MIRWAYLAND_2.17" 2.19.3
+ (c++)"virtual thunk to mir::wayland::XdgPositioner::~XdgPositioner()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armel !armhf !powerpc)"virtual thunk to mir::wayland::XdgPositionerV6::~XdgPositionerV6()@MIRWAYLAND_2.17" 2.19.3
+ (c++)"virtual thunk to mir::wayland::XdgShellV6::~XdgShellV6()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!i386)"virtual thunk to mir::wayland::XdgSurface::~XdgSurface()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::XdgSurfaceV6::~XdgSurfaceV6()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::XdgToplevel::~XdgToplevel()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=!armhf !i386 !x32)"virtual thunk to mir::wayland::XdgToplevelDecorationV1::~XdgToplevelDecorationV1()@Base" 2.19.3
+ (c++|arch=!x32)"virtual thunk to mir::wayland::XdgToplevelV6::~XdgToplevelV6()@MIRWAYLAND_2.17" 2.19.3
+ (c++|arch=amd64 loong64 ppc64 s390x sparc64)"virtual thunk to mir::wayland::XdgWmBase::~XdgWmBase()@MIRWAYLAND_2.17" 2.19.3

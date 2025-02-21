@@ -1,3 +1,4 @@
+# SymbolsHelper-Confirmed: 2.19.3 amd64 armel armhf i386 powerpc x32
 libmirserver.so.62 libmirserver62 #MINVER#
 * Build-Depends-Package: libmirserver-dev
  MIR_SERVER_INTERNAL_2.19@MIR_SERVER_INTERNAL_2.19 2.19.3
@@ -166,12 +167,12 @@ libmirserver.so.62 libmirserver62 #MINVER#
  _ZN3mir5input8VTFilterD0Ev@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5input8VTFilterD1Ev@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5input8VTFilterD2Ev@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZN3mir5input8receiver18XKBMapperRegistrar13set_key_stateElRKSt6vectorIjSaIjEE@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (subst)_ZN3mir5input8receiver18XKBMapperRegistrar13set_key_stateE{int64_t}RKSt6vectorIjSaIjEE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5input8receiver18XKBMapperRegistrar17clear_all_keymapsEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZN3mir5input8receiver18XKBMapperRegistrar17register_interestERKSt8weak_ptrINS0_11LedObserverEEl@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZN3mir5input8receiver18XKBMapperRegistrar19unregister_interestERKNS0_11LedObserverEl@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZN3mir5input8receiver18XKBMapperRegistrar21set_keymap_for_deviceElSt10shared_ptrINS0_6KeymapEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZN3mir5input8receiver18XKBMapperRegistrar23clear_keymap_for_deviceEl@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (subst)_ZN3mir5input8receiver18XKBMapperRegistrar17register_interestERKSt8weak_ptrINS0_11LedObserverEE{int64_t}@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (subst)_ZN3mir5input8receiver18XKBMapperRegistrar19unregister_interestERKNS0_11LedObserverE{int64_t}@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (subst)_ZN3mir5input8receiver18XKBMapperRegistrar21set_keymap_for_deviceE{int64_t}St10shared_ptrINS0_6KeymapEE@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (subst)_ZN3mir5input8receiver18XKBMapperRegistrar23clear_keymap_for_deviceE{int64_t}@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5input8receiver18XKBMapperRegistrar26set_keymap_for_all_devicesESt10shared_ptrINS0_6KeymapEE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5input8receiver18XKBMapperRegistrar9map_eventER8MirEvent@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5input8receiver18XKBMapperRegistrarC1ERNS_8ExecutorE@MIR_SERVER_INTERNAL_2.19 2.19.3
@@ -285,7 +286,7 @@ libmirserver.so.62 libmirserver62 #MINVER#
  _ZN3mir5shell12ShellWrapper12set_focus_toERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell12ShellWrapper12swap_z_orderERKSt3setISt8weak_ptrINS_5scene7SurfaceEESt10owner_lessIS6_ESaIS6_EESC_@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell12ShellWrapper13close_sessionERKSt10shared_ptrINS_5scene7SessionEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZN3mir5shell12ShellWrapper13raise_surfaceERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEEm@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (subst)_ZN3mir5shell12ShellWrapper13raise_surfaceERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEE{uint64_t}@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell12ShellWrapper13surface_readyERKSt10shared_ptrINS_5scene7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell12ShellWrapper14create_surfaceERKSt10shared_ptrINS_5scene7SessionEERKNS_7wayland4WeakINS_8frontend9WlSurfaceEEERKNS0_20SurfaceSpecificationERKS2_INS3_15SurfaceObserverEEPNS_8ExecutorE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell12ShellWrapper14modify_surfaceERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEERKNS0_20SurfaceSpecificationE@MIR_SERVER_INTERNAL_2.19 2.19.3
@@ -309,7 +310,7 @@ libmirserver.so.62 libmirserver62 #MINVER#
  _ZN3mir5shell13AbstractShell12set_focus_toERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell13AbstractShell12swap_z_orderERKSt3setISt8weak_ptrINS_5scene7SurfaceEESt10owner_lessIS6_ESaIS6_EESC_@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell13AbstractShell13close_sessionERKSt10shared_ptrINS_5scene7SessionEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZN3mir5shell13AbstractShell13raise_surfaceERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEEm@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (subst)_ZN3mir5shell13AbstractShell13raise_surfaceERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEE{uint64_t}@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell13AbstractShell13surface_readyERKSt10shared_ptrINS_5scene7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell13AbstractShell14create_surfaceERKSt10shared_ptrINS_5scene7SessionEERKNS_7wayland4WeakINS_8frontend9WlSurfaceEEERKNS0_20SurfaceSpecificationERKS2_INS3_15SurfaceObserverEEPNS_8ExecutorE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir5shell13AbstractShell14modify_surfaceERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEERKNS0_20SurfaceSpecificationE@MIR_SERVER_INTERNAL_2.19 2.19.3
@@ -447,7 +448,7 @@ libmirserver.so.62 libmirserver62 #MINVER#
  _ZN3mir6detail13SignalSourcesD1Ev@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir6detail13SignalSourcesD2Ev@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir6detail16add_idle_gsourceEP13_GMainContextiRKSt8functionIFvvEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZN3mir6detail17add_timer_gsourceEP13_GMainContextRKSt10shared_ptrINS_4time5ClockEERKS3_INS_16LockableCallbackEERKSt8functionIFvvEENSt6chrono10time_pointINSI_3_V212steady_clockENSI_8durationIlSt5ratioILl1ELl1000000000EEEEEE@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (subst)_ZN3mir6detail17add_timer_gsourceEP13_GMainContextRKSt10shared_ptrINS_4time5ClockEERKS3_INS_16LockableCallbackEERKSt8functionIFvvEENSt6chrono10time_pointINSI_3_V212steady_clockENSI_8durationI{int64_t}St5ratioIL{int64_t}1EL{int64_t}1000000000EEEEEE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir6detail18GMainContextHandleC1Ev@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir6detail18GMainContextHandleC2Ev@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZN3mir6detail18GMainContextHandleD1Ev@MIR_SERVER_INTERNAL_2.19 2.19.3
@@ -485,7 +486,7 @@ libmirserver.so.62 libmirserver62 #MINVER#
  _ZNK3mir26DefaultServerConfiguration11the_optionsEv@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZNK3mir26DefaultServerConfiguration20the_options_providerEv@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZNK3mir5input8receiver18XKBMapperRegistrar13xkb_modifiersEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZNK3mir5input8receiver18XKBMapperRegistrar16device_modifiersEl@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (subst)_ZNK3mir5input8receiver18XKBMapperRegistrar16device_modifiersE{int64_t}@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZNK3mir5input8receiver18XKBMapperRegistrar9modifiersEv@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZNK3mir5scene16SessionContainer12successor_ofERKSt10shared_ptrINS0_7SessionEE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZNK3mir5scene16SessionContainer14predecessor_ofERKSt10shared_ptrINS0_7SessionEE@MIR_SERVER_INTERNAL_2.19 2.19.3
@@ -695,82 +696,83 @@ libmirserver.so.62 libmirserver62 #MINVER#
  _ZTVN3mir8graphics31CloneDisplayConfigurationPolicyE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZTVN3mir8graphics32SingleDisplayConfigurationPolicyE@MIR_SERVER_INTERNAL_2.19 2.19.3
  _ZTVN3mir8graphics36SideBySideDisplayConfigurationPolicyE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZThn16_N3mir12GLibMainLoop20pause_processing_forEPKv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZThn16_N3mir12GLibMainLoop21resume_processing_forEPKv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZThn16_N3mir12GLibMainLoop33enqueue_with_guaranteed_executionERKSt8functionIFvvEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZThn16_N3mir12GLibMainLoop7enqueueEPKvRKSt8functionIFvvEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZThn24_N3mir12GLibMainLoop5spawnEOSt8functionIFvvEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZThn8_N3mir12GLibMainLoop12create_alarmERKSt8functionIFvvEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZThn8_N3mir12GLibMainLoop12create_alarmESt10unique_ptrINS_16LockableCallbackESt14default_deleteIS2_EE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZThn8_N3mir5input8receiver18XKBMapperRegistrar17register_interestERKSt8weak_ptrINS0_11LedObserverEEl@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZThn8_N3mir5input8receiver18XKBMapperRegistrar19unregister_interestERKNS0_11LedObserverEl@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n104_N3mir26DefaultServerConfiguration20the_console_servicesEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n104_N3mir5shell12ShellWrapper12send_to_backERKSt3setISt8weak_ptrINS_5scene7SurfaceEESt10owner_lessIS6_ESaIS6_EE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n104_N3mir5shell13AbstractShell12send_to_backERKSt3setISt8weak_ptrINS_5scene7SurfaceEESt10owner_lessIS6_ESaIS6_EE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n112_N3mir26DefaultServerConfiguration21the_display_platformsEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n120_N3mir26DefaultServerConfiguration23the_rendering_platformsEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n128_N3mir26DefaultServerConfiguration21the_emergency_cleanupEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n136_N3mir26DefaultServerConfiguration24the_fatal_error_strategyEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n136_N3mir5shell13AbstractShell12open_sessionEiNS_2FdERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERKSt10shared_ptrINS_8frontend9EventSinkEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n144_N3mir26DefaultServerConfiguration39the_application_not_responding_detectorEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n144_N3mir5shell13AbstractShell13close_sessionERKSt10shared_ptrINS_5scene7SessionEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n152_N3mir26DefaultServerConfiguration18the_main_clipboardEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n152_N3mir5shell13AbstractShell24start_prompt_session_forERKSt10shared_ptrINS_5scene7SessionEERKNS3_31PromptSessionCreationParametersE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n160_N3mir26DefaultServerConfiguration31the_primary_selection_clipboardEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n160_N3mir5shell13AbstractShell23add_prompt_provider_forERKSt10shared_ptrINS_5scene13PromptSessionEERKS2_INS3_7SessionEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n168_N3mir26DefaultServerConfiguration18the_text_input_hubEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n168_N3mir5shell13AbstractShell19stop_prompt_sessionERKSt10shared_ptrINS_5scene13PromptSessionEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n176_N3mir26DefaultServerConfiguration12the_idle_hubEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n176_N3mir5shell13AbstractShell14create_surfaceERKSt10shared_ptrINS_5scene7SessionEERKNS_7wayland4WeakINS_8frontend9WlSurfaceEEERKNS0_20SurfaceSpecificationERKS2_INS3_15SurfaceObserverEEPNS_8ExecutorE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n184_N3mir26DefaultServerConfiguration16the_idle_handlerEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n184_N3mir5shell13AbstractShell13surface_readyERKSt10shared_ptrINS_5scene7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n192_N3mir26DefaultServerConfiguration17the_stop_callbackEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n200_N3mir26DefaultServerConfiguration21add_wayland_extensionERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt8functionIFSt10shared_ptrIvEP10wl_displayRKS9_IFvOS9_IFvvEEEEEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n200_N3mir5shell13AbstractShell15destroy_surfaceERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n208_N3mir26DefaultServerConfiguration16the_session_lockEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n208_N3mir5shell13AbstractShell13raise_surfaceERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEEm@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n216_N3mir26DefaultServerConfiguration28set_wayland_extension_filterERKSt8functionIFbRKSt10shared_ptrINS_5scene7SessionEEPKcEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n216_N3mir5shell13AbstractShell12request_moveERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEEPK13MirInputEvent@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n224_N3mir26DefaultServerConfiguration30set_enabled_wayland_extensionsERKSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS7_EE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n224_N3mir5shell13AbstractShell14request_resizeERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEEPK13MirInputEvent13MirResizeEdge@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n232_N3mir26DefaultServerConfiguration23the_decoration_strategyEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n240_N3mir26DefaultServerConfiguration27set_the_decoration_strategyESt10shared_ptrINS_18DecorationStrategyEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n24_N3mir26DefaultServerConfiguration21the_wayland_connectorEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n24_N3mir27DefaultServerStatusListener6pausedEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n24_N3mir5shell12ShellWrapper11add_displayERKNS_8geometry7generic9RectangleIiEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n24_N3mir5shell13AbstractShell11add_displayERKNS_8geometry7generic9RectangleIiEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n32_N3mir26DefaultServerConfiguration22the_xwayland_connectorEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n32_N3mir27DefaultServerStatusListener7resumedEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n32_N3mir5shell12ShellWrapper14remove_displayERKNS_8geometry7generic9RectangleIiEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n32_N3mir5shell12ShellWrapper18focus_next_sessionEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n32_N3mir5shell12ShellWrapper6handleERK8MirEvent@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n32_N3mir5shell13AbstractShell14remove_displayERKNS_8geometry7generic9RectangleIiEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n32_N3mir5shell13AbstractShell18focus_next_sessionEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n32_N3mir5shell13AbstractShell6handleERK8MirEvent@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n40_N3mir26DefaultServerConfiguration11the_displayEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n40_N3mir27DefaultServerStatusListener7startedEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n40_N3mir5shell12ShellWrapper18focus_prev_sessionEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n40_N3mir5shell13AbstractShell18focus_prev_sessionEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n48_N3mir26DefaultServerConfiguration14the_compositorEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n48_N3mir27DefaultServerStatusListener20ready_for_user_inputEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n48_NK3mir5shell12ShellWrapper15focused_sessionEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n48_NK3mir5shell13AbstractShell15focused_sessionEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n56_N3mir26DefaultServerConfiguration18the_screen_shooterEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n56_N3mir27DefaultServerStatusListener20stop_receiving_inputEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n56_N3mir5shell12ShellWrapper19set_popup_grab_treeERKSt10shared_ptrINS_5scene7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n56_N3mir5shell13AbstractShell19set_popup_grab_treeERKSt10shared_ptrINS_5scene7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n64_N3mir26DefaultServerConfiguration17the_input_managerEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n64_N3mir5shell12ShellWrapper12set_focus_toERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n64_N3mir5shell13AbstractShell12set_focus_toERKSt10shared_ptrINS_5scene7SessionEERKS2_INS3_7SurfaceEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n72_N3mir26DefaultServerConfiguration20the_input_dispatcherEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n72_NK3mir5shell12ShellWrapper15focused_surfaceEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n72_NK3mir5shell13AbstractShell15focused_surfaceEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n80_N3mir26DefaultServerConfiguration13the_main_loopEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n80_NK3mir5shell12ShellWrapper10surface_atENS_8geometry7generic5PointIiEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n80_NK3mir5shell13AbstractShell10surface_atENS_8geometry7generic5PointIiEE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n88_N3mir26DefaultServerConfiguration26the_server_status_listenerEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n88_N3mir5shell12ShellWrapper5raiseERKSt3setISt8weak_ptrINS_5scene7SurfaceEESt10owner_lessIS6_ESaIS6_EE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n88_N3mir5shell13AbstractShell5raiseERKSt3setISt8weak_ptrINS_5scene7SurfaceEESt10owner_lessIS6_ESaIS6_EE@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n96_N3mir26DefaultServerConfiguration19the_display_changerEv@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n96_N3mir5shell12ShellWrapper12swap_z_orderERKSt3setISt8weak_ptrINS_5scene7SurfaceEESt10owner_lessIS6_ESaIS6_EESC_@MIR_SERVER_INTERNAL_2.19 2.19.3
- _ZTv0_n96_N3mir5shell13AbstractShell12swap_z_orderERKSt3setISt8weak_ptrINS_5scene7SurfaceEESt10owner_lessIS6_ESaIS6_EESC_@MIR_SERVER_INTERNAL_2.19 2.19.3
+ (c++|arch=amd64 armel armhf)"non-virtual thunk to mir::GLibMainLoop::create_alarm(std::function<void ()> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!i386 !powerpc)"non-virtual thunk to mir::GLibMainLoop::create_alarm(std::unique_ptr<mir::LockableCallback, std::default_delete<mir::LockableCallback> >)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"non-virtual thunk to mir::GLibMainLoop::enqueue(void const*, std::function<void ()> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"non-virtual thunk to mir::GLibMainLoop::enqueue_with_guaranteed_execution(std::function<void ()> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 i386 x32)"non-virtual thunk to mir::GLibMainLoop::pause_processing_for(void const*)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"non-virtual thunk to mir::GLibMainLoop::resume_processing_for(void const*)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"non-virtual thunk to mir::GLibMainLoop::spawn(std::function<void ()>&&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|subst)"non-virtual thunk to mir::input::receiver::XKBMapperRegistrar::register_interest(std::weak_ptr<mir::input::LedObserver> const&, {c++:int64_t})@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|subst)"non-virtual thunk to mir::input::receiver::XKBMapperRegistrar::unregister_interest(mir::input::LedObserver const&, {c++:int64_t})@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::DefaultServerConfiguration::add_wayland_extension(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::function<std::shared_ptr<void> (wl_display*, std::function<void (std::function<void ()>&&)> const&)>)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::DefaultServerConfiguration::set_enabled_wayland_extensions(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 powerpc)"virtual thunk to mir::DefaultServerConfiguration::set_the_decoration_strategy(std::shared_ptr<mir::DecorationStrategy>)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armel !armhf)"virtual thunk to mir::DefaultServerConfiguration::set_wayland_extension_filter(std::function<bool (std::shared_ptr<mir::scene::Session> const&, char const*)> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!i386 !powerpc)"virtual thunk to mir::DefaultServerConfiguration::the_application_not_responding_detector()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::DefaultServerConfiguration::the_compositor()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::DefaultServerConfiguration::the_console_services()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::DefaultServerConfiguration::the_decoration_strategy()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::DefaultServerConfiguration::the_display()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 i386 x32)"virtual thunk to mir::DefaultServerConfiguration::the_display_changer()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::DefaultServerConfiguration::the_display_platforms()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::DefaultServerConfiguration::the_emergency_cleanup()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::DefaultServerConfiguration::the_fatal_error_strategy()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 i386 x32)"virtual thunk to mir::DefaultServerConfiguration::the_idle_handler()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::DefaultServerConfiguration::the_idle_hub()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::DefaultServerConfiguration::the_input_dispatcher()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armel !armhf)"virtual thunk to mir::DefaultServerConfiguration::the_input_manager()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armel !armhf)"virtual thunk to mir::DefaultServerConfiguration::the_main_clipboard()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::DefaultServerConfiguration::the_main_loop()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!i386 !x32)"virtual thunk to mir::DefaultServerConfiguration::the_primary_selection_clipboard()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::DefaultServerConfiguration::the_rendering_platforms()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::DefaultServerConfiguration::the_screen_shooter()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armel !armhf)"virtual thunk to mir::DefaultServerConfiguration::the_server_status_listener()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armel !armhf)"virtual thunk to mir::DefaultServerConfiguration::the_session_lock()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::DefaultServerConfiguration::the_stop_callback()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::DefaultServerConfiguration::the_text_input_hub()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 powerpc)"virtual thunk to mir::DefaultServerConfiguration::the_wayland_connector()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::DefaultServerConfiguration::the_xwayland_connector()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 powerpc)"virtual thunk to mir::DefaultServerStatusListener::paused()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 i386 x32)"virtual thunk to mir::DefaultServerStatusListener::ready_for_user_input()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::DefaultServerStatusListener::resumed()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 i386 x32)"virtual thunk to mir::DefaultServerStatusListener::started()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armel !armhf)"virtual thunk to mir::DefaultServerStatusListener::stop_receiving_input()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::shell::AbstractShell::add_display(mir::geometry::generic::Rectangle<int> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::AbstractShell::add_prompt_provider_for(std::shared_ptr<mir::scene::PromptSession> const&, std::shared_ptr<mir::scene::Session> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::AbstractShell::close_session(std::shared_ptr<mir::scene::Session> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!i386 !x32)"virtual thunk to mir::shell::AbstractShell::create_surface(std::shared_ptr<mir::scene::Session> const&, mir::wayland::Weak<mir::frontend::WlSurface> const&, mir::shell::SurfaceSpecification const&, std::shared_ptr<mir::scene::SurfaceObserver> const&, mir::Executor*)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::AbstractShell::destroy_surface(std::shared_ptr<mir::scene::Session> const&, std::shared_ptr<mir::scene::Surface> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 i386 x32)"virtual thunk to mir::shell::AbstractShell::focus_next_session()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armel !armhf)"virtual thunk to mir::shell::AbstractShell::focus_prev_session()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 i386 powerpc)"virtual thunk to mir::shell::AbstractShell::focused_session() const@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::shell::AbstractShell::focused_surface() const@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::shell::AbstractShell::handle(MirEvent const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::shell::AbstractShell::open_session(int, mir::Fd, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::shared_ptr<mir::frontend::EventSink> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::AbstractShell::raise(std::set<std::weak_ptr<mir::scene::Surface>, std::owner_less<std::weak_ptr<mir::scene::Surface> >, std::allocator<std::weak_ptr<mir::scene::Surface> > > const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!amd64)"virtual thunk to mir::shell::AbstractShell::raise_surface(std::shared_ptr<mir::scene::Session> const&, std::shared_ptr<mir::scene::Surface> const&, unsigned long long)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64)"virtual thunk to mir::shell::AbstractShell::raise_surface(std::shared_ptr<mir::scene::Session> const&, std::shared_ptr<mir::scene::Surface> const&, unsigned long)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 i386 x32)"virtual thunk to mir::shell::AbstractShell::remove_display(mir::geometry::generic::Rectangle<int> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::shell::AbstractShell::request_move(std::shared_ptr<mir::scene::Session> const&, std::shared_ptr<mir::scene::Surface> const&, MirInputEvent const*)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::shell::AbstractShell::request_resize(std::shared_ptr<mir::scene::Session> const&, std::shared_ptr<mir::scene::Surface> const&, MirInputEvent const*, MirResizeEdge)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::shell::AbstractShell::send_to_back(std::set<std::weak_ptr<mir::scene::Surface>, std::owner_less<std::weak_ptr<mir::scene::Surface> >, std::allocator<std::weak_ptr<mir::scene::Surface> > > const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 powerpc)"virtual thunk to mir::shell::AbstractShell::set_focus_to(std::shared_ptr<mir::scene::Session> const&, std::shared_ptr<mir::scene::Surface> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::AbstractShell::set_popup_grab_tree(std::shared_ptr<mir::scene::Surface> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::shell::AbstractShell::start_prompt_session_for(std::shared_ptr<mir::scene::Session> const&, mir::scene::PromptSessionCreationParameters const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::AbstractShell::stop_prompt_session(std::shared_ptr<mir::scene::PromptSession> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!powerpc)"virtual thunk to mir::shell::AbstractShell::surface_at(mir::geometry::generic::Point<int>) const@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!i386 !powerpc)"virtual thunk to mir::shell::AbstractShell::surface_ready(std::shared_ptr<mir::scene::Surface> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!i386 !x32)"virtual thunk to mir::shell::AbstractShell::swap_z_order(std::set<std::weak_ptr<mir::scene::Surface>, std::owner_less<std::weak_ptr<mir::scene::Surface> >, std::allocator<std::weak_ptr<mir::scene::Surface> > > const&, std::set<std::weak_ptr<mir::scene::Surface>, std::owner_less<std::weak_ptr<mir::scene::Surface> >, std::allocator<std::weak_ptr<mir::scene::Surface> > > const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::shell::ShellWrapper::add_display(mir::geometry::generic::Rectangle<int> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::ShellWrapper::focus_next_session()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::ShellWrapper::focus_prev_session()@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::ShellWrapper::focused_session() const@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel x32)"virtual thunk to mir::shell::ShellWrapper::focused_surface() const@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 powerpc)"virtual thunk to mir::shell::ShellWrapper::handle(MirEvent const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::ShellWrapper::raise(std::set<std::weak_ptr<mir::scene::Surface>, std::owner_less<std::weak_ptr<mir::scene::Surface> >, std::allocator<std::weak_ptr<mir::scene::Surface> > > const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::ShellWrapper::remove_display(mir::geometry::generic::Rectangle<int> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!powerpc)"virtual thunk to mir::shell::ShellWrapper::send_to_back(std::set<std::weak_ptr<mir::scene::Surface>, std::owner_less<std::weak_ptr<mir::scene::Surface> >, std::allocator<std::weak_ptr<mir::scene::Surface> > > const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armel armhf)"virtual thunk to mir::shell::ShellWrapper::set_focus_to(std::shared_ptr<mir::scene::Session> const&, std::shared_ptr<mir::scene::Surface> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=!armhf !i386)"virtual thunk to mir::shell::ShellWrapper::set_popup_grab_tree(std::shared_ptr<mir::scene::Surface> const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 i386 powerpc)"virtual thunk to mir::shell::ShellWrapper::surface_at(mir::geometry::generic::Point<int>) const@MIR_SERVER_INTERNAL_2.19" 2.19.3
+ (c++|arch=amd64 armhf i386)"virtual thunk to mir::shell::ShellWrapper::swap_z_order(std::set<std::weak_ptr<mir::scene::Surface>, std::owner_less<std::weak_ptr<mir::scene::Surface> >, std::allocator<std::weak_ptr<mir::scene::Surface> > > const&, std::set<std::weak_ptr<mir::scene::Surface>, std::owner_less<std::weak_ptr<mir::scene::Surface> >, std::allocator<std::weak_ptr<mir::scene::Surface> > > const&)@MIR_SERVER_INTERNAL_2.19" 2.19.3
