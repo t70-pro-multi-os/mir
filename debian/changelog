@@ -31,6 +31,7 @@ mir (2.19.3-1) UNRELEASED; urgency=medium
   * Remove the mir-doc package, upstream replaced it with online
     documentation.
   * Remove dh_missing --fail-missing, it is redundant in recent debhelper.
+  * Add symbols files for shared libraries and update from amd64 build logs.
 
  -- Simon Quigley <tsimonq2@debian.org>  Wed, 19 Feb 2025 14:37:46 -0600
 
