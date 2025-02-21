@@ -1,4 +1,4 @@
-mir (2.19.3-1) UNRELEASED; urgency=medium
+mir (2.19.3-1) experimental; urgency=medium
 
   * New upstream release:
     - Rename binary packages for ABI bumps:
@@ -34,7 +34,7 @@ mir (2.19.3-1) UNRELEASED; urgency=medium
   * Add symbols files for shared libraries and update from amd64 build logs.
   * Add debian/upstream/signing-key.asc from upstream's signing key.
 
- -- Simon Quigley <tsimonq2@debian.org>  Wed, 19 Feb 2025 14:37:46 -0600
+ -- Simon Quigley <tsimonq2@debian.org>  Fri, 21 Feb 2025 02:51:41 -0600
 
 mir (2.14.1-8) unstable; urgency=medium
 
