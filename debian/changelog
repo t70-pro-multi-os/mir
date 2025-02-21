@@ -32,6 +32,7 @@ mir (2.19.3-1) UNRELEASED; urgency=medium
     documentation.
   * Remove dh_missing --fail-missing, it is redundant in recent debhelper.
   * Add symbols files for shared libraries and update from amd64 build logs.
+  * Add debian/upstream/signing-key.asc from upstream's signing key.
 
  -- Simon Quigley <tsimonq2@debian.org>  Wed, 19 Feb 2025 14:37:46 -0600
 
