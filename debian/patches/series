@@ -1,3 +1,4 @@
 2002_dont-dpkg-gensymbols-by-upstream.patch
 1003_cross.patch
 2003_ignore-package-abi-test.patch
+2004_python_to_python3.patch

@@ -5,3 +5,4 @@ usr/bin/miral-terminal
 usr/bin/miral-system-compositor
 usr/share/applications/miral-shell.desktop
 usr/share/icons/hicolor/scalable/apps/spiral-logo.svg
+examples/ /usr/share/mir/

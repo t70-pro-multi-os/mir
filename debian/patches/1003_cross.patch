@@ -1,3 +1,10 @@
+Description: Improve cross building: Use packages mir_wayland_generator during cross builds.
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+Origin: vendor
+Forwarded: no
+Bug-Debian: https://bugs.debian.org/1069578
+Last-Update: 2025-02-20
+
 --- a/cmake/MirCommon.cmake
 +++ b/cmake/MirCommon.cmake
 @@ -310,6 +310,14 @@ function (mir_check_no_unreleased_symbol

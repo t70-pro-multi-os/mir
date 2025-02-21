@@ -1,2 +1,5 @@
 # the miral-shell call is wrapped into a shell, by intention
 mir-demos: desktop-command-not-in-package bash [usr/share/applications/miral-shell.desktop]
+
+# False positive
+mir-demos: package-contains-documentation-outside-usr-share-doc [*/CMakeLists.txt]

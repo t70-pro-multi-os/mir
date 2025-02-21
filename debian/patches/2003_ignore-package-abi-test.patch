@@ -1,3 +1,10 @@
+Description: Temporarily remove the package ABI check
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+Reviewed-By: Simon Quigley <tsimonq2@debian.org>
+Forwarded: not-needed
+Origin: vendor
+Last-Update: 2025-02-20
+
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -298,10 +298,10 @@ if (MIR_ENABLE_TESTS)
