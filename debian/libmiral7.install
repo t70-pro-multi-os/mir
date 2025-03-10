@@ -1,1 +1,1 @@
-usr/lib/*/libmiral.so.7
+usr/lib/${DEB_HOST_MULTIARCH}/libmiral.so.7

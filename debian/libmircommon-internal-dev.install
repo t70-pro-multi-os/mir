@@ -1,2 +1,2 @@
 usr/include/mir*-internal/*
-usr/lib/*/pkgconfig/mir*-internal.pc
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/mir*-internal.pc

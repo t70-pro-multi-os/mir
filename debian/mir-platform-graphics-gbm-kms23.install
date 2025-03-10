@@ -1,1 +1,1 @@
-usr/lib/*/mir/server-platform/graphics-gbm-kms.so.23
+usr/lib/${DEB_HOST_MULTIARCH}/mir/server-platform/graphics-gbm-kms.so.23

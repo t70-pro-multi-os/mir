@@ -1,1 +1,1 @@
-usr/lib/*/libmirwayland.so.5
+usr/lib/${DEB_HOST_MULTIARCH}/libmirwayland.so.5
