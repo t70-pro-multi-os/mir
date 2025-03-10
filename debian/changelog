@@ -1,3 +1,9 @@
+mir (2.20.0-1) UNRELEASED; urgency=medium
+
+  * New upstream release.
+
+ -- Simon Quigley <tsimonq2@debian.org>  Mon, 10 Mar 2025 12:45:54 -0500
+
 mir (2.19.3-2) experimental; urgency=medium
 
   * Update symbols from build logs.
