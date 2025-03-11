@@ -1,4 +1,4 @@
-mir (2.20.0-1) UNRELEASED; urgency=medium
+mir (2.20.0-1) unstable; urgency=medium
 
   * New upstream release.
     - Rename packages for ABI bumps as noted in the upstream changelog.
@@ -10,7 +10,7 @@ mir (2.20.0-1) UNRELEASED; urgency=medium
     that they will be back, if I do future updates.
   * Use ${DEB_HOST_MULTIARCH} instead of usr/lib/* in debian/*.install.
 
- -- Simon Quigley <tsimonq2@debian.org>  Mon, 10 Mar 2025 12:45:54 -0500
+ -- Simon Quigley <tsimonq2@debian.org>  Mon, 10 Mar 2025 18:22:48 -0500
 
 mir (2.19.3-2) experimental; urgency=medium
 
