@@ -1,3 +1,15 @@
+mir (2.20.0-1~exp2) experimental; urgency=medium
+
+  * debian/control:
+    + Add to D: (libmirplatform-dev): libgpm-dev.
+  * debian/libmiroil7.symbols:
+    + Drop file. Too hard to maintain cross-distro. Not worth the effort.
+  * debian/copyright:
+    + Update auto-generated copyright.in file.
+    + Update copyright attributions.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 14 Mar 2025 08:53:24 +0100
+
 mir (2.20.0-1~exp1) experimental; urgency=medium
 
   [ Simon Quigley ]
