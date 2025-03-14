@@ -94,6 +94,7 @@ Files:
  include/platform/mir/input/led_observer_registrar.h
  include/renderer/mir/renderer/renderer.h
  include/renderer/mir/renderer/renderer_factory.h
+ include/server/mir/shell/keyboard_helper.h
  include/test/mir/test/auto_unblock_thread.h
  include/test/mir/test/cross_process_action.h
  include/test/mir/test/cross_process_sync.h
@@ -242,7 +243,7 @@ Files:
  src/include/server/mir/server_configuration.h
  src/include/server/mir/server_status_listener.h
  src/include/server/mir/shell/abstract_shell.h
- src/include/server/mir/shell/decoration.h
+ src/include/server/mir/shell/accessibility_manager.h
  src/include/server/mir/shell/display_configuration_controller.h
  src/include/server/mir/shell/display_layout.h
  src/include/server/mir/shell/focus_controller.h
@@ -256,6 +257,7 @@ Files:
  src/include/server/mir/shell/surface_stack.h
  src/include/server/mir/shell/surface_stack_wrapper.h
  src/include/server/mir/shell/system_compositor_window_manager.h
+ src/include/server/mir/shell/token_authority.h
  src/include/server/mir/shell/window_manager.h
  src/include/server/mir/shell/window_manager_builder.h
  src/include/server/mir/terminate_with_current_exception.h
@@ -546,6 +548,7 @@ Files:
  src/server/scene/timeout_application_not_responding_detector.h
  src/server/server.cpp
  src/server/shell/abstract_shell.cpp
+ src/server/shell/accessibility_manager.cpp
  src/server/shell/basic_idle_handler.cpp
  src/server/shell/basic_idle_handler.h
  src/server/shell/decoration/basic_decoration.cpp
@@ -553,6 +556,8 @@ Files:
  src/server/shell/decoration/basic_manager.cpp
  src/server/shell/decoration/basic_manager.h
  src/server/shell/decoration/decoration.h
+ src/server/shell/decoration/decoration_strategy.cpp
+ src/server/shell/decoration/decoration_strategy.h
  src/server/shell/decoration/input.cpp
  src/server/shell/decoration/input.h
  src/server/shell/decoration/manager.h
@@ -572,6 +577,7 @@ Files:
  src/server/shell/surface_specification.cpp
  src/server/shell/surface_stack_wrapper.cpp
  src/server/shell/system_compositor_window_manager.cpp
+ src/server/shell/token_authority.cpp
  src/server/shm_backing.cpp
  src/server/shm_backing.h
  src/server/terminate_with_current_exception.cpp
@@ -699,7 +705,6 @@ Files:
  tests/include/mir/test/doubles/null_event_sink.h
  tests/include/mir/test/doubles/null_gl_config.h
  tests/include/mir/test/doubles/null_message_sender.h
- tests/include/mir/test/doubles/null_pixel_buffer.h
  tests/include/mir/test/doubles/null_platform.h
  tests/include/mir/test/doubles/null_prompt_session.h
  tests/include/mir/test/doubles/null_prompt_session_manager.h
@@ -991,6 +996,7 @@ Files:
  tests/unit-tests/shell/test_default_persistent_surface_store.cpp
  tests/unit-tests/shell/test_graphics_display_layout.cpp
  tests/unit-tests/shell/test_persistent_surface_store_id.cpp
+ tests/unit-tests/shell/test_token_authority.cpp
  tests/unit-tests/test_default_emergency_cleanup.cpp
  tests/unit-tests/test_edid.cpp
  tests/unit-tests/test_fatal.cpp
@@ -1203,7 +1209,6 @@ Files: include/common/mir/assert_module_entry_point.h
  include/platform/mir/renderer/sw/pixel_source.h
  include/platform/mir/udev/wrapper.h
  include/renderers/gl/mir/renderer/gl/context.h
- include/renderers/gl/mir/renderer/gl/context_source.h
  include/renderers/gl/mir/renderer/gl/render_target.h
  src/common/dispatch/CMakeLists.txt
  src/common/dispatch/action_queue.cpp
@@ -1520,8 +1525,6 @@ Files:
  cmake/Debian.cmake
  cmake/FindGtestGmock.cmake
  cmake/FindPIL.cmake
- cmake/FindXKBCOMMON.cmake
- cmake/JoinPaths.cmake
  cmake/LinuxCrossCompile.cmake
  cmake/MirCommon.cmake
  cmake/ParseArguments.cmake
@@ -1703,6 +1706,7 @@ Files:
  tests/mir_test_framework/udev-recordings/usb-mouse.ioctl
  tests/mir_test_framework/udev-recordings/usb-mouse.umockdev
  tests/miral/CMakeLists.txt
+ tests/mirtest-internal.pc.in
  tests/mirtest.pc.in
  tests/performance-tests/CMakeLists.txt
  tests/platform_test_harness/CMakeLists.txt
@@ -1786,7 +1790,6 @@ Files: examples/client/spinner.cpp
  include/miroil/miroil/edid.h
  include/miroil/miroil/eventdispatch.h
  include/miroil/miroil/mir_server_hooks.h
- include/miroil/miroil/mirbuffer.h
  include/miroil/miroil/open_gl_context.h
  include/miroil/miroil/persist_display_config.h
  include/miroil/miroil/prompt_session_listener.h
@@ -1794,6 +1797,7 @@ Files: examples/client/spinner.cpp
  include/miroil/miroil/set_compositor.h
  include/miroil/miroil/surface_observer.h
  include/test/mir_test_framework/input_device_faker.h
+ include/test/miral/test_wlcs_display_server.h
  include/wayland/mir/wayland/client.h
  src/miral/application_info_internal.h
  src/miral/display_configuration.cpp
@@ -1914,10 +1918,9 @@ Files: examples/client/spinner.cpp
  src/server/input/keyboard_resync_dispatcher.cpp
  src/server/input/keyboard_resync_dispatcher.h
  tests/acceptance-tests/wayland/miral_integration.cpp
- tests/acceptance-tests/wayland/test_wlcs_display_server.cpp
- tests/acceptance-tests/wayland/test_wlcs_display_server.h
  tests/include/mir/test/doubles/stub_main_loop.h
  tests/mir_test_framework/input_device_faker.cpp
+ tests/mir_test_framework/test_wlcs_display_server.cpp
  tests/miral/external_client.cpp
  tests/miral/ignored_requests.cpp
  tests/miral/modify_window_specification.cpp
@@ -1994,11 +1997,6 @@ Files: src/server/frontend_xwayland/xwayland_default_configuration.cpp
 Copyright: 2018, Marius Gripsgard <marius@ubports.com>
 License: GPL-3-or-GPL-2
 
-Files: src/miroil/mirbuffer.cpp
-Copyright: 2017-2020, Canonical Ltd.
-  2021, UBports Foundation.
-License: GPL-3-or-GPL-2
-
 Files: tests/miral/org_kde_kwin_server_decoration.c
  wayland-protocols/server-decoration.xml
 Copyright: 2015, Martin Gräßlin
@@ -2012,24 +2010,19 @@ License: LGPL-3-or-LGPL-2
 
 Files: src/miral/xcursor.c
  src/miral/xcursor.h
-Copyright: 2002, Keith Packard
+Copyright: 2022, Keith Packard
 License: MIT~X11
 
-Files: wayland-protocols/wayland.xml
- tests/acceptance-tests/wayland-generator/protocol.xml
+Files: tests/acceptance-tests/wayland-generator/protocol.xml
+ wayland-protocols/wayland.xml
 Copyright: 2008-2011, Kristian Høgsberg
   2010-2011, Intel Corporation
   2012-2013, Collabora, Ltd.
 License: Expat
 
-Files: src/platforms/wayland/protocol/xdg-shell-client.c
- wayland-protocols/xdg-shell.xml
-Copyright: 2008-2013, Kristian Høgsberg
-  2010-2013, Intel Corporation
-  2013, Jasper St. Pierre
-  2013, Rafael Antognolli
-  2015-2017, Red Hat Inc.
-  2015-2017, Samsung Electronics Co., Ltd
+Files: wayland-protocols/input-method-unstable-v1.xml
+ wayland-protocols/text-input-unstable-v1.xml
+Copyright: 2012-2013, Intel Corporation
 License: Expat
 
 Files: wayland-protocols/pointer-constraints-unstable-v1.xml
@@ -2042,14 +2035,6 @@ Files: wayland-protocols/ext-session-lock-v1.xml
 Copyright: 2021, Isaac Freund
 License: Expat
 
-Files: src/platforms/eglstream-kms/server/wayland-eglstream-controller.xml
-Copyright: 2017, NVIDIA CORPORATION.
-License: Expat
-
-Files: src/platforms/eglstream-kms/server/wayland-eglstream-controller.h
-Copyright: 2017, NVIDIA CORPORATION
-License: Expat
-
 Files: tests/miral/org_kde_kwin_server_decoration.h
 Copyright: 2015, Martin Gräßlin
 License: LGPL-2.1+
@@ -2059,12 +2044,6 @@ Comment:
 Files: src/core/geometry/CMakeLists.txt
 Copyright: 2013, Canonical Ltd.
 License: LGPL-3
-
-Files: include/platform/mir/graphics/egl_extensions.h
-Copyright: 2013, Canonical Ltd.
-License: LGPL-3-or-LGPL-2
-Comment:
- Files contains code portions licensed under the Expat license.
 
 Files: wayland-protocols/wlr-layer-shell-unstable-v1.xml
 Copyright: 2017, Drew DeVault
@@ -2108,26 +2087,24 @@ Copyright: 2008-2011, Kristian Høgsberg
   2018, Purism SPC
 License: Expat
 
-Files: wayland-protocols/text-input-unstable-v1.xml
-       wayland-protocols/input-method-unstable-v1.xml
-Copyright: 2012, 2013, Intel Corporation
+Files: src/platforms/eglstream-kms/server/wayland-eglstream-controller.h
+Copyright: NVIDIA CORPORATION
+License: Expat
+Comment:
+ Generated file.
+
+Files: src/platforms/eglstream-kms/server/wayland-eglstream-controller.xml
+Copyright: 2017, NVIDIA CORPORATION
 License: Expat
 
-Files: wayland-protocols/xdg-shell-unstable-v6.xml
-Copyright: 2008-2013, Kristian Høgsberg
-  2010-2013, Intel Corporation
-  2013, Jasper St. Pierre
-  2013, Rafael Antognolli
-License: Expat
+Files: wayland-protocols/mir-shell-unstable-v1.xml
+Copyright: 2023, Canonical Limited
+License: NTP
 
-Files: src/platforms/wayland/protocol/xdg-shell-client.h
-Copyright: 2008-2013, Kristian Høgsberg
-  2010-2013, Intel Corporation
-  2013, Jasper St. Pierre
-  2013, Rafael Antognolli
-  2015-2017, Red Hat Inc.
-  2015-2017, Samsung Electronics Co., Ltd
-License: Expat
+Files: include/platform/mir/graphics/egl_extensions.h
+Copyright: Canonical Ltd.
+  The Khronos Group Inc.
+License: Expat and LGPL-3-or-LGPL-2
 
 Files: wayland-protocols/wlr-virtual-pointer-unstable-v1.xml
 Copyright: 2019, Josef Gajdusek
@@ -2148,25 +2125,57 @@ Copyright: 2022 Kenny Levinsen
 License: Expat
 
 Files: wayland-protocols/linux-dmabuf-unstable-v1.xml
+ wayland-protocols/viewporter.xml
 Copyright: 2014, 2015 Collabora, Ltd.
-License: Expat
-
-Files: wayland-protocols/mir-shell-unstable-v1.xml
-Copyright: 2023 Canonical Ltd.
-License: Expat
-
-Files: wayland-protocols/viewporter.xml
-Copyright: 2013-2016 Collabora, Ltd.
-License: Expat
-
-Files: wayland-protocols/xdg-activation-v1.xml
-Copyright: 2020 Aleix Pol Gonzalez <aleixpol@kde.org>
-           2020 Carlos Garnacho <carlosg@gnome.org>
+  2013-2016 Collabora, Ltd.
 License: Expat
 
 Files: wayland-protocols/xdg-decoration-unstable-v1.xml
 Copyright: 2018 Simon Ser
 License: Expat
+
+Files: src/platforms/wayland/protocol/xdg-shell-client.h
+Copyright: Intel Corporation
+  Jasper St. Pierre
+  Kristian Høgsberg
+  Rafael Antognolli
+  Red Hat Inc.
+  Samsung Electronics Co., Ltd
+License: Expat
+
+Files: wayland-protocols/xdg-activation-v1.xml
+Copyright: 2020, Aleix Pol Gonzalez <aleixpol@kde.org>
+  2020, Carlos Garnacho <carlosg@gnome.org>
+License: Expat
+
+Files: src/platforms/wayland/protocol/xdg-shell-client.c
+Copyright: Intel Corporation
+  Jasper St. Pierre
+  Kristian Høgsberg
+  Rafael Antognolli
+  Red Hat Inc.
+  Samsung Electronics Co., Ltd
+License: Expat
+
+Files: wayland-protocols/xdg-shell-unstable-v6.xml
+Copyright: 2008-2013, Kristian Høgsberg
+  2010-2013, Intel Corporation
+  2013, Jasper St. Pierre
+  2013, Rafael Antognolli
+License: Expat
+
+Files: wayland-protocols/xdg-shell.xml
+Copyright: 2008-2013, Kristian Høgsberg
+  2010-2013, Intel Corporation
+  2013, Jasper St. Pierre
+  2013, Rafael Antognolli
+  2015-2017, Red Hat Inc.
+  2015-2017, Samsung Electronics Co., Ltd
+License: Expat
+
+Files: cmake/JoinPaths.cmake
+Copyright: 2020, Jan Tojnar
+License: Expat or CC0-1.0
 
 Files: design/Architecture.dia
 Copyright: 2013, Canonical Ltd.
@@ -2180,8 +2189,8 @@ Comment:
 
 Files: debian/*
 Copyright: 2012-2022, Canonical Ltd.
-  2020-2023, Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
   2022-2023, Marius Gripsgard <marius@ubports.com>
+  2020-2025, Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
   2020-2025, Simon Quigley <tsimonq2@debian.org>
 License: GPL-3-or-GPL-2 or LGPL-3-or-LGPL-2 or GPL-2+ or LGPL-3 or LGPL-2.1+ or ISC or MIT~X11 or Expat or BSD-3-clause or NTP
 Comment:
@@ -2381,3 +2390,14 @@ License: NTP
  AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
  ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
  THIS SOFTWARE.
+
+License: CC0-1.0
+ To the extent possible under law, the author(s) have dedicated all copyright
+ and related and neighboring rights to this software to the public domain
+ worldwide. This software is distributed without any warranty.
+ .
+ You should have received a copy of the CC0 Public Domain Dedication along with
+ this software. If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
+ .
+ On Debian systems, the full text of the CC0 1.0 Universal license can be found
+ in the file `/usr/share/common-licenses/CC0-1.0'.
