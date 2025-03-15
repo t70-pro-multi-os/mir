@@ -1,3 +1,9 @@
+mir (2.20.0-1) unstable; urgency=medium
+
+  * Re-upload to unstable as is.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 15 Mar 2025 08:31:17 +0100
+
 mir (2.20.0-1~exp2) experimental; urgency=medium
 
   * debian/control:
@@ -8,7 +14,7 @@ mir (2.20.0-1~exp2) experimental; urgency=medium
     + Update auto-generated copyright.in file.
     + Update copyright attributions.
 
- -- Mike Gabriel <sunweaver@debian.org>  Fri, 14 Mar 2025 08:53:24 +0100
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 15 Mar 2025 08:31:09 +0100
 
 mir (2.20.0-1~exp1) experimental; urgency=medium
 
