@@ -1,3 +1,14 @@
+mir (2.20.0-2) unstable; urgency=medium
+
+  * debian/rules:
+    + Run dh_makeshlibs on libmiral7 with -V flag (as there is no .symbols file
+      for it anymore).
+  * debian/patches:
+    + Add 2005_skip-check-miroil-symbols.patch. Skip check-miroil-symbols. Fix
+      FTBFS after removal of debian/libmiroil7.symbols.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 16 Mar 2025 09:37:37 +0100
+
 mir (2.20.0-1) unstable; urgency=medium
 
   * Re-upload to unstable as is.
