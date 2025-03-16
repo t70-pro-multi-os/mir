@@ -1,3 +1,11 @@
+mir (2.20.0-4) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 1004_fix-lomiri-crash-on-app-close.patch. Fix Lomiri session crash
+      when closing apps.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 16 Mar 2025 21:39:50 +0100
+
 mir (2.20.0-3) unstable; urgency=medium
 
   * debian/libmiroil7.symbols.armhf:
