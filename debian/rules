@@ -150,10 +150,16 @@ override_dh_gencontrol:
 	dh_gencontrol -Nlibmiral7 -Nlibmiral-dev
 	dh_gencontrol -plibmiral7 -plibmiral-dev -- -v$(MIRAL_VERSION) -V'libmiral7:Version=$(MIRAL_VERSION)'
 
+override_dh_auto_clean:
+	dh_auto_clean
+	# build cruft not cleaned up by CMake
+	rm -f include/miral/miral/version.h include/server/mir/version.h
+
 override_dh_clean:
 	dh_clean
 	rm -Rfv $(BUILD_HOME)
 	rm -Rfv $(BUILD_XDG_RUNTIME_DIR)
+
 
 get-orig-source:
 	uscan --noconf --force-download --rename --download-current-version --destdir=..
