@@ -1,0 +1,72 @@
+From: Ratchanan Srirattanamet <ratchanan@ubports.com>
+Date: Fri, 21 Feb 2025 20:07:08 +0700
+Subject: client/, server/: prevent too big message to be sent over MirClient
+
+Due to our wire format, we cannot send a message larger than 65,535
+bytes because a message length is encoded as 16-bit network-byte-order
+integer. A larger message would cause the length to wrap around and
+creates chaos on the receiver side, so prevent that by raising
+exception. Note that currently this exeption is silently swallow; I
+can't yet figure out how to make it do something else (disconnect the
+client?).
+
+Discovered because, recently, an XKB keymap sent over the wire causes
+this limit to be exceeded.
+
+Bug-UBports: https://gitlab.com/ubports/ubuntu-touch/-/issues/2222
+---
+ src/client/rpc/mir_protobuf_rpc_channel.cpp | 8 ++++++++
+ src/server/frontend/socket_messenger.cpp    | 7 +++++++
+ 2 files changed, 15 insertions(+)
+
+diff --git a/src/client/rpc/mir_protobuf_rpc_channel.cpp b/src/client/rpc/mir_protobuf_rpc_channel.cpp
+index 00f55f0..e66d908 100644
+--- a/src/client/rpc/mir_protobuf_rpc_channel.cpp
++++ b/src/client/rpc/mir_protobuf_rpc_channel.cpp
+@@ -45,6 +45,7 @@
+ #include <boost/throw_exception.hpp>
+ #include <endian.h>
+ 
++#include <limits>
+ #include <stdexcept>
+ #include <cstring>
+ #include <array>
+@@ -271,6 +272,13 @@ void mclr::MirProtobufRpcChannel::send_message(
+ #else
+     const size_t size = body.ByteSize();
+ #endif
++
++    if (size > std::numeric_limits<uint16_t>::max()) {
++        BOOST_THROW_EXCEPTION(std::runtime_error(
++            std::string("Trying to send too large message (sending ") +
++            std::to_string(size) + std::string(" bytes)")));
++    }
++
+     const unsigned char header_bytes[2] =
+     {
+         static_cast<unsigned char>((size >> 8) & 0xff),
+diff --git a/src/server/frontend/socket_messenger.cpp b/src/server/frontend/socket_messenger.cpp
+index 36dae28..fca3339 100644
+--- a/src/server/frontend/socket_messenger.cpp
++++ b/src/server/frontend/socket_messenger.cpp
+@@ -27,6 +27,7 @@
+ #include <errno.h>
+ #include <string.h>
+ 
++#include <limits>
+ #include <stdexcept>
+ 
+ namespace mf = mir::frontend;
+@@ -73,6 +74,12 @@ mf::SessionCredentials mfd::SocketMessenger::client_creds()
+ 
+ void mfd::SocketMessenger::send(char const* data, size_t length, FdSets const& fd_set)
+ {
++    if (length > std::numeric_limits<uint16_t>::max()) {
++        BOOST_THROW_EXCEPTION(std::runtime_error(
++            std::string("Trying to send too large message (sending ") +
++            std::to_string(length) + std::string(" bytes)")));
++    }
++
+     static size_t const header_size{2};
+     mir::VariableLengthArray<mf::serialization_buffer_size> whole_message{header_size + length};
+ 

@@ -1,0 +1,472 @@
+From: Ratchanan Srirattanamet <ratchanan@ubports.com>
+Date: Wed, 19 Mar 2025 22:08:33 +0700
+Subject: client/, server/: implement transporting MirEvent over a memfd
+
+Nowadays XKB keymaps has grown in size, causing serialized
+MirKeymapEvent to grow past maximum size that can be sent accross the
+wire.
+
+Use a memfd (or a fallback for older kernel) to transport the serialized
+MirEvent out-of-band. New Protobuf field is added to indicate the FD is
+being sent.
+
+Now, it might feels weird that we transport an RPC out-of-band. But
+compared to another alternative (compressing the event to stay inside
+the limit), this approach avoids unnecessary CPU usage just to send
+information across processes in the same device.
+
+Because of how Protobuf compiler works, adding new a field to a Protobuf
+message increases the message object's size, an ABI-breaking change.
+However, since we're not the upstream of the project we can't just bump
+the ABI. However, there seems to be no provision that SOVERSION has to
+be numeric only. So we add a suffix to SOVERSION to indicate that this
+is the private ABI. In practice I don't think this will cause any issue
+as this library is private within Mir anyway.
+
+As for compatibility when mixed versions of client library and server
+are in use, the behavior is as follow:
+
+- Old server with new client: client is able to detect that the
+  transport field is not set, and will correctly interpret the event as
+  uncompressed. The client will still crash if server sent wrapped-
+  around message length; I don't think there's a way to detect that.
+- New server with old client: when server send the event as an FD, the
+  field which contains a serialized event will be left unset. Old client
+  detects this situation, and will act as if it has never received that
+  event. I'm not sure this is a good thing generally or not, but since
+  they're likely to be the keymap event it's _probably_ fine...
+
+Bug-UBports: https://gitlab.com/ubports/ubuntu-touch/-/issues/2222
+---
+ src/client/rpc/mir_protobuf_rpc_channel.cpp | 164 +++++++++++++++++++---------
+ src/common/events/event.cpp                 |  26 ++++-
+ src/common/symbols.map                      |  22 +++-
+ src/include/common/mir/events/event.h       |   3 +
+ src/protobuf/CMakeLists.txt                 |   3 +-
+ src/protobuf/mir_protobuf.proto             |   7 ++
+ src/protobuf/symbols.map                    |   7 ++
+ src/server/frontend/event_sender.cpp        |  30 ++++-
+ 8 files changed, 205 insertions(+), 57 deletions(-)
+
+diff --git a/src/client/rpc/mir_protobuf_rpc_channel.cpp b/src/client/rpc/mir_protobuf_rpc_channel.cpp
+index e66d908..b704b4c 100644
+--- a/src/client/rpc/mir_protobuf_rpc_channel.cpp
++++ b/src/client/rpc/mir_protobuf_rpc_channel.cpp
+@@ -44,11 +44,14 @@
+ #include <boost/bind.hpp>
+ #include <boost/throw_exception.hpp>
+ #include <endian.h>
++#include <sys/mman.h>
++#include <sys/stat.h>
+ 
+ #include <limits>
+ #include <stdexcept>
+ #include <cstring>
+ #include <array>
++#include <system_error>
+ 
+ namespace mf = mir::frontend;
+ namespace mev = mir::events;
+@@ -413,69 +416,130 @@ void mclr::MirProtobufRpcChannel::process_event_sequence(std::string const& even
+     for (int i = 0; i != nevents; ++i)
+     {
+         mp::Event const& event = seq.event(i);
+-        if (event.has_raw())
++
++        // In future, events might be compressed where possible.
++        // But that's a job for later...
++        try
+         {
+-            // In future, events might be compressed where possible.
+-            // But that's a job for later...
+-            try
+-            {
+-                auto e = MirEvent::deserialize(event.raw());
+-                if (e)
++            auto e = [&]() {
++                switch (event.event_transport())
+                 {
+-                    rpc_report->event_parsing_succeeded(*e);
++                case mp::EventTransport::UNSPECIFIED:
++                    // We have to distinguish between older server actually
++                    // not setting the field and newer server using unknown
++                    // transport. If the server send unknown enum value, it
++                    // will be put into "Unknown Fields" and will return
++                    // default value. https://stackoverflow.com/a/78672094
++
++                    if (event.unknown_fields().length() != 0) {
++                        BOOST_THROW_EXCEPTION(std::runtime_error(
++                            "Server is too new; cannot understand event "
++                            "transport used."));
++                    }
+ 
+-                    int window_id = 0;
+-                    bool is_window_event = true;
++                    [[fallthrough]];
++                case mp::EventTransport::ON_WIRE:
++                    if (!event.has_raw()) {
++                        BOOST_THROW_EXCEPTION(std::runtime_error(
++                            "No MirEvent on wire???"));
++                    }
+ 
+-                    switch (e->type())
+-                    {
+-                    case mir_event_type_window:
+-                        window_id = e->to_surface()->id();
+-                        break;
+-                    case mir_event_type_resize:
+-                        window_id = e->to_resize()->surface_id();
+-                        break;
+-                    case mir_event_type_orientation:
+-                        window_id = e->to_orientation()->surface_id();
+-                        break;
+-                    case mir_event_type_close_window:
+-                        window_id = e->to_close_window()->surface_id();
+-                        break;
+-                    case mir_event_type_keymap:
+-                        input_report->received_event(*e);
+-                        window_id = e->to_keymap()->surface_id();
+-                        break;
+-                    case mir_event_type_window_output:
+-                        window_id = e->to_window_output()->surface_id();
+-                        break;
+-                    case mir_event_type_window_placement:
+-                        window_id = e->to_window_placement()->id();
+-                        break;
+-                    case mir_event_type_input:
+-                        input_report->received_event(*e);
+-                        window_id = e->to_input()->window_id();
+-                        break;
+-                    case mir_event_type_input_device_state:
+-                        input_report->received_event(*e);
+-                        window_id = e->to_input_device_state()->window_id();
+-                        break;
+-                    default:
+-                        is_window_event = false;
+-                        event_sink->handle_event(*e);
++                    return MirEvent::deserialize(event.raw());
++
++                case mp::EventTransport::SIDE_CHANNEL_FD: {
++                    std::array<char, 1> dummy;
++                    std::vector<mir::Fd> fds(1);
++
++                    transport->receive_data(dummy.data(), dummy.size(), fds);
++
++                    struct stat st;
++                    if (fstat(fds[0], &st) < 0) {
++                        BOOST_THROW_EXCEPTION(std::system_error(
++                            std::make_error_code(std::errc(errno)),
++                            "Cannot read FD-transported MirEvent"
++                        ));
+                     }
+ 
+-                    if (is_window_event)
+-                        if (auto map = surface_map.lock())
+-                            if (auto surf = map->surface(mf::SurfaceId(window_id)))
+-                                surf->handle_event(*e);
++                    struct Mapping {
++                        void * addr;
++                        ssize_t size;
+ 
++                        ~Mapping() {
++                            munmap(addr, size);
++                        }
++                    } mapping {
++                        mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fds[0], 0),
++                        st.st_size
++                    };
++
++                    return MirEvent::deserialize(
++                        static_cast<char *>(mapping.addr), mapping.size);
++                }
+                 }
++
++                BOOST_THROW_EXCEPTION(std::runtime_error(
++                    "Unhandled MirEvent transport???"));
++            }();
++
++            if (e)
++            {
++                rpc_report->event_parsing_succeeded(*e);
++
++                int window_id = 0;
++                bool is_window_event = true;
++
++                switch (e->type())
++                {
++                case mir_event_type_window:
++                    window_id = e->to_surface()->id();
++                    break;
++                case mir_event_type_resize:
++                    window_id = e->to_resize()->surface_id();
++                    break;
++                case mir_event_type_orientation:
++                    window_id = e->to_orientation()->surface_id();
++                    break;
++                case mir_event_type_close_window:
++                    window_id = e->to_close_window()->surface_id();
++                    break;
++                case mir_event_type_keymap:
++                    input_report->received_event(*e);
++                    window_id = e->to_keymap()->surface_id();
++                    break;
++                case mir_event_type_window_output:
++                    window_id = e->to_window_output()->surface_id();
++                    break;
++                case mir_event_type_window_placement:
++                    window_id = e->to_window_placement()->id();
++                    break;
++                case mir_event_type_input:
++                    input_report->received_event(*e);
++                    window_id = e->to_input()->window_id();
++                    break;
++                case mir_event_type_input_device_state:
++                    input_report->received_event(*e);
++                    window_id = e->to_input_device_state()->window_id();
++                    break;
++                default:
++                    is_window_event = false;
++                    event_sink->handle_event(*e);
++                }
++
++                if (is_window_event)
++                    if (auto map = surface_map.lock())
++                        if (auto surf = map->surface(mf::SurfaceId(window_id)))
++                            surf->handle_event(*e);
++
+             }
+-            catch(...)
++            else
+             {
+                 rpc_report->event_parsing_failed(event);
+             }
+         }
++        catch(...)
++        {
++            rpc_report->event_parsing_failed(event);
++        }
+     }
+ }
+ 
+diff --git a/src/common/events/event.cpp b/src/common/events/event.cpp
+index 8cd6885..3c41007 100644
+--- a/src/common/events/event.cpp
++++ b/src/common/events/event.cpp
+@@ -55,11 +55,11 @@ MirEvent& MirEvent::operator=(MirEvent const& e)
+ }
+ 
+ // TODO Look at replacing the surface event serializer with a capnproto layer
+-mir::EventUPtr MirEvent::deserialize(std::string const& bytes)
++mir::EventUPtr MirEvent::deserialize(const char* bytes, size_t length)
+ {
+     auto e = mir::EventUPtr(new MirEvent, [](MirEvent* ev) { delete ev; });
+     kj::ArrayPtr<::capnp::word const> words(reinterpret_cast<::capnp::word const*>(
+-        bytes.data()), bytes.size() / sizeof(::capnp::word));
++        bytes), length / sizeof(::capnp::word));
+ 
+     initMessageBuilderFromFlatArrayCopy(words, e->message);
+     e->event = e->message.getRoot<mir::capnp::Event>();
+@@ -67,6 +67,22 @@ mir::EventUPtr MirEvent::deserialize(std::string const& bytes)
+     return e;
+ }
+ 
++mir::EventUPtr MirEvent::deserialize(std::string const& bytes)
++{
++    return deserialize(bytes.data(), bytes.length());
++}
++
++ssize_t MirEvent::serialize(MirEvent const* event, char *dst, size_t dst_capacity)
++{
++    auto flat_event = ::capnp::messageToFlatArray(const_cast<MirEvent*>(event)->message);
++
++    if (flat_event.asBytes().size() > dst_capacity)
++        return -1;
++
++    memcpy(dst, flat_event.asBytes().begin(), flat_event.asBytes().size());
++    return flat_event.asBytes().size();
++}
++
+ std::string MirEvent::serialize(MirEvent const* event)
+ {
+     std::string output;
+@@ -75,6 +91,12 @@ std::string MirEvent::serialize(MirEvent const* event)
+     return {reinterpret_cast<char*>(flat_event.asBytes().begin()), flat_event.asBytes().size()};
+ }
+ 
++size_t MirEvent::get_serialized_size(const MirEvent *event)
++{
++    return ::capnp::computeSerializedSizeInWords(
++        const_cast<MirEvent*>(event)->message) * sizeof(::capnp::word);
++}
++
+ MirEventType MirEvent::type() const
+ {
+     switch (event.asReader().which())
+diff --git a/src/common/symbols.map b/src/common/symbols.map
+index 137941b..ec620c8 100644
+--- a/src/common/symbols.map
++++ b/src/common/symbols.map
+@@ -169,8 +169,8 @@ MIR_COMMON_0.27_PRIVATE {
+        MirEvent::to_keymap*;
+        MirEvent::to_input*;
+        MirEvent::to_prompt_session*;
+-       MirEvent::serialize*;
+-       MirEvent::deserialize*;
++       "MirEvent::serialize[abi:cxx11](MirEvent const*)";
++       "MirEvent::deserialize(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)";
+        MirEvent::clone*;
+        MirEvent::type*;
+        MirCloseSurfaceEvent::MirCloseSurfaceEvent*;
+@@ -344,6 +344,24 @@ MIR_COMMON_0.27_PRIVATE {
+     };
+ } MIR_COMMON_0.25;
+ 
++MIR_COMMON_1.8UBPORTS1_PRIVATE {
++ global:
++  extern "C++" {
++    # These symbols are supposed to be "private" (they're under src/include)
++    # but they are used by libmirplatform, libmirclient or libmirserver
++
++    # For architectures which size_t = unsigned long.
++    "MirEvent::deserialize(char const*, unsigned long)";
++    "MirEvent::serialize(MirEvent const*, char*, unsigned long)";
++
++    # For architectures which size_t = unsigned int.
++    "MirEvent::deserialize(char const*, unsigned int)";
++    "MirEvent::serialize(MirEvent const*, char*, unsigned int)";
++
++    MirEvent::get_serialized_size*;
++  };
++} MIR_COMMON_0.27_PRIVATE;
++
+ MIR_COMMON_0.26 {
+  global:
+   extern "C++" {
+diff --git a/src/include/common/mir/events/event.h b/src/include/common/mir/events/event.h
+index 8dc802c..784912c 100644
+--- a/src/include/common/mir/events/event.h
++++ b/src/include/common/mir/events/event.h
+@@ -70,8 +70,11 @@ struct MirEvent
+     MirWindowPlacementEvent* to_window_placement();
+     MirWindowPlacementEvent const* to_window_placement() const;
+ 
++    static mir::EventUPtr deserialize(const char* bytes, size_t length);
+     static mir::EventUPtr deserialize(std::string const& bytes);
++    static ssize_t serialize(MirEvent const* event, char *dst, size_t dst_capacity);
+     static std::string serialize(MirEvent const* event);
++    static size_t get_serialized_size(MirEvent const* event);
+ 
+ protected:
+     MirEvent() = default;
+diff --git a/src/protobuf/CMakeLists.txt b/src/protobuf/CMakeLists.txt
+index c0263e0..aaf3155 100644
+--- a/src/protobuf/CMakeLists.txt
++++ b/src/protobuf/CMakeLists.txt
+@@ -26,7 +26,8 @@ target_link_libraries(
+   ${PROTOBUF_LITE_LIBRARIES}
+ )
+ 
+-set(MIRPROTOBUF_ABI 3)
++# UBports: private SOVERSION indicating UBports-patched ABI.
++set(MIRPROTOBUF_ABI 3ubports1)
+ 
+ set_target_properties(
+   mirprotobuf
+diff --git a/src/protobuf/mir_protobuf.proto b/src/protobuf/mir_protobuf.proto
+index 1861c2c..93c5a49 100644
+--- a/src/protobuf/mir_protobuf.proto
++++ b/src/protobuf/mir_protobuf.proto
+@@ -319,8 +319,15 @@ message SurfaceSetting {
+   optional StructuredError structured_error = 128;
+ }
+ 
++enum EventTransport {
++  UNSPECIFIED = 0;
++  ON_WIRE = 1;
++  SIDE_CHANNEL_FD = 2;
++}
++
+ message Event {
+   optional bytes raw = 1;  // MirEvent structure
++  optional EventTransport event_transport = 2;
+ }
+ 
+ message DisplayConfiguration {
+diff --git a/src/protobuf/symbols.map b/src/protobuf/symbols.map
+index 474e025..73eddb5 100644
+--- a/src/protobuf/symbols.map
++++ b/src/protobuf/symbols.map
+@@ -1159,6 +1159,13 @@ MIR_PROTOBUF_0.27 {
+   };
+ } MIR_PROTOBUF_0.26;
+ 
++MIR_PROTOBUF_1.8UBPORTS1 {
++  global:
++    extern "C++" {
++      mir::protobuf::EventTransport_IsValid*;
++    };
++} MIR_PROTOBUF_0.27;
++
+ # When building with the Fedora 26 toolchain these are needed
+ MIR_PROTOBUF_FEDORA {
+  global:
+diff --git a/src/server/frontend/event_sender.cpp b/src/server/frontend/event_sender.cpp
+index 1c3507c..d2d3aad 100644
+--- a/src/server/frontend/event_sender.cpp
++++ b/src/server/frontend/event_sender.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "event_sender.h"
++#include "mir/anonymous_shm_file.h"
+ #include "mir/events/event.h"
+ #include "mir/frontend/client_constants.h"
+ #include "mir/graphics/display_configuration.h"
+@@ -36,6 +37,8 @@
+ #include "mir_protobuf_wire.pb.h"
+ #include "mir_protobuf.pb.h"
+ 
++#include <boost/throw_exception.hpp>
++
+ namespace mg = mir::graphics;
+ namespace mfd = mir::frontend::detail;
+ namespace mev = mir::events;
+@@ -52,13 +55,36 @@ mfd::EventSender::EventSender(
+ 
+ void mfd::EventSender::handle_event(EventUPtr&& event)
+ {
++    // Leave 255 bytes for Protobuf serialization.
++    constexpr size_t MAX_SERIALIZED_SIZE = 65280;
++
+     // In future we might send multiple events, or insert them into messages
+     // containing other responses, but for now we send them individually.
+     mp::EventSequence seq;
+     mp::Event *ev = seq.add_event();
+-    ev->set_raw(MirEvent::serialize(event.get()));
+ 
+-    send_event_sequence(seq, {});
++    size_t serialized_size = MirEvent::get_serialized_size(event.get());
++    if (serialized_size <= MAX_SERIALIZED_SIZE) {
++        ev->set_raw(MirEvent::serialize(event.get()));
++        ev->set_event_transport(mp::EventTransport::ON_WIRE);
++
++        send_event_sequence(seq, {});
++    } else {
++        mir::AnonymousShmFile fd_file(serialized_size);
++        std::vector<mir::Fd> set;
++
++        if (MirEvent::serialize(event.get(),
++            static_cast<char *>(fd_file.base_ptr()), serialized_size) < 0)
++        {
++            BOOST_THROW_EXCEPTION(std::runtime_error(
++                "Cannot serialize a MirEvent to an FD."));
++        }
++
++        ev->set_event_transport(mp::EventTransport::SIDE_CHANNEL_FD);
++        set.push_back(mir::Fd(IntOwnedFd{fd_file.fd()}));
++
++        send_event_sequence(seq, {set});
++    }
+ }
+ 
+ void mfd::EventSender::handle_display_config_change(
