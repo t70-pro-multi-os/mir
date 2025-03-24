@@ -76,7 +76,7 @@ Homepage: https://mir-server.io/
 Vcs-Browser: https://salsa.debian.org/mir-server-team/mir
 Vcs-Git: https://salsa.debian.org/mir-server-team/mir.git
 
-Package: libmir1protobuf3
+Package: libmir1protobuf3ubports1
 Section: libs
 Architecture: linux-any
 Multi-Arch: same

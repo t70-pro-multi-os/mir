@@ -1243,10 +1243,10 @@ index 400fe6c..a5f4111 100644
      ${Boost_PROGRAM_OPTIONS_LIBRARY}
      ${EGL_LIBRARIES}
 diff --git a/src/protobuf/CMakeLists.txt b/src/protobuf/CMakeLists.txt
-index c0263e0..0fb5fcf 100644
+index aaf3155..4e0a126 100644
 --- a/src/protobuf/CMakeLists.txt
 +++ b/src/protobuf/CMakeLists.txt
-@@ -15,21 +15,21 @@ protobuf_generate_cpp(
+@@ -15,14 +15,14 @@ protobuf_generate_cpp(
  
  set(symbol_map ${CMAKE_SOURCE_DIR}/src/protobuf/symbols.map)
  
@@ -1263,7 +1263,8 @@ index c0263e0..0fb5fcf 100644
    ${PROTOBUF_LITE_LIBRARIES}
  )
  
- set(MIRPROTOBUF_ABI 3)
+@@ -30,7 +30,7 @@ target_link_libraries(
+ set(MIRPROTOBUF_ABI 3ubports1)
  
  set_target_properties(
 -  mirprotobuf
@@ -1271,7 +1272,7 @@ index c0263e0..0fb5fcf 100644
  
    PROPERTIES
    SOVERSION ${MIRPROTOBUF_ABI}
-@@ -46,6 +46,6 @@ set(
+@@ -47,6 +47,6 @@ set(
    PARENT_SCOPE)
  
  install(

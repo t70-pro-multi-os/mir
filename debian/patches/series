@@ -24,6 +24,8 @@ ubports/0014-Filter-out-some-confusing-libinput-events.patch
 ubports/0015-mesa-Change-scanout-buffer-candidate-calculation.patch
 ubports/0016-miral-add-dsi-output.patch
 ubports/0017-platforms-evdev-Clean-up-mir-Device-handle-on-device.patch
+ubports/0018-client-server-prevent-too-big-message-to-be-sent-ove.patch
+ubports/0019-client-server-implement-transporting-MirEvent-over-a.patch
 
 # UBports: Mir 1 - Mir 2 library co-installability
 ubports/1001-Rename-all-libraries-to-have-mir1-prefix.patch
