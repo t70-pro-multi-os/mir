@@ -11,6 +11,7 @@ Uploaders:
 Build-Depends: cmake,
                pkg-config,
                debhelper-compat (= 12),
+               dh-exec,
                doxygen,
                xsltproc,
                graphviz,
@@ -230,6 +231,21 @@ Description: Mir Display Server - client library - development headers
  robust operation and a well-defined driver model.
  .
  Contains header files required to develop against Mir.
+
+Package: libmirclient9
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1client9 (= ${binary:Version}),
+         ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - client library (compat link)
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the compat symlink for libmir1client.so.9, for legacy apps (ABI is not
+ broken).
 
 Package: mir1-demos
 Architecture: linux-any
