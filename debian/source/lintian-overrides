@@ -28,7 +28,7 @@ source: very-long-line-length-in-source-file * > * [doc/sphinx/*.md:*]
 # The comment directly above the affected code reads:
 # > There's no nice way to format this. Thanks CMake.
 # *shrug*
-source: very-long-line-length-in-source-file * > 512 [CMakeLists.txt:295]
+source: very-long-line-length-in-source-file * > 512 [CMakeLists.txt:307]
 
 # Maintainer preference
 source: debian-rules-contains-unnecessary-get-orig-source-target [debian/rules]
