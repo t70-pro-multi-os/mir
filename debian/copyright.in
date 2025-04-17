@@ -184,6 +184,7 @@ Files: CMakeLists.txt
  src/include/server/mir/input/input_device_hub.h
  src/include/server/mir/input/input_device_observer.h
  src/include/server/mir/input/input_dispatcher.h
+ src/include/server/mir/input/input_event_transformer.h
  src/include/server/mir/input/input_manager.h
  src/include/server/mir/input/input_probe.h
  src/include/server/mir/input/input_reception_mode.h
@@ -323,6 +324,8 @@ Files: CMakeLists.txt
  src/miral/xcursor_loader.cpp
  src/miral/xcursor_loader.h
  src/miral/zone.cpp
+ src/miroil/gesture_ender.cpp
+ src/miroil/gesture_ender.h
  src/platforms/evdev/button_utils.cpp
  src/platforms/evdev/button_utils.h
  src/platforms/wayland/input.cpp
@@ -424,6 +427,7 @@ Files: CMakeLists.txt
  src/server/input/default_input_manager.h
  src/server/input/event_filter_chain_dispatcher.cpp
  src/server/input/event_filter_chain_dispatcher.h
+ src/server/input/input_event_transformer.cpp
  src/server/input/input_modifier_utils.cpp
  src/server/input/input_modifier_utils.h
  src/server/input/input_probe.cpp
@@ -926,6 +930,7 @@ Files: CMakeLists.txt
  tests/unit-tests/input/test_external_input_device_hub.cpp
  tests/unit-tests/input/test_idle_poking_dispatcher.cpp
  tests/unit-tests/input/test_input_event.cpp
+ tests/unit-tests/input/test_input_event_transformer.cpp
  tests/unit-tests/input/test_input_platform_probing.cpp
  tests/unit-tests/input/test_key_repeat_dispatcher.cpp
  tests/unit-tests/input/test_keyboard_resync_dispatcher.cpp
@@ -1475,7 +1480,6 @@ Files: HACKING.md
  debian/libmiroil-dev.install
  debian/libmiroil-dev.lintian-overrides
  debian/libmiroil7.install
- debian/libmiroil7.symbols.armhf
  debian/libmirplatform-dev.install
  debian/libmirplatform30.install
  debian/libmirrenderer-dev.install
@@ -1520,10 +1524,10 @@ Files: HACKING.md
  debian/patches/1003_cross.patch
  debian/patches/2002_dont-dpkg-gensymbols-by-upstream.patch
  debian/patches/2003_ignore-package-abi-test.patch
+ debian/patches/2005_skip-check-miroil-symbols.patch
  debian/patches/README
  debian/patches/series
  debian/rules
- debian/rules.upstream
  debian/source/format
  debian/source/lintian-overrides
  debian/tests/PrintExcludedTests.cmake
@@ -1713,6 +1717,7 @@ Files: HACKING.md
  tests/acceptance-tests/wayland-generator/test_wayland_generator.sh.in
  tests/acceptance-tests/wayland-generator/update_wayland_generator_test.sh.in
  tests/acceptance-tests/wayland/CMakeLists.txt
+ tests/acceptance-tests/wayland/expected_wlcs_failures.list
  tests/acceptance-tests/wayland/print_missing_wlcs_tests.cmake
  tests/acceptance-tests/wayland/symbol.map
  tests/integration-tests/CMakeLists.txt
