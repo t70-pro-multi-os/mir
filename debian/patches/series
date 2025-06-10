@@ -1,5 +1,6 @@
-1002_arch-indep-only-install-target.patch
 2002_dont-dpkg-gensymbols-by-upstream.patch
-2001_time64.patch
 1003_cross.patch
-0001_add-missing-header-for-count_if.patch
+2003_ignore-package-abi-test.patch
+2004_python_to_python3.patch
+2005_skip-check-miroil-symbols.patch
+1004_fix-autopkgtest.patch

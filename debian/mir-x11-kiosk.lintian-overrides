@@ -1,0 +1,3 @@
+# TODO: it needs to be clarified with upstream, if these files are required in the bin:pkg at all
+no-manual-page [usr/bin/mir-x11-kiosk-launch]
+no-manual-page [usr/bin/mir-x11-kiosk]
