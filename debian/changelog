@@ -1,9 +1,178 @@
-mir (2.14.1-8ubports1) UNRELEASED; urgency=medium
+mir (2.20.2-2ubports1) unstable; urgency=medium
 
-  * Import to ubports
-  * Add patch to expose missing header
+  * debian/
+    + add ubports CI configuration files
+  * debian/ubports.source_location
+    + bump package version to 2.20.2
 
- -- Marius Gripsgard <marius@debian.org>  Mon, 13 Jan 2025 23:17:16 +0000
+ -- Alexandre Hamamdjian <alexandre.hamamdjian@volla.online>  Wed, 11 Jun 2025 12:30:19 +0700
+
+mir (2.20.2-2) unstable; urgency=medium
+
+  * debian/patches:
+    + Trivially rebase patches 2003 and 2005.
+    + Add 1004_fix-autopkgtest.patch. In tests/acceptance-tests/wayland/
+      CMakeLists.txt: Reference expected_wlcs_failures.list with full-path
+      relative to builddir, so that autopkgtest's cmake call succeeds in
+      finding the file.
+  * debian/tests/wlcs:
+    + Typo fix in comment.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Tue, 22 Apr 2025 11:41:40 +0200
+
+mir (2.20.2-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/copyright:
+    + Update auto-generated copyright.in file.
+    + Update copyright attributions.
+  * debian/mir-wlcs-integration.install:
+    + Add a new file to mir-wlcs-integration.
+  * debian/source/lintian-overrides:
+    + Adjust file-line in very-long-line-length-in-source-file override.
+  * debian/man:
+    + Drop mir-shell.1. No such script anymore in Mir.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 17 Apr 2025 15:44:03 +0200
+
+mir (2.20.1-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/patches:
+    + Drop 1004_fix-lomiri-crash-on-app-close.patch. Patch rejected upstream.
+      Different solution provided in qtmir (>= 0.8.0~git20250319.5ab362a-1).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 28 Mar 2025 10:21:00 +0100
+
+mir (2.20.0-4) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 1004_fix-lomiri-crash-on-app-close.patch. Fix Lomiri session crash
+      when closing apps.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 16 Mar 2025 21:39:50 +0100
+
+mir (2.20.0-3) unstable; urgency=medium
+
+  * debian/libmiroil7.symbols.armhf:
+    + Also drop armhf-specific libmiroil7 symbols. This fixes build failure on
+      the armhf architecture.
+  * debian/rules:
+    + Remove build-generated version.h include files during dh_auto_clean.
+      (Closes: #1049012).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 16 Mar 2025 17:41:41 +0100
+
+mir (2.20.0-2) unstable; urgency=medium
+
+  * debian/rules:
+    + Run dh_makeshlibs on libmiral7 with -V flag (as there is no .symbols file
+      for it anymore).
+  * debian/patches:
+    + Add 2005_skip-check-miroil-symbols.patch. Skip check-miroil-symbols. Fix
+      FTBFS after removal of debian/libmiroil7.symbols.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 16 Mar 2025 09:37:37 +0100
+
+mir (2.20.0-1) unstable; urgency=medium
+
+  * Re-upload to unstable as is.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 15 Mar 2025 08:31:17 +0100
+
+mir (2.20.0-1~exp2) experimental; urgency=medium
+
+  * debian/control:
+    + Add to D: (libmirplatform-dev): libgpm-dev.
+  * debian/libmiroil7.symbols:
+    + Drop file. Too hard to maintain cross-distro. Not worth the effort.
+  * debian/copyright:
+    + Update auto-generated copyright.in file.
+    + Update copyright attributions.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 14 Mar 2025 08:53:24 +0100
+
+mir (2.20.0-1~exp1) experimental; urgency=medium
+
+  [ Simon Quigley ]
+  * New upstream release.
+    - Rename packages for ABI bumps as noted in the upstream changelog.
+  * Update the upstream signing key.
+  * Update Standards-Version to 4.7.2, no changes needed.
+  * Remove the symbols files. While I would very much like to keep and
+    maintain these long-term, these block current progress and the rest of the
+    team does not wish to maintain them. Drop them for now, with the intention
+    that they will be back, if I do future updates.
+  * Use ${DEB_HOST_MULTIARCH} instead of usr/lib/* in debian/*.install.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Wed, 12 Mar 2025 08:23:51 +0100
+
+mir (2.19.3-2) experimental; urgency=medium
+
+  * Update symbols from build logs.
+
+ -- Simon Quigley <tsimonq2@debian.org>  Fri, 21 Feb 2025 13:44:11 -0600
+
+mir (2.19.3-1) experimental; urgency=medium
+
+  * New upstream release:
+    - Rename binary packages for ABI bumps:
+      + libmirserver58t64 -> libmirserver62
+      + libmirplatform26t64 -> libmirplatform30
+      + libmircommon9t64 -> libmircommon11
+      + mir-platform-graphics-x20 -> mir-platform-graphics-x22
+      + mir-platform-graphics-gbm-kms20 -> mir-platform-graphics-gbm-kms22
+      + mir-platform-graphics-eglstream-kms20 ->
+        mir-platform-graphics-eglstream-kms22
+      + mir-platform-graphics-wayland20 -> mir-platform-graphics-wayland22
+      + mir-platform-rendering-egl-generic20 ->
+        mir-platform-rendering-egl-generic22
+      + mir-platform-input-evdev8 -> mir-platform-input-evdev10
+      + libmiral5t64 -> libmiral7
+      + libmiroil3t64 -> libmiroil5
+      + libmirwayland4t64 -> libmirwayland5
+    - Add several additional packages.
+    - Refresh patches:
+      + debian/patches/1003_cross.patch
+      + debian/patches/2002_dont-dpkg-gensymbols-by-upstream.patch
+      + debian/patches/2003_ignore-package-abi-test.patch
+    - Remove patches (applied upstream):
+      + debian/patches/0001_add-missing-header-for-count_if.patch
+      + debian/patches/1002_arch-indep-only-install-target.patch
+      + debian/patches/2001_time64.patch
+    - Add a build dependency on libxcb-randr0-dev.
+    - debian/mir-demos.install: refresh installed files.
+  * Add symbols files for each library file based on upstream's.
+  * Remove the mir-doc package, upstream replaced it with online
+    documentation.
+  * Remove dh_missing --fail-missing, it is redundant in recent debhelper.
+  * Add symbols files for shared libraries and update from amd64 build logs.
+  * Add debian/upstream/signing-key.asc from upstream's signing key.
+
+ -- Simon Quigley <tsimonq2@debian.org>  Fri, 21 Feb 2025 02:51:41 -0600
+
+mir (2.14.1-8) unstable; urgency=medium
+
+  * debian/control:
+    + Add B-D: libclang-dev.
+  * debian/rules:
+    + Set XDG_RUNTIME_DIR to /tmp during unit tests.
+    + Set more compiler quirks on ppc64el and apply them when build with gcc-12,
+      gcc-13 and gcc-14.
+    + Set compiler quirks on riscv64 for gcc-12, gcc-13 and gcc-14.
+    + Disable pre-compiled headers for gcc-12, gcc-13 and gcc-14.
+    + Provide build home and rundir for unit tests.
+    + Build on arm64, armhf and armel with -DMIR_LINK_TIME_OPTIMIZATION=ON.
+    + Always disable LTO. (Closes: #1081267).
+    + Move some code blocks further up to better match with upstream's d/rules
+      file.
+    + Build with -DMIR_RUN_ACCEPTANCE_TESTS=OFF on arm64 (cherry-picked from
+      upstream).
+    + Ignore test failures for now.
+  * debian/patches:
+    + Add 2003_ignore-package-abi-test.patch.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 20 Jan 2025 17:11:48 +0100
 
 mir (2.14.1-7) unstable; urgency=medium
 
