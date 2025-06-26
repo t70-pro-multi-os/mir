@@ -354,8 +354,6 @@ try
 
                 }
 
-                GLfloat logoWidth = gu2px (14.5f);
-                GLfloat logoHeight = gu2px (5.0f);
                 GLfloat logoXOffset = gu2px (0.5f);
                 GLfloat dotSize = gu2px (0.4f);
                 GLfloat dotXGap = gu2px (2.5f);
@@ -365,6 +363,18 @@ try
                 auto render_height = height;
                 if (rotation == 90 || rotation == 270)
                     std::swap(render_width, render_height);
+
+                // Respect aspect ratio of the logo: we try to scale width from
+                // height, but if it ends up too wide (unlikely), we constrain
+                // the width and scale height from width instead.
+                GLfloat logoHeight = gu2px (5.0f);
+                GLfloat logoWidth = logo.height && logo.width
+                    ? logoHeight / logo.height * logo.width
+                    : std::min(gu2px(14.5f), render_width - gu2px(5.0f));
+                if (render_width - logoWidth < gu2px(5.0f)) {
+                    logoWidth = render_width - gu2px(5.0f);
+                    logoHeight = logoWidth / logo.width * logo.height;
+                }
 
                 const GLfloat fullscreen[] = {
                     (GLfloat) render_width, 0.0f,
