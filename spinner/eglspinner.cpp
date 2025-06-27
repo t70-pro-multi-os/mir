@@ -34,7 +34,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "robot.h"
+#include "logo.h"
 #include "white_dot.h"
 #include "orange_dot.h"
 
@@ -42,7 +42,7 @@
 
 enum TextureIds {
     WALLPAPER = 0,
-    ROBOT,
+    LOGO,
     WHITE_DOT,
     ORANGE_DOT,
     MAX_TEXTURES
@@ -263,7 +263,7 @@ try
     };
 
     prog[WALLPAPER] = createShaderProgram(vShaderSrcPlain, fShaderSrcPlain);
-    prog[ROBOT] = createShaderProgram(vShaderSrcPlain, fShaderSrcPlain);
+    prog[LOGO] = createShaderProgram(vShaderSrcPlain, fShaderSrcPlain);
     prog[WHITE_DOT] = createShaderProgram(vShaderSrcPlain, fShaderSrcPlain);
 
     // setup proper GL-blending
@@ -278,11 +278,11 @@ try
     offset[WALLPAPER]       = glGetUniformLocation(prog[WALLPAPER], "uOffset");
     projMat[WALLPAPER]      = glGetUniformLocation(prog[WALLPAPER], "uProjMat");
 
-    vpos[ROBOT]         = glGetAttribLocation(prog[ROBOT],  "aPosition");
-    aTexCoords[ROBOT]   = glGetAttribLocation(prog[ROBOT],  "aTexCoords");
-    sampler[ROBOT]      = glGetUniformLocation(prog[ROBOT], "uSampler");
-    offset[ROBOT]       = glGetUniformLocation(prog[ROBOT], "uOffset");
-    projMat[ROBOT]      = glGetUniformLocation(prog[ROBOT], "uProjMat");
+    vpos[LOGO]         = glGetAttribLocation(prog[LOGO],  "aPosition");
+    aTexCoords[LOGO]   = glGetAttribLocation(prog[LOGO],  "aTexCoords");
+    sampler[LOGO]      = glGetUniformLocation(prog[LOGO], "uSampler");
+    offset[LOGO]       = glGetUniformLocation(prog[LOGO], "uOffset");
+    projMat[LOGO]      = glGetUniformLocation(prog[LOGO], "uProjMat");
 
     vpos[WHITE_DOT]         = glGetAttribLocation(prog[WHITE_DOT],  "aPosition");
     aTexCoords[WHITE_DOT]   = glGetAttribLocation(prog[WHITE_DOT],  "aTexCoords");
@@ -294,7 +294,7 @@ try
     // note that the embedded image data has pre-multiplied alpha
     glGenTextures(MAX_TEXTURES, texture);
     uploadTexture(texture[WALLPAPER], wallpaper);
-    uploadTexture(texture[ROBOT], robot);
+    uploadTexture(texture[LOGO], logo);
     uploadTexture(texture[WHITE_DOT], white_dot);
     uploadTexture(texture[ORANGE_DOT], orange_dot);
 
@@ -302,9 +302,9 @@ try
     glVertexAttribPointer(aTexCoords[WALLPAPER], 2, GL_FLOAT, GL_FALSE, 0, texCoords);
     glEnableVertexAttribArray(vpos[WALLPAPER]);
     glEnableVertexAttribArray(aTexCoords[WALLPAPER]);
-    glVertexAttribPointer(aTexCoords[ROBOT], 2, GL_FLOAT, GL_FALSE, 0, texCoords);
-    glEnableVertexAttribArray(vpos[ROBOT]);
-    glEnableVertexAttribArray(aTexCoords[ROBOT]);
+    glVertexAttribPointer(aTexCoords[LOGO], 2, GL_FLOAT, GL_FALSE, 0, texCoords);
+    glEnableVertexAttribArray(vpos[LOGO]);
+    glEnableVertexAttribArray(aTexCoords[LOGO]);
     glVertexAttribPointer(aTexCoords[WHITE_DOT], 2, GL_FLOAT, GL_FALSE, 0, texCoords);
     glEnableVertexAttribArray(vpos[WHITE_DOT]);
     glEnableVertexAttribArray(aTexCoords[WHITE_DOT]);
@@ -354,9 +354,9 @@ try
 
                 }
 
-                GLfloat robotWidth = gu2px (14.5f);
-                GLfloat robotHeight = gu2px (5.0f);
-                GLfloat robotXOffset = gu2px (0.5f);
+                GLfloat logoWidth = gu2px (14.5f);
+                GLfloat logoHeight = gu2px (5.0f);
+                GLfloat logoXOffset = gu2px (0.5f);
                 GLfloat dotSize = gu2px (0.4f);
                 GLfloat dotXGap = gu2px (2.5f);
                 GLfloat dotYGap = gu2px (2.5f);
@@ -373,11 +373,11 @@ try
                     0.0f,            (GLfloat) render_height
                 };
 
-                const GLfloat robot[] = {
-                    robotWidth, 0.0f,
-                    robotWidth, robotHeight,
+                const GLfloat logo[] = {
+                    logoWidth, 0.0f,
+                    logoWidth, logoHeight,
                     0.0f,      0.0f,
-                    0.0f,      robotHeight
+                    0.0f,      logoHeight
                 };
 
                 const GLfloat dot[] = {
@@ -420,13 +420,13 @@ try
                 glUniformMatrix4fv(projMat[WALLPAPER], 1, GL_FALSE, glm::value_ptr(wallpaperMatrix));
                 glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
-                // draw robot
-                glVertexAttribPointer(vpos[ROBOT], 2, GL_FLOAT, GL_FALSE, 0, robot);
-                glUseProgram(prog[ROBOT]);
-                glBindTexture(GL_TEXTURE_2D, texture[ROBOT]);
-                glUniform1i(sampler[ROBOT], 0);
-                glUniform2f(offset[ROBOT], render_width/2.0f - robotWidth / 2.0f + robotXOffset, render_height / 2.0f - robotHeight * 0.75f);
-                glUniformMatrix4fv(projMat[ROBOT], 1, GL_FALSE, glm::value_ptr(mvpMatrix));
+                // draw logo
+                glVertexAttribPointer(vpos[LOGO], 2, GL_FLOAT, GL_FALSE, 0, logo);
+                glUseProgram(prog[LOGO]);
+                glBindTexture(GL_TEXTURE_2D, texture[LOGO]);
+                glUniform1i(sampler[LOGO], 0);
+                glUniform2f(offset[LOGO], render_width/2.0f - logoWidth / 2.0f + logoXOffset, render_height / 2.0f - logoHeight * 0.75f);
+                glUniformMatrix4fv(projMat[LOGO], 1, GL_FALSE, glm::value_ptr(mvpMatrix));
                 glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
                 // draw white/orange dots
@@ -436,7 +436,7 @@ try
                 glUniformMatrix4fv(projMat[WHITE_DOT], 1, GL_FALSE, glm::value_ptr(mvpMatrix));
                 for (int i = -2; i < 3; i++) {
                     glBindTexture(GL_TEXTURE_2D, texture[anim.dot_mask >> (i + 2) ? ORANGE_DOT : WHITE_DOT]);
-                    glUniform2f(offset[WHITE_DOT], render_width/2.0f + i * dotXGap, render_height / 2.0f + robotHeight / 2.0f + dotYGap - robotHeight * 0.25f);
+                    glUniform2f(offset[WHITE_DOT], render_width/2.0f + i * dotXGap, render_height / 2.0f + logoHeight / 2.0f + dotYGap - logoHeight * 0.25f);
                     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
                 }
             });
