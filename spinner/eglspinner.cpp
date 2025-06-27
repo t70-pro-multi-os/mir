@@ -34,11 +34,11 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "logo.h"
 #include "white_dot.h"
 #include "orange_dot.h"
 
 #define WALLPAPER_FILE "/usr/share/backgrounds/lomiri-default-background.png"
+#define LOGO_FILE "/usr/share/ubuntutouch-artwork/ubuntu_touch_logo_dark.png"
 
 enum TextureIds {
     WALLPAPER = 0,
@@ -80,12 +80,15 @@ static GLuint load_shader(const char *src, GLenum type)
 #define BLACK           0.0f,         0.0f,         0.0f
 //#define WHITE           1.0f,         1.0f,         1.0f
 
-static struct {
+struct LoadedImage {
     unsigned int width = 0;
     unsigned int height = 0;
     unsigned int bytes_per_pixel = 3; /* 3:RGB, 4:RGBA */
     unsigned char *pixel_data = nullptr;
-} wallpaper;
+};
+
+static struct LoadedImage wallpaper;
+static struct LoadedImage logo;
 
 template <typename Image>
 void uploadTexture (GLuint id, Image& image)
@@ -242,6 +245,17 @@ try
     }
     g_clear_error(&error);
 
+    auto logoPixbuf = gdk_pixbuf_new_from_file(LOGO_FILE, &error);
+    if (logoPixbuf) {
+        logo.width = gdk_pixbuf_get_width(logoPixbuf);
+        logo.height = gdk_pixbuf_get_height(logoPixbuf);
+        logo.bytes_per_pixel = gdk_pixbuf_get_has_alpha(logoPixbuf) ? 4 : 3;
+        logo.pixel_data = (unsigned char*)gdk_pixbuf_read_pixels(logoPixbuf);
+    } else {
+        printf("Could not load logo: %s\n", error->message);
+    }
+    g_clear_error(&error);
+
     auto const surfaces = mir_eglapp_init(argc, argv);
 
     if (!surfaces.size())
@@ -266,9 +280,13 @@ try
     prog[LOGO] = createShaderProgram(vShaderSrcPlain, fShaderSrcPlain);
     prog[WHITE_DOT] = createShaderProgram(vShaderSrcPlain, fShaderSrcPlain);
 
-    // setup proper GL-blending
+    // setup GL blending
+    // https://apoorvaj.io/alpha-compositing-opengl-blending-and-premultiplied-alpha/#optimization-opaque-destination
+    // Because GdkPixBuf don't support premultiply alpha, embeded images is also
+    // made to not have premultiply alpha too. This is Ok because our wallpaper
+    // should always be opaque.
     glEnable(GL_BLEND);
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glBlendEquation(GL_FUNC_ADD);
 
     // get locations of shader-attributes/uniforms
