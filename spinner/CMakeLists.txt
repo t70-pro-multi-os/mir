@@ -23,12 +23,6 @@ function(png2header png header varname)
 endfunction()
 
 png2header(
-  ${CMAKE_CURRENT_SOURCE_DIR}/logo.png
-  ${CMAKE_CURRENT_BINARY_DIR}/logo.h
-  logo
-)
-
-png2header(
   ${CMAKE_CURRENT_SOURCE_DIR}/white-dot.png
   ${CMAKE_CURRENT_BINARY_DIR}/white_dot.h
   white_dot
@@ -57,7 +51,6 @@ add_executable(lomiri-system-compositor-spinner
   eglspinner.cpp
   miregl.h
   miregl.cpp
-  ${CMAKE_CURRENT_BINARY_DIR}/logo.h
   ${CMAKE_CURRENT_BINARY_DIR}/white_dot.h
   ${CMAKE_CURRENT_BINARY_DIR}/orange_dot.h
 )

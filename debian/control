@@ -32,6 +32,7 @@ Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends},
          lomiri-wallpapers,
+         ubuntutouch-artwork,
 Suggests: repowerd,
 Description: Mir System Compositor
  This is the system compositor using the Mir display server.  If the Lomiri

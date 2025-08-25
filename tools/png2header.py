@@ -17,6 +17,7 @@
 #
 # Authored by: Alexandros Frantzis <alexandros.frantzis@canonical.com>
 
+import argparse
 import sys
 from PIL import Image
 
@@ -70,18 +71,26 @@ def export(image, variable_name):
     print(tocstring(image.tobytes()))
     print("};")
 
-def show_usage():
-    print("Usage: ./png2header.py PNGFILE VARNAME > HEADER_FILE", file=sys.stderr)
-    print("Convert a PNG image to an embeddable C/C++ header file", file=sys.stderr)
+parser = argparse.ArgumentParser(
+    usage="%(prog)s [--premultiply-alpha] PNGFILE VARNAME > HEADER_FILE",
+    description="Convert a PNG image to an embeddable C/C++ header file")
+parser.add_argument(
+    "pngname", help="image to transform (technically any file support by PIL)")
+parser.add_argument(
+    "varname", help="variable name in output")
+parser.add_argument(
+    "--premultiply-alpha",
+    help="whether to premultiply color with alpha channel or not (See "
+         "https://apoorvaj.io/alpha-compositing-opengl-blending-and-premultiplied-alpha/#premultiplied-alpha"
+         ")",
+    action="store_true"
+)
+args = parser.parse_args()
 
-if len(sys.argv) < 3:
-    show_usage()
-    sys.exit(1)
-
-image_filename = sys.argv[1]
-variable_name = sys.argv[2]
+image_filename = args.pngname
+variable_name = args.varname
 
 image = Image.open(image_filename)
-if image.mode == 'RGBA':
+if image.mode == 'RGBA' and args.premultiply_alpha:
     premultiply(image)
 export(image, variable_name)
