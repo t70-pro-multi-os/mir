@@ -11,7 +11,6 @@ source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework
 source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework/udev-recordings/usb-keyboard.umockdev:240]
 source: very-long-line-length-in-source-file 765 > 512 [tests/mir_test_framework/udev-recordings/usb-mouse.umockdev:236]
 source: very-long-line-length-in-source-file 997 > 512 [tests/mir_test_framework/udev-recordings/standard-drm-render-nodes.umockdev:192]
-source: very-long-line-length-in-source-file 1287 > 512 [design/Architecture.dia:7]
 
 # These are test data. All that matters about them is that they are DSOs
 # of the appropriate architecture.
