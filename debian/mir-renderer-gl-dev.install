@@ -1,2 +1,0 @@
-usr/include/mirrenderer/mir/renderer/gl
-usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/mir-renderer-gl-dev.pc

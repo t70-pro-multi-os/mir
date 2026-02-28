@@ -1,3 +1,3 @@
 usr/include/miral/miral/*
-usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/miral.pc
 usr/lib/${DEB_HOST_MULTIARCH}/libmiral.so
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/miral.pc
