@@ -17,7 +17,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 include /usr/share/dpkg/buildflags.mk
 
 %:
-	dh $@ -Bbuild-$(DEB_HOST_ARCH) --with pkgkde_symbolshelper
+	dh $@ -Bbuild-$(DEB_HOST_ARCH)
 
 # Enable verbose debugging output from the testsuite
 export MIR_SERVER_LOGGING = on
