@@ -1,3 +1,9 @@
-Tests: wlcs
-Restrictions: allow-stderr, skippable
-Depends: wlcs, pkg-config, dpkg, mir-wlcs-integration, cmake, build-essential
+Tests: wlcs,
+Restrictions: allow-stderr,
+              skippable,
+Depends: build-essential,
+         cmake,
+         dpkg,
+         mir-wlcs-integration,
+         pkg-config,
+         wlcs,
