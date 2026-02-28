@@ -85,7 +85,6 @@ Breaks: libmirserver58 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - server library
@@ -103,7 +102,6 @@ Breaks: libmirplatform26 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - platform library
@@ -117,7 +115,6 @@ Package: libmircore-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: libmircore2t64 (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir Display Server - core library - development headers
@@ -130,7 +127,6 @@ Package: libmircommon-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: libmircommon11 (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          libxkbcommon-dev,
@@ -147,7 +143,6 @@ Package: libmircommon-internal-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: libmircommon-dev (= ${binary:Version}),
          libxkbcommon-dev,
          ${misc:Depends},
@@ -162,7 +157,6 @@ Package: libmirplatform-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: libboost-program-options-dev,
          libgbm-dev,
          libmircommon-dev (= ${binary:Version}),
@@ -180,7 +174,6 @@ Package: libmirserver-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: libglm-dev,
          libmircommon-dev (= ${binary:Version}),
          libmirplatform-dev (= ${binary:Version}),
@@ -198,7 +191,6 @@ Build-Profiles: <!noinsttest>
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: libboost-filesystem-dev,
          libboost-system-dev,
          libmircommon-dev (= ${binary:Version}),
@@ -235,7 +227,6 @@ Description: Mir Display Server - demonstration programs
 Package: mir-test-tools
 Build-Profiles: <!noinsttest>
 Architecture: linux-any
-Pre-Depends: ${misc:Pre-Depends},
 Depends: dmz-cursor-theme,
          glmark2-es2,
          glmark2-es2-wayland,
@@ -252,7 +243,6 @@ Description: Mir Display Server - stress tests and other test tools
 Package: mir-wlcs-integration
 Architecture: linux-any
 Build-Profiles: <!noinsttest>
-Pre-Depends: ${misc:Pre-Depends},
 Breaks: mir-test-tools (<< 2.0.0.0+dev148~),
 Replaces: mir-test-tools (<< 2.0.0.0+dev148~),
 Depends: ${misc:Depends},
@@ -270,7 +260,6 @@ Breaks: libmircore2 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - core library
@@ -288,7 +277,6 @@ Breaks: libmircommon9 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - common library
@@ -306,7 +294,6 @@ Replaces: mir-platform-graphics-x20,
           mir-platform-graphics-x22,
 Breaks: mir-platform-graphics-x20 (<< ${source:Version}),
         mir-platform-graphics-x22,
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - platform library for X11 Mesa
@@ -322,7 +309,6 @@ Architecture: linux-any
 Multi-Arch: same
 Replaces: mir-platform-graphics-gbm-kms22,
 Breaks: mir-platform-graphics-gbm-kms22 (<< ${source:Version}),
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - platform library for Atomic KMS
@@ -340,7 +326,6 @@ Replaces: mir-platform-graphics-gbm-kms20,
           mir-platform-graphics-gbm-kms22,
 Breaks: mir-platform-graphics-gbm-kms20 (<< ${source:Version}),
         mir-platform-graphics-gbm-kms22 (<< ${source:Version}),
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - platform library for KMS Mesa
@@ -358,7 +343,6 @@ Replaces: mir-platform-graphics-eglstream-kms20,
           mir-platform-graphics-eglstream-kms22,
 Breaks: mir-platform-graphics-eglstream-kms20 (<< ${source:Version}),
         mir-platform-graphics-eglstream-kms22 (<< ${source:Version}),
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - platform library for NVIDIA
@@ -377,7 +361,6 @@ Replaces: mir-platform-graphics-wayland20,
           mir-platform-graphics-wayland22,
 Breaks: mir-platform-graphics-wayland20 (<< ${source:Version}),
         mir-platform-graphics-wayland22 (<< ${source:Version}),
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - platform library for Wayland
@@ -395,7 +378,6 @@ Replaces: mir-platform-rendering-egl-generic20,
           mir-platform-rendering-egl-generic22,
 Breaks: mir-platform-rendering-egl-generic20 (<< ${source:Version}),
         mir-platform-rendering-egl-generic22 (<< ${source:Version}),
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - generic EGL rendering platform
@@ -411,7 +393,6 @@ Architecture: linux-any
 Multi-Arch: same
 Replaces: mir-platform-graphics-virtual22,
 Breaks: mir-platform-graphics-virtual22 (<< ${source:Version}),
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - virtual display platform
@@ -425,7 +406,6 @@ Package: mir-graphics-drivers-nvidia
 Section: libs
 Architecture: amd64 i386
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: mir-platform-graphics-eglstream-kms,
          mir-platform-graphics-x,
          ${misc:Depends},
@@ -441,7 +421,6 @@ Architecture: linux-any
 Multi-Arch: same
 Replaces: mir-platform-input-evdev8,
 Breaks: mir-platform-input-evdev8 (<< ${source:Version}),
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - input platform library
@@ -455,7 +434,6 @@ Package: mir-graphics-drivers-desktop
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: mir-platform-graphics-atomic-kms,
          mir-platform-graphics-gbm-kms,
          mir-platform-graphics-wayland,
@@ -473,7 +451,6 @@ Package: mir-platform-graphics-atomic-kms
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: mir-platform-graphics-atomic-kms23,
          mir-platform-input-evdev10,
          mir-platform-rendering-egl-generic,
@@ -489,7 +466,6 @@ Package: mir-platform-graphics-gbm-kms
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: mir-platform-graphics-gbm-kms23,
          mir-platform-input-evdev10,
          mir-platform-rendering-egl-generic,
@@ -505,7 +481,6 @@ Package: mir-platform-graphics-eglstream-kms
 Section: libs
 Architecture: amd64 i386
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: mir-platform-graphics-eglstream-kms23,
          mir-platform-input-evdev10,
          ${misc:Depends},
@@ -520,7 +495,6 @@ Package: mir-platform-graphics-wayland
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: mir-platform-graphics-wayland23,
          mir-platform-rendering-egl-generic,
          ${misc:Depends},
@@ -535,7 +509,6 @@ Package: mir-platform-graphics-virtual
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: mir-platform-graphics-virtual23,
          ${misc:Depends},
 Description: Mir Display Server - virtual display provider metapackage
@@ -548,7 +521,6 @@ Package: mir-platform-rendering-egl-generic
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: mir-platform-rendering-egl-generic23,
          ${misc:Depends},
 Description: Mir Display Server - EGL rendering provider metapackage
@@ -562,7 +534,6 @@ Package: mir-platform-graphics-x
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: mir-platform-graphics-x23,
          mir-platform-rendering-egl-generic,
          ${misc:Depends},
@@ -609,7 +580,6 @@ Breaks: libmiral5 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - ABI preserving abstraction layer
@@ -625,7 +595,6 @@ Package: libmiral-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: libmiral7 (= ${binary:Version}),
          libmircommon-dev (<< ${source:Version}.1~),
          libmircommon-dev (>= ${source:Version}),
@@ -651,7 +620,6 @@ Breaks: libmiroil3 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - Lomiri compatibility library
@@ -666,7 +634,6 @@ Package: libmiroil-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: libmiroil7 (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir Display Server - Lomiri compatibility library - development headers
@@ -687,7 +654,6 @@ Breaks: libmirwayland4 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Description: Mir Display Server - Wayland protocol extensions
@@ -701,7 +667,6 @@ Package: libmirwayland-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends},
 Depends: libmircommon-dev (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          libmirwayland-bin (= ${binary:Version}),
@@ -719,7 +684,6 @@ Package: libmirwayland-bin
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: foreign
-Pre-Depends: ${misc:Pre-Depends},
 Depends: ${misc:Depends},
          ${shlibs:Depends},
 Breaks: libmirwayland-dev (<< 1.4.0+dev20),
