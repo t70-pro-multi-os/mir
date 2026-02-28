@@ -1,3 +1,7 @@
+Description: Fix typo in unit test names.
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+Forwarded: https://github.com/canonical/mir/pull/4733
+
 --- a/tests/window_management_tests/test_floating_window_manager.cpp
 +++ b/tests/window_management_tests/test_floating_window_manager.cpp
 @@ -651,7 +651,7 @@

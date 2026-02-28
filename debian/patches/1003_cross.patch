@@ -1,7 +1,7 @@
 Description: Improve cross building: Use packages mir_wayland_generator during cross builds.
 Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
 Origin: vendor
-Forwarded: no
+Forwarded: https://github.com/canonical/mir/pull/4734
 Bug-Debian: https://bugs.debian.org/1069578
 Last-Update: 2025-02-20
 
