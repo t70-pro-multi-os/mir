@@ -1,0 +1,22 @@
+--- a/tests/window_management_tests/test_floating_window_manager.cpp
++++ b/tests/window_management_tests/test_floating_window_manager.cpp
+@@ -651,7 +651,7 @@
+ }
+ 
+ TEST_F(FloatingWindowManagerWithThreeWindows,
+-    minimizing_the_active_window_selects_window_in_same_workspace_if_avalable)
++    minimizing_the_active_window_selects_window_in_same_workspace_if_available)
+ {
+     auto const workspace1 = tools().create_workspace();
+     auto const workspace2 = tools().create_workspace();
+--- a/tests/window_management_tests/test_minimal_window_manager.cpp
++++ b/tests/window_management_tests/test_minimal_window_manager.cpp
+@@ -736,7 +736,7 @@
+ }
+ 
+ TEST_F(MinimalWindowManagerWithThreeWindows,
+-    minimizing_the_active_window_selects_window_in_same_workspace_if_avalable)
++    minimizing_the_active_window_selects_window_in_same_workspace_if_available)
+ {
+     auto const workspace1 = tools().create_workspace();
+     auto const workspace2 = tools().create_workspace();
