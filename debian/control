@@ -1,6 +1,5 @@
 Source: mir
 Section: x11
-Priority: optional
 Maintainer: Debian Mir Team <team+mir@tracker.debian.org>
 Uploaders: Simon Quigley <tsimonq2@debian.org>,
            Christopher James Halse Rogers <raof@ubuntu.com>,
