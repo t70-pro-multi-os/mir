@@ -1,3 +1,9 @@
+mir (2.25.2-2) unstable; urgency=medium
+
+  * Re-upload to unstable as is.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 01 Mar 2026 09:12:43 +0100
+
 mir (2.25.2-1) experimental; urgency=medium
 
   * New upstream release.
