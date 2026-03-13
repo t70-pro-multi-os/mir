@@ -35,3 +35,4 @@ ubports/1003-Rename-mir_wayland_generator-to-have-mir1-prefix.patch
 ubports/1004-wayland-put-the-fullpath-of-mir1_wayland_generator-i.patch
 ubports/1005-Doxygen-rename-mir-doc-to-mir1-doc.patch
 ubports/1006-update_package_abis-handle-having-Mir-version-in-the.patch
+1004_cmake-4.patch
