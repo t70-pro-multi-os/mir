@@ -1,0 +1,22 @@
+Description: Bump c_m_r to 3.10, support building with CMake v4.
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -15,7 +15,7 @@
+ # Authored by: Thomas Voss <thomas.voss@canonical.com>,
+ #              Alan Griffiths <alan@octopull.co.uk>
+ 
+-cmake_minimum_required(VERSION 3.5)
++cmake_minimum_required(VERSION 3.10)
+ 
+ cmake_policy(SET CMP0015 NEW)
+ cmake_policy(SET CMP0022 NEW)
+--- a/cmake/MirCommon.cmake
++++ b/cmake/MirCommon.cmake
+@@ -1,4 +1,4 @@
+-cmake_minimum_required (VERSION 2.6)
++cmake_minimum_required (VERSION 3.10)
+ # Create target to discover tests
+ include (CMakeParseArguments)
+ 
