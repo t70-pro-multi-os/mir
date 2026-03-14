@@ -1,0 +1,33 @@
+Description: Add missing include of <cstdint>. Fix FTBFS with 26.04's gcc.
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+
+--- a/include/server/mir/shell/focus_controller.h
++++ b/include/server/mir/shell/focus_controller.h
+@@ -19,6 +19,7 @@
+ #ifndef MIR_SHELL_FOCUS_CONTROLLER_H_
+ #define MIR_SHELL_FOCUS_CONTROLLER_H_
+ 
++#include <cstdint>
+ #include <stddef.h>
+ #include <memory>
+ #include <set>
+--- a/include/server/mir/input/seat_observer.h
++++ b/include/server/mir/input/seat_observer.h
+@@ -20,6 +20,7 @@
+ #ifndef MIR_INPUT_SEAT_OBSERVER_H_
+ #define MIR_INPUT_SEAT_OBSERVER_H_
+ 
++#include <cstdint>
+ #include <string>
+ #include <vector>
+ #include <memory>
+--- a/include/server/mir/server.h
++++ b/include/server/mir/server.h
+@@ -23,6 +23,7 @@
+ #include "mir/optional_value.h"
+ #include "mir_toolkit/common.h"
+ 
++#include <cstdint>
+ #include <functional>
+ #include <memory>
+ #include <vector>
