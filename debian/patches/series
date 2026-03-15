@@ -38,3 +38,6 @@ ubports/1006-update_package_abis-handle-having-Mir-version-in-the.patch
 1004_cmake-4.patch
 1005_boost-system.patch
 1006_gcc-fixes.patch
+1007_boost-asio-mutablebuffers.patch
+1008_boost-asio-ioservice.patch
+1009_wayland-compat.patch
