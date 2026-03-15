@@ -12,3 +12,12 @@ Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
  include_directories (SYSTEM
    ${Boost_INCLUDE_DIRS}
  )
+--- a/tests/mir1test.pc.in
++++ b/tests/mir1test.pc.in
+@@ -6,5 +6,5 @@
+ Description: Mir test assist library
+ Version: @MIR_VERSION@
+ Requires: mir1al mir1server mir1platform mir1client mir1-renderer-gl-dev protobuf-lite
+-Libs: -L@LIBDIR@ -lmir1-test-assist -ldl -lboost_filesystem -lboost_system
++Libs: -L@LIBDIR@ -lmir1-test-assist -ldl -lboost_filesystem
+ Cflags: -I@INCLUDEDIR@
