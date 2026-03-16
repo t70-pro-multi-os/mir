@@ -27,6 +27,7 @@ ubports/0017-platforms-evdev-Clean-up-mir-Device-handle-on-device.patch
 ubports/0018-client-server-prevent-too-big-message-to-be-sent-ove.patch
 ubports/0019-client-server-implement-transporting-MirEvent-over-a.patch
 ubports/0020-evdev-platform-cleanup-device-watcher-properly.patch
+ubports/0021-evdev-fix-device-groups.patch
 
 # UBports: Mir 1 - Mir 2 library co-installability
 ubports/1001-Rename-all-libraries-to-have-mir1-prefix.patch
