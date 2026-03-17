@@ -293,6 +293,7 @@ Depends: ${misc:Depends},
          ${shlibs:Depends},
          mir-platform-graphics-stub23,
          mir-platform-input-stub10,
+         mir-platform-rendering-egl-generic,
 Description: Mir Display Server - wlcs integration
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
