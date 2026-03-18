@@ -44,7 +44,7 @@ pkg_search_module(MIRCLIENT REQUIRED mir1client mirclient)
 pkg_search_module(MIRSERVER REQUIRED mir1server mirserver)
 pkg_check_modules(DBUS REQUIRED dbus-1)
 
-find_package(Boost 1.48.0 COMPONENTS system REQUIRED)
+find_package(Boost 1.48.0 REQUIRED)
 find_package(GLESv2 REQUIRED)
 find_package(PIL REQUIRED)
 
