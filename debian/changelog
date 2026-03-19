@@ -1,3 +1,16 @@
+mir (2.25.2-3) unstable; urgency=medium
+
+  * debian/control:
+    + Add D: (mir-wlcs-integration): mir-platform-rendering-egl-generic.
+      Fixes timeouts in autopkgtests. (Closes: #1129737).
+    + Replace B-D on dbus by 'default-dbus-system-bus | dbus-system-bus'.
+      (Closes: #1122676).
+  * debian/{control,patches/1006_libxml++5.patch}:
+    + Build against libxml++-5. Thanks to Sébastien Noel for providing the
+      patch. (Closes: #1121322).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 19 Mar 2026 22:44:40 +0100
+
 mir (2.25.2-2) unstable; urgency=medium
 
   * Re-upload to unstable as is.
