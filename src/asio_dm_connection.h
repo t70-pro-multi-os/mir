@@ -55,7 +55,7 @@ private:
     void on_read_payload(const boost::system::error_code& ec);
     void send(LSCMessageID id, std::string const& body);
 
-    boost::asio::io_service io_service;
+    boost::asio::io_context io_context;
     boost::asio::posix::stream_descriptor from_dm_pipe;
     boost::asio::posix::stream_descriptor to_dm_pipe;
     std::thread io_thread;
