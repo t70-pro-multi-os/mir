@@ -31,10 +31,10 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 add_definitions(-DLSC_VERSION="${LSC_VERSION}")
 
-# Use C++11 and warnings
+# Use C11, C++17 and warnings
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c11 -Wall")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++14 -Wall")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -flto -ffat-lto-objects -fPIC -fno-strict-aliasing")
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -flto -ffat-lto-objects -fPIC -fno-strict-aliasing")
 
 find_package(PkgConfig)
 pkg_check_modules(DEVICEINFO deviceinfo REQUIRED)
@@ -44,7 +44,7 @@ pkg_search_module(MIRCLIENT REQUIRED mir1client mirclient)
 pkg_search_module(MIRSERVER REQUIRED mir1server mirserver)
 pkg_check_modules(DBUS REQUIRED dbus-1)
 
-find_package(Boost 1.48.0 COMPONENTS system REQUIRED)
+find_package(Boost 1.48.0 REQUIRED)
 find_package(GLESv2 REQUIRED)
 find_package(PIL REQUIRED)
 

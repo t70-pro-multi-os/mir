@@ -28,15 +28,15 @@ namespace bs = boost::system;
 lsc::AsioDMConnection::AsioDMConnection(
     int from_dm_fd, int to_dm_fd,
     std::shared_ptr<DMMessageHandler> const& dm_message_handler)
-    : from_dm_pipe{io_service, from_dm_fd},
-      to_dm_pipe{io_service, to_dm_fd},
+    : from_dm_pipe{io_context, from_dm_fd},
+      to_dm_pipe{io_context, to_dm_fd},
       dm_message_handler{dm_message_handler}
 {
 }
 
 lsc::AsioDMConnection::~AsioDMConnection()
 {
-    io_service.stop();
+    io_context.stop();
     if (io_thread.joinable())
         io_thread.join();
 }
@@ -51,7 +51,7 @@ void lsc::AsioDMConnection::start()
     io_thread = std::thread{
         [this]
         {
-            io_service.run();
+            io_context.run();
         }};
 }
 
