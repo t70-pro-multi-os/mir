@@ -1,0 +1,89 @@
+From b98871f3ccc94a6dc3eee74c130d649d1bdb2755 Mon Sep 17 00:00:00 2001
+From: Muhammad <thevancedgamer@mentallysanemainliners.org>
+Date: Thu, 16 Apr 2026 00:17:29 +0500
+Subject: [PATCH] evdev: ignore FD close from libinput
+
+FDs are controlled entirely by Mir using UDev hints or console signals.
+Therefore Mir should not be influenced by libinput suspend signals,
+rather it should add/remove FDs itself.
+
+Signed-off-by: Muhammad <thevancedgamer@mentallysanemainliners.org>
+---
+ src/platforms/evdev/libinput_ptr.cpp |  7 +++----
+ src/platforms/evdev/platform.cpp     | 19 ++++++++++++++-----
+ 2 files changed, 17 insertions(+), 9 deletions(-)
+
+--- a/src/platforms/evdev/libinput_ptr.cpp
++++ b/src/platforms/evdev/libinput_ptr.cpp
+@@ -40,11 +40,10 @@
+     return fd_store->take_fd(path);
+ }
+ 
+-void fd_close(int fd, void* userdata)
++void fd_close(int /*fd*/, void* /*userdata*/)
+ {
+-    auto fd_store = static_cast<mie::FdStore*>(userdata);
+-
+-    fd_store->remove_fd(fd);
++    // Mir controls the lifetime of these FDs itself, by using a udev monitor to track devices.
++    // We don't really care what libinput wants, we will control the FDs ourselves.
+ }
+ 
+ const libinput_interface fd_ops = {fd_open, fd_close};
+--- a/src/platforms/evdev/platform.cpp
++++ b/src/platforms/evdev/platform.cpp
+@@ -202,10 +202,10 @@
+                 if (!libinput_path_add_device(lib.get(), devnode.c_str()))
+                 {
+                     /* Oops, libinput didn't want this after all.
+-                     * libinput will have closed the FD as a part of failing to add
+-                     * the device, so we only need to release our Device handle.
+-                     */
++                     * Since we handle FDs ourselves, we need to clean up the FD we took for this device, otherwise we'll leak it.
++                    */
+                     device_watchers.erase(devnum);
++                    device_fds.remove_fd(device_fds.take_fd(devnode.c_str()));
+                 }
+             });
+     }
+@@ -215,7 +215,9 @@
+         action_queue->enqueue(
+             [
+                 &devices = devices,
+-                syspath = syspath
++                &device_fds = device_fds,
++                syspath = syspath,
++                devnode = devnode
+             ]()
+             {
+                 for (auto const& input_device : devices)
+@@ -227,6 +229,9 @@
+                         if (syspath == udev_device_get_syspath(device_udev))
+                         {
+                             libinput_path_remove_device(input_device->device());
++
++                            // Don't depend on libinput to remove the FD, since we control it ourselves; clear it ourselves.
++                            device_fds.remove_fd(device_fds.take_fd(devnode.c_str()));
+                         }
+                     }
+                 }
+@@ -238,7 +243,9 @@
+         action_queue->enqueue(
+             [
+                 &devices = devices,
+-                syspath = syspath
++                &device_fds = device_fds,
++                syspath = syspath,
++                devnode = devnode
+             ]()
+             {
+                 for (auto const& input_device : devices)
+@@ -250,6 +257,8 @@
+                         if (syspath == udev_device_get_syspath(device_udev))
+                         {
+                             libinput_path_remove_device(input_device->device());
++
++                            device_fds.remove_fd(device_fds.take_fd(devnode.c_str()));
+                         }
+                     }
+                 }
