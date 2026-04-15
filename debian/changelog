@@ -1,3 +1,13 @@
+mir (2.25.2-4) unstable; urgency=medium
+
+  * debian/patches/:
+    + Add 1007_evdev-only-remove-FDs-from-FdStore-if-the-path-is-gone.patch.
+      Fix tablet/notebook mode transition on convertible devices.
+  * debian/control:
+    + Bump Standards-Version: to 4.7.4. No changes needed.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Wed, 15 Apr 2026 21:11:38 +0200
+
 mir (2.25.2-3) unstable; urgency=medium
 
   * debian/control:
