@@ -1,3 +1,11 @@
+mir (2.25.2-5) unstable; urgency=medium
+
+  * debian/control:
+    + Add more B:/R: relations to fix the upgrade path from MIr 2.20.2-2
+      (trixie) to Mir >= 2.25.2-1 (forky). (Closes: #1133997).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 16 Apr 2026 11:49:27 +0200
+
 mir (2.25.2-4) unstable; urgency=medium
 
   * debian/patches/:
