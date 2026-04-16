@@ -207,6 +207,8 @@ Depends: libglm-dev,
       libmirserver-dev (= ${binary:Version}),
       uuid-dev,
       ${misc:Depends},
+Breaks: libmircommon-internal-dev (<< 2.25.2-1~),
+Replaces: libmircommon-internal-dev (<< 2.25.2-1~),
 Description: Mir Display Server - internal server development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
@@ -241,7 +243,9 @@ Depends: mirtest-dev,
          libmirserver-dev (= ${binary:Version}),
          ${misc:Depends},
 Breaks: mirtest-dev (<< 2.25.2-1~),
+        libmircommon-internal-dev (<< 2.25.2-1~),
 Replaces: mirtest-dev (<< 2.25.2-1~),
+          libmircommon-internal-dev (<< 2.25.2-1~),
 Description: Mir Display Server - internal test development headers and library
  Mir is a display server running on Linux systems, with a focus on efficiency,
  robust operation and a well-defined driver model.
