@@ -290,6 +290,7 @@ Description: Mir Display Server - stress tests and other test tools
 
 Package: mir-wlcs-integration
 Architecture: linux-any
+Multi-Arch: same
 Build-Profiles: <!noinsttest>
 Breaks: mir-test-tools (<< 2.0.0.0+dev148~),
 Replaces: mir-test-tools (<< 2.0.0.0+dev148~),
