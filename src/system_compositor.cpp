@@ -71,6 +71,44 @@ bool check_blacklist(
     return true;
 }
 
+std::string wayland_socket()
+{
+    const auto xdg_runtime_dir = getenv("XDG_RUNTIME_DIR");
+    const auto wayland_display = getenv("WAYLAND_DISPLAY");
+
+    std::string xdg_runtime_dir_str;
+    std::string wayland_display_str;
+
+    if (xdg_runtime_dir)
+    {
+        xdg_runtime_dir_str = std::string(xdg_runtime_dir);
+    }
+    else
+    {
+        std::cerr << "XDG_RUNTIME_DIR not exported." << std::endl;
+        return "";
+    }
+
+    if (wayland_display)
+    {
+        wayland_display_str = std::string(wayland_display);
+    }
+    else
+    {
+        std::cerr << "WAYLAND_DISPLAY not exported." << std::endl;
+        return "";
+    }
+
+    const auto socket_path = xdg_runtime_dir_str + "/" + wayland_display_str;
+    return socket_path;
+}
+
+bool has_wayland_socket()
+{
+    const auto socket = wayland_socket();
+    return (access(socket.c_str(), F_OK) == 0);
+}
+
 }
 
 lsc::SystemCompositor::SystemCompositor(
@@ -111,6 +149,10 @@ void lsc::SystemCompositor::run()
             // them.
             if (server->public_socket() && chmod(server->get_socket_file().c_str(), 0777) == -1)
                 std::cerr << "Unable to chmod socket file " << server->get_socket_file() << ": " << strerror(errno) << std::endl;
+
+            // Do the same for the nested Wayland socket, "/run/wayland-syscomp".
+            if (has_wayland_socket() && chmod(wayland_socket().c_str(), 0777) == -1)
+                std::cerr << "Unable to chmod socket file " << wayland_socket() << ":" << strerror(errno) << std::endl;
 
             dm_connection->start();
             screen = server->the_screen();
