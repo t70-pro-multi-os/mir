@@ -3,4 +3,6 @@
 2003_ignore-package-abi-test.patch
 2004_python_to_python3.patch
 2005_skip-check-miroil-symbols.patch
-1004_fix-autopkgtest.patch
+1005_typo-fixes.patch
+1006_libxml++5.patch
+1007_evdev-only-remove-FDs-from-FdStore-if-the-path-is-gone.patch

@@ -1,13 +1,13 @@
 Description: Improve cross building: Use packages mir_wayland_generator during cross builds.
 Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
 Origin: vendor
-Forwarded: no
+Forwarded: https://github.com/canonical/mir/pull/4734
 Bug-Debian: https://bugs.debian.org/1069578
 Last-Update: 2025-02-20
 
 --- a/cmake/MirCommon.cmake
 +++ b/cmake/MirCommon.cmake
-@@ -310,6 +310,14 @@ function (mir_check_no_unreleased_symbol
+@@ -315,6 +315,14 @@
    add_dependencies(${DEPENDENT_TARGET} ${TARGET_NAME})
  endfunction()
  
@@ -22,7 +22,7 @@ Last-Update: 2025-02-20
  function (mir_generate_protocol_wrapper TARGET_NAME NAME_PREFIX PROTOCOL_FILE)
    if (NAME_PREFIX STREQUAL "")
      set(NAME_PREFIX "@") # won't match anything
-@@ -322,9 +330,9 @@ function (mir_generate_protocol_wrapper
+@@ -327,9 +335,9 @@
      OUTPUT "${OUTPUT_PATH_HEADER}" "${OUTPUT_PATH_SRC}"
      VERBATIM
      COMMAND "sh" "-c"
@@ -36,7 +36,7 @@ Last-Update: 2025-02-20
    target_sources("${TARGET_NAME}" PRIVATE "${OUTPUT_PATH_HEADER}" "${OUTPUT_PATH_SRC}")
 --- a/tests/acceptance-tests/wayland-generator/CMakeLists.txt
 +++ b/tests/acceptance-tests/wayland-generator/CMakeLists.txt
-@@ -5,9 +5,9 @@ add_custom_command(
+@@ -5,9 +5,9 @@
    OUTPUT "${GENERATED_HEADER}" "${GENERATED_SRC}"
    VERBATIM
    COMMAND "sh" "-c"

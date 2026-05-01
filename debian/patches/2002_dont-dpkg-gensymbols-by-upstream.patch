@@ -4,7 +4,7 @@ Forwarded: not-required, Debian-specific patch
 
 --- a/src/miral/CMakeLists.txt
 +++ b/src/miral/CMakeLists.txt
-@@ -156,7 +156,7 @@ if (CMAKE_COMPILER_IS_GNUCXX   AND  # cl
+@@ -224,7 +224,7 @@
      MIR_USE_LD EQUAL "ld"      AND  # lld on 22.04 generates slightly different symbols (but we don't care)
      MIR_DPKG_GENSYMBOLS)
  
