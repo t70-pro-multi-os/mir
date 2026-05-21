@@ -1,0 +1,8 @@
+### Effectively, we want to build Qt 6.9.x / 6.10.x only on 24.04-2.x (or later major releases based on Ubuntu LTS 24.04)
+
+# We are not UBportd-vendoring Qt 6 for 24.04-1.x and focal (any more).
+24.04-1.x
+focal
+
+# Debian testing has Qt 6.10.x (or later), so no need to burdon our CI with test-building UBports-vendored Qt 6.
+devel-debian
