@@ -2,6 +2,8 @@ mir (2.25.2-5ubports1) noble; urgency=medium
 
   * debian/ubports.source_location:
     + Bump package version to 2.25.2.
+  * debian/rules:
+    + Disable WLCS tests on armhf platform.
 
  -- Alexandre Hamamdjian <alexandre.hamamdjian@volla.online>  Thu, 30 Apr 2026 17:42:19 +0700
 
