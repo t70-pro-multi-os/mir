@@ -6,3 +6,4 @@
 1005_typo-fixes.patch
 1006_libxml++5.patch
 1007_evdev-only-remove-FDs-from-FdStore-if-the-path-is-gone.patch
+0001_miral-basic-window-manager-only-constrain-resize-of-a-window-if-needed.patch
