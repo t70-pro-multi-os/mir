@@ -74,15 +74,17 @@ Vcs-Git: https://salsa.debian.org/mir-server-team/mir.git
 
 #TODO: Packaging infrastructure for better dependency generation,
 #      ala pkg-xorg's xviddriver:Provides and ABI detection.
-Package: libmirserver66
+Package: libmirserver67
 Replaces: libmirserver58,
           libmirserver58t64,
           libmirserver62,
           libmirserver63,
+          libmirserver66,
 Breaks: libmirserver58 (<< ${source:Version}),
         libmirserver58t64 (<< ${source:Version}),
         libmirserver62 (<< ${source:Version}),
         libmirserver63 (<< ${source:Version}),
+        libmirserver66 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -129,7 +131,7 @@ Package: libmircommon-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Depends: libmircommon11 (= ${binary:Version}),
+Depends: libmircommon12 (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          libxkbcommon-dev,
          ${misc:Depends},
@@ -186,7 +188,7 @@ Multi-Arch: same
 Depends: libglm-dev,
          libmircommon-dev (= ${binary:Version}),
          libmirplatform-dev (= ${binary:Version}),
-         libmirserver66 (= ${binary:Version}),
+         libmirserver67 (= ${binary:Version}),
          uuid-dev,
          ${misc:Depends},
 Description: Mir Display Server - server library - development headers
@@ -200,7 +202,7 @@ Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
 Depends: libglm-dev,
-      libmirserver66 (= ${binary:Version}),
+      libmirserver67 (= ${binary:Version}),
       libmirplatform-dev (= ${binary:Version}),
       libmircommon-dev (= ${binary:Version}),
       libmircore-dev (= ${binary:Version}),
@@ -320,11 +322,13 @@ Description: Mir Display Server - core library
  .
  Contains the 'core' shared library required for the Mir server and client.
 
-Package: libmircommon11
+Package: libmircommon12
 Replaces: libmircommon9,
           libmircommon9t64,
+          libmircommon11,
 Breaks: libmircommon9 (<< ${source:Version}),
         libmircommon9t64 (<< ${source:Version}),
+        libmircommon11 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -658,15 +662,17 @@ Description: Mir Display Server - ABI preserving abstraction layer - development
  Contains header files required for development using the MirAL abstraction
  layer.
 
-Package: libmiroil8
+Package: libmiroil9
 Replaces: libmiroil3,
           libmiroil3t64,
           libmiroil5,
           libmiroil7,
+          libmiroil8,
 Breaks: libmiroil3 (<< ${source:Version}),
         libmiroil3t64 (<< ${source:Version}),
         libmiroil5 (<< ${source:Version}),
         libmiroil7 (<< ${source:Version}),
+        libmiroil8 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -684,7 +690,7 @@ Package: libmiroil-dev
 Section: libdevel
 Architecture: linux-any
 Multi-Arch: same
-Depends: libmiroil8 (= ${binary:Version}),
+Depends: libmiroil9 (= ${binary:Version}),
          ${misc:Depends},
 Description: Mir Display Server - Lomiri compatibility library - development headers
  Mir is a display server running on Linux systems, with a focus on efficiency,
@@ -695,11 +701,13 @@ Description: Mir Display Server - Lomiri compatibility library - development hea
  Contains header files required for development using the Lomiri compatibility
  library.
 
-Package: libmirwayland5
+Package: libmirwayland6
 Replaces: libmirwayland4,
           libmirwayland4t64,
+          libmirwayland5,
 Breaks: libmirwayland4 (<< ${source:Version}),
         libmirwayland4t64 (<< ${source:Version}),
+        libmirwayland5 (<< ${source:Version}),
 Section: libs
 Architecture: linux-any
 Multi-Arch: same
@@ -719,7 +727,7 @@ Multi-Arch: same
 Depends: libmircommon-dev (= ${binary:Version}),
          libmircore-dev (= ${binary:Version}),
          libmirwayland-bin (= ${binary:Version}),
-         libmirwayland5 (= ${binary:Version}),
+         libmirwayland6 (= ${binary:Version}),
          libwayland-dev,
          ${misc:Depends},
 Description: Mir Display Server - Wayland protocol extensions - development headers
