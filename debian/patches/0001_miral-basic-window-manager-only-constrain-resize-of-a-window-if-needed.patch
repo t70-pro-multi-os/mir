@@ -18,7 +18,7 @@ Signed-off-by: Muhammad Asif <thevancedgamer@mentallysanemainliners.org>
 
 --- a/src/miral/basic_window_manager.cpp
 +++ b/src/miral/basic_window_manager.cpp
-@@ -1157,16 +1157,20 @@
+@@ -1164,16 +1164,20 @@ void miral::BasicWindowManager::modify_w
          }
      }
  
