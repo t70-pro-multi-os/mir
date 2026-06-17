@@ -12,6 +12,7 @@ mir (2.28.0-1) UNRELEASED; urgency=medium
   * Drop libmircommon-internal-dev, it is no longer shipped.
   * Update auto-generated copyright.in file.
   * Update copyright attributions for debian/.
+  * Depend on pkg-config -> pkgconf for the autopkgtest.
 
  -- Simon Quigley <tsimonq2@debian.org>  Tue, 16 Jun 2026 17:11:11 -0500
 
