@@ -1,0 +1,65 @@
+From: William Wold <wm@wmww.sh>
+Date: Fri, 4 Sep 2020 16:44:15 -0700
+Subject: Drop XWaylandSurface::weak_session
+
+---
+ src/server/frontend_xwayland/xwayland_surface.cpp | 9 ++-------
+ src/server/frontend_xwayland/xwayland_surface.h   | 1 -
+ 2 files changed, 2 insertions(+), 8 deletions(-)
+
+diff --git a/src/server/frontend_xwayland/xwayland_surface.cpp b/src/server/frontend_xwayland/xwayland_surface.cpp
+index 926ad04..4139fa3 100644
+--- a/src/server/frontend_xwayland/xwayland_surface.cpp
++++ b/src/server/frontend_xwayland/xwayland_surface.cpp
+@@ -245,8 +245,6 @@ void mf::XWaylandSurface::close()
+         scene_surface = weak_scene_surface.lock();
+         weak_scene_surface.reset();
+ 
+-        weak_session.reset();
+-
+         if (surface_observer)
+         {
+             observer = surface_observer.value();
+@@ -535,7 +533,6 @@ void mf::XWaylandSurface::attach_wl_surface(WlSurface* wl_surface)
+     }
+ 
+     WindowState state;
+-    std::shared_ptr<scene::Session> session;
+     scene::SurfaceCreationParameters params;
+ 
+     auto const observer = std::make_shared<XWaylandSurfaceObserver>(seat, wl_surface, this);
+@@ -543,13 +540,10 @@ void mf::XWaylandSurface::attach_wl_surface(WlSurface* wl_surface)
+     {
+         std::lock_guard<std::mutex> lock{mutex};
+ 
+-        if (surface_observer || weak_session.lock() || weak_scene_surface.lock())
++        if (surface_observer || weak_scene_surface.lock())
+             BOOST_THROW_EXCEPTION(std::runtime_error("XWaylandSurface::set_wl_surface() called multiple times"));
+ 
+-        session = get_session(wl_surface->resource);
+-
+         surface_observer = observer;
+-        weak_session = session;
+ 
+         state = cached.state;
+         state.withdrawn = false;
+@@ -590,6 +584,7 @@ void mf::XWaylandSurface::attach_wl_surface(WlSurface* wl_surface)
+         }
+     }
+ 
++    auto const session = get_session(wl_surface->resource);
+     auto const surface = shell->create_surface(session, params, observer);
+     inform_client_of_window_state(state);
+     connection->configure_window(
+diff --git a/src/server/frontend_xwayland/xwayland_surface.h b/src/server/frontend_xwayland/xwayland_surface.h
+index 6dcf10b..f114820 100644
+--- a/src/server/frontend_xwayland/xwayland_surface.h
++++ b/src/server/frontend_xwayland/xwayland_surface.h
+@@ -150,7 +150,6 @@ private:
+ 
+     /// Set in set_wl_surface and cleared when a scene surface is created from it
+     std::experimental::optional<std::shared_ptr<XWaylandSurfaceObserver>> surface_observer;
+-    std::weak_ptr<scene::Session> weak_session;
+     std::unique_ptr<shell::SurfaceSpecification> nullable_pending_spec;
+     std::weak_ptr<scene::Surface> weak_scene_surface;
+ };

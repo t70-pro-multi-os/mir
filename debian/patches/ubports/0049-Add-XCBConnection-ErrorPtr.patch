@@ -1,0 +1,34 @@
+From: William Wold <wm@wmww.sh>
+Date: Tue, 22 Sep 2020 14:33:39 -0700
+Subject: Add XCBConnection::ErrorPtr
+
+---
+ src/server/frontend_xwayland/xcb_connection.h | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/src/server/frontend_xwayland/xcb_connection.h b/src/server/frontend_xwayland/xcb_connection.h
+index f3b0b44..2057398 100644
+--- a/src/server/frontend_xwayland/xcb_connection.h
++++ b/src/server/frontend_xwayland/xcb_connection.h
+@@ -89,6 +89,21 @@ public:
+         std::atomic<xcb_atom_t> mutable atom{XCB_ATOM_NONE};
+     };
+ 
++    struct ErrorPtr
++    {
++        ~ErrorPtr()
++        {
++            if (error)
++            {
++                free(error);
++            }
++        }
++
++        operator xcb_generic_error_t**() { return &error; }
++
++        xcb_generic_error_t* error;
++    };
++
+     explicit XCBConnection(int fd);
+     ~XCBConnection();
+ 
