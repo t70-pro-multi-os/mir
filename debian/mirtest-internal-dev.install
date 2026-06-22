@@ -1,0 +1,3 @@
+usr/include/mirtest-internal
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/mirtest-internal.pc
+usr/lib/${DEB_HOST_MULTIARCH}/libmir-test-assist-internal.a
