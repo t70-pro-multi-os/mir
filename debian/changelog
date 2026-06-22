@@ -1,4 +1,4 @@
-mir (2.28.0-2ubports1) noble; urgency=medium
+mir (2.28.0-2ubports1) resolute; urgency=medium
 
   [ Alexandre Hamamdjian ]
   * debian/ubports.source_location:
@@ -7,6 +7,8 @@ mir (2.28.0-2ubports1) noble; urgency=medium
   [ Mike Gabriel ]
   * debian/rules:
     + Disable WLCS tests on armhf platform.
+  * debian/ubports.skip_distro:
+    + Don't build for 24.04-2.x anymore. 26.04-1.x is the future.
 
  -- Alexandre Hamamdjian <alexandre.hamamdjian@volla.online>  Thu, 30 Apr 2026 17:42:19 +0700
 
