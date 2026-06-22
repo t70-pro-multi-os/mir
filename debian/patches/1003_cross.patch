@@ -7,7 +7,7 @@ Last-Update: 2025-02-20
 
 --- a/cmake/MirCommon.cmake
 +++ b/cmake/MirCommon.cmake
-@@ -315,6 +315,14 @@
+@@ -315,6 +315,14 @@ function (mir_check_no_unreleased_symbol
    add_dependencies(${DEPENDENT_TARGET} ${TARGET_NAME})
  endfunction()
  
@@ -22,7 +22,7 @@ Last-Update: 2025-02-20
  function (mir_generate_protocol_wrapper TARGET_NAME NAME_PREFIX PROTOCOL_FILE)
    if (NAME_PREFIX STREQUAL "")
      set(NAME_PREFIX "@") # won't match anything
-@@ -327,9 +335,9 @@
+@@ -327,9 +335,9 @@ function (mir_generate_protocol_wrapper
      OUTPUT "${OUTPUT_PATH_HEADER}" "${OUTPUT_PATH_SRC}"
      VERBATIM
      COMMAND "sh" "-c"
@@ -36,7 +36,7 @@ Last-Update: 2025-02-20
    target_sources("${TARGET_NAME}" PRIVATE "${OUTPUT_PATH_HEADER}" "${OUTPUT_PATH_SRC}")
 --- a/tests/acceptance-tests/wayland-generator/CMakeLists.txt
 +++ b/tests/acceptance-tests/wayland-generator/CMakeLists.txt
-@@ -5,9 +5,9 @@
+@@ -5,9 +5,9 @@ add_custom_command(
    OUTPUT "${GENERATED_HEADER}" "${GENERATED_SRC}"
    VERBATIM
    COMMAND "sh" "-c"

@@ -51,6 +51,7 @@ Files: CMakeLists.txt
  examples/miral-shell/spinner/splash.h
  examples/miral-system-compositor/system_compositor_main.cpp
  examples/tests/test_floating_window_manager.cpp
+ include/common/mir/constexpr_utils.h
  include/common/mir/default_font.h
  include/common/mir/executor.h
  include/common/mir/input/transformer.h
@@ -82,6 +83,8 @@ Files: CMakeLists.txt
  include/miral/miral/lambda_as_function.h
  include/miral/miral/live_config.h
  include/miral/miral/live_config_ini_file.h
+ include/miral/miral/live_config_ini_file_with_overrides.h
+ include/miral/miral/live_config_overrides_list.h
  include/miral/miral/locate_pointer.h
  include/miral/miral/magnifier.h
  include/miral/miral/mousekeys_config.h
@@ -310,6 +313,7 @@ Files: CMakeLists.txt
  src/miral/application_info_internal.cpp
  src/miral/application_selector.cpp
  src/miral/application_selector.h
+ src/miral/basic_store.h
  src/miral/basic_window_manager.cpp
  src/miral/basic_window_manager.h
  src/miral/bounce_keys.cpp
@@ -341,6 +345,12 @@ Files: CMakeLists.txt
  src/miral/layer_shell_wayland_surface.h
  src/miral/live_config.cpp
  src/miral/live_config_ini_file.cpp
+ src/miral/live_config_ini_file_common.cpp
+ src/miral/live_config_ini_file_common.h
+ src/miral/live_config_ini_file_with_overrides.cpp
+ src/miral/live_config_overrides_list.cpp
+ src/miral/live_config_overrides_list_builder.cpp
+ src/miral/live_config_overrides_list_builder.h
  src/miral/locate_pointer.cpp
  src/miral/magnifier.cpp
  src/miral/mousekeys_config.cpp
@@ -434,19 +444,34 @@ Files: CMakeLists.txt
  src/server/display_server.cpp
  src/server/frontend_wayland/data_control_v1.cpp
  src/server/frontend_wayland/data_control_v1.h
+ src/server/frontend_wayland/foreign_toplevel_handle_creation.h
  src/server/frontend_wayland/fractional_scale_v1.cpp
  src/server/frontend_wayland/fractional_scale_v1.h
+ src/server/frontend_wayland/input_trigger_action_v1.cpp
+ src/server/frontend_wayland/input_trigger_action_v1.h
+ src/server/frontend_wayland/input_trigger_registration_v1.cpp
+ src/server/frontend_wayland/input_trigger_registration_v1.h
+ src/server/frontend_wayland/input_trigger_registry.cpp
+ src/server/frontend_wayland/input_trigger_registry.h
+ src/server/frontend_wayland/keyboard_state_tracker.cpp
+ src/server/frontend_wayland/keyboard_state_tracker.h
  src/server/frontend_wayland/linux_drm_syncobj.cpp
  src/server/frontend_wayland/linux_drm_syncobj.h
  src/server/frontend_wayland/pointer_constraints_unstable_v1.cpp
  src/server/frontend_wayland/pointer_constraints_unstable_v1.h
  src/server/frontend_wayland/relative_pointer_unstable_v1.cpp
  src/server/frontend_wayland/relative_pointer_unstable_v1.h
+ src/server/frontend_wayland/server_decoration_manager.cpp
+ src/server/frontend_wayland/server_decoration_manager.h
  src/server/frontend_wayland/session_credentials.cpp
  src/server/frontend_wayland/shm.cpp
  src/server/frontend_wayland/shm.h
  src/server/frontend_wayland/std_layout_uptr.h
  src/server/frontend_wayland/wayland_default_configuration.cpp
+ src/server/frontend_wayland/wayland_rs/build_script/main.rs
+ src/server/frontend_wayland/wayland_rs/example/main.cpp
+ src/server/frontend_wayland/wayland_rs/src/lib.rs
+ src/server/frontend_wayland/wayland_rs/src/wayland_server_core.rs
  src/server/frontend_wayland/wl_region.cpp
  src/server/frontend_wayland/wl_region.h
  src/server/frontend_wayland/xdg_activation_v1.cpp
@@ -494,8 +519,6 @@ Files: CMakeLists.txt
  src/server/input/event_filter_chain_dispatcher.cpp
  src/server/input/event_filter_chain_dispatcher.h
  src/server/input/input_event_transformer.cpp
- src/server/input/input_modifier_utils.cpp
- src/server/input/input_modifier_utils.h
  src/server/input/input_probe.cpp
  src/server/input/key_repeat_dispatcher.cpp
  src/server/input/key_repeat_dispatcher.h
@@ -607,8 +630,6 @@ Files: CMakeLists.txt
  src/server/scene/surface_stack.cpp
  src/server/scene/surface_stack.h
  src/server/scene/surface_state_tracker.cpp
- src/server/scene/wayland_basic_surface.cpp
- src/server/scene/wayland_basic_surface.h
  src/server/server.cpp
  src/server/shell/abstract_shell.cpp
  src/server/shell/basic_accessibility_manager.cpp
@@ -919,14 +940,18 @@ Files: CMakeLists.txt
  tests/miral/add_virtual_device.h
  tests/miral/application_selector.cpp
  tests/miral/application_zone.cpp
+ tests/miral/basic_store.cpp
  tests/miral/command_line_option.cpp
  tests/miral/config_file.cpp
  tests/miral/depth_layer.cpp
  tests/miral/display_configuration.cpp
  tests/miral/display_reconfiguration.cpp
  tests/miral/drag_active_window.cpp
+ tests/miral/example_xdg_shell_v6.cpp
+ tests/miral/example_xdg_shell_v6.h
  tests/miral/fd_manager.cpp
  tests/miral/focus_mode.cpp
+ tests/miral/ini_file_with_overrides.cpp
  tests/miral/initial_window_placement.cpp
  tests/miral/magnifier.cpp
  tests/miral/modify_window_state.cpp
@@ -938,8 +963,6 @@ Files: CMakeLists.txt
  tests/miral/resize_and_move.cpp
  tests/miral/runner.cpp
  tests/miral/select_active_window.cpp
- tests/miral/server_example_decoration.cpp
- tests/miral/server_example_decoration.h
  tests/miral/sticky_keys.cpp
  tests/miral/test_bounce_keys.cpp
  tests/miral/test_hover_click.cpp
@@ -978,6 +1001,9 @@ Files: CMakeLists.txt
  tests/unit-tests/dispatch/test_readable_fd.cpp
  tests/unit-tests/dispatch/test_threaded_dispatcher.cpp
  tests/unit-tests/frontend_wayland/test_desktop_file_manager.cpp
+ tests/unit-tests/frontend_wayland/test_foreign_toplevel_handle_creation.cpp
+ tests/unit-tests/frontend_wayland/test_keyboard_state_tracker.cpp
+ tests/unit-tests/frontend_wayland/test_recent_tokens.cpp
  tests/unit-tests/frontend_wayland/test_screencopy_v1_damage_tracker.cpp
  tests/unit-tests/frontend_wayland/test_wayland_timespec.cpp
  tests/unit-tests/frontend_xwayland/test_xwayland_client_manager.cpp
@@ -1012,6 +1038,7 @@ Files: CMakeLists.txt
  tests/unit-tests/input/evdev/test_libinput_device.cpp
  tests/unit-tests/input/test_buffer_keymap.cpp
  tests/unit-tests/input/test_cursor_controller.cpp
+ tests/unit-tests/input/test_cursor_observer_multiplexer.cpp
  tests/unit-tests/input/test_default_device.cpp
  tests/unit-tests/input/test_default_event_builder.cpp
  tests/unit-tests/input/test_default_input_device_hub.cpp
@@ -1036,6 +1063,8 @@ Files: CMakeLists.txt
  tests/unit-tests/library_example.h
  tests/unit-tests/logging/test_compositor_report.cpp
  tests/unit-tests/logging/test_display_report.cpp
+ tests/unit-tests/logging/test_input_timestamp.cpp
+ tests/unit-tests/logging/test_logging.cpp
  tests/unit-tests/mir_image.h
  tests/unit-tests/options/test_program_option.cpp
  tests/unit-tests/platforms/atomic-kms/kms/mock_kms_output.h
@@ -1098,6 +1127,7 @@ Files: CMakeLists.txt
  tests/unit-tests/shell/test_token_authority.cpp
  tests/unit-tests/test_default_emergency_cleanup.cpp
  tests/unit-tests/test_default_server_configuration.cpp
+ tests/unit-tests/test_errno_utils.cpp
  tests/unit-tests/test_fatal.cpp
  tests/unit-tests/test_fd.cpp
  tests/unit-tests/test_flags.cpp
@@ -1141,6 +1171,7 @@ Files: include/common/mir/assert_module_entry_point.h
  include/common/mir/dispatch/multiplexing_dispatchable.h
  include/common/mir/dispatch/readable_fd.h
  include/common/mir/dispatch/threaded_dispatcher.h
+ include/common/mir/errno_utils.h
  include/common/mir/event_printer.h
  include/common/mir/events/close_window_event.h
  include/common/mir/events/contact_state.h
@@ -1178,11 +1209,8 @@ Files: include/common/mir/assert_module_entry_point.h
  include/common/mir/input/parameter_keymap.h
  include/common/mir/input/xkb_mapper.h
  include/common/mir/libname.h
- include/common/mir/log.h
- include/common/mir/logging/dumb_console_logger.h
  include/common/mir/logging/file_logger.h
  include/common/mir/logging/input_timestamp.h
- include/common/mir/logging/logger.h
  include/common/mir/logging/multi_logger.h
  include/common/mir/logging/null_shared_library_prober_report.h
  include/common/mir/logging/shared_library_prober_report.h
@@ -1232,6 +1260,9 @@ Files: include/common/mir/assert_module_entry_point.h
  include/core/mir/geometry/rectangles.h
  include/core/mir/geometry/size.h
  include/core/mir/int_wrapper.h
+ include/core/mir/log.h
+ include/core/mir/logging/dumb_console_logger.h
+ include/core/mir/logging/logger.h
  include/core/mir/optional_value.h
  include/core/mir/proof_of_mutex_lock.h
  include/core/mir/shm_file.h
@@ -1250,6 +1281,8 @@ Files: include/common/mir/assert_module_entry_point.h
  include/platform/mir/graphics/buffer_basic.h
  include/platform/mir/graphics/buffer_id.h
  include/platform/mir/graphics/buffer_properties.h
+ include/platform/mir/graphics/cpu_addressable_fb.h
+ include/platform/mir/graphics/cpu_copy_output_surface.h
  include/platform/mir/graphics/cursor.h
  include/platform/mir/graphics/cursor_image.h
  include/platform/mir/graphics/display.h
@@ -1262,6 +1295,7 @@ Files: include/common/mir/assert_module_entry_point.h
  include/platform/mir/graphics/drm_syncobj.h
  include/platform/mir/graphics/egl_context_executor.h
  include/platform/mir/graphics/egl_error.h
+ include/platform/mir/graphics/egl_helpers.h
  include/platform/mir/graphics/egl_logger.h
  include/platform/mir/graphics/egl_resources.h
  include/platform/mir/graphics/egl_wayland_allocator.h
@@ -1271,7 +1305,15 @@ Files: include/common/mir/assert_module_entry_point.h
  include/platform/mir/graphics/gl_config.h
  include/platform/mir/graphics/gl_format.h
  include/platform/mir/graphics/graphic_buffer_allocator.h
+ include/platform/mir/graphics/kms/drm_event_handler.h
+ include/platform/mir/graphics/kms/drm_mode_resources.h
+ include/platform/mir/graphics/kms/kms_connector.h
+ include/platform/mir/graphics/kms/threaded_drm_event_handler.h
+ include/platform/mir/graphics/kms_cpu_addressable_display_provider.h
+ include/platform/mir/graphics/kms_framebuffer.h
  include/platform/mir/graphics/linux_dmabuf.h
+ include/platform/mir/graphics/one_shot_device_observer.h
+ include/platform/mir/graphics/options_parsing_helpers.h
  include/platform/mir/graphics/output_filter.h
  include/platform/mir/graphics/overlapping_output_grouping.h
  include/platform/mir/graphics/pixel_format_utils.h
@@ -1279,7 +1321,9 @@ Files: include/common/mir/assert_module_entry_point.h
  include/platform/mir/graphics/program.h
  include/platform/mir/graphics/program_factory.h
  include/platform/mir/graphics/ptr_backed_mapping.h
+ include/platform/mir/graphics/quirk_common.h
  include/platform/mir/graphics/renderable.h
+ include/platform/mir/graphics/shm_buffer.h
  include/platform/mir/graphics/texture.h
  include/platform/mir/graphics/transformation.h
  include/platform/mir/input/event_builder.h
@@ -1306,9 +1350,12 @@ Files: include/common/mir/assert_module_entry_point.h
  src/common/dispatch/action_queue.cpp
  src/common/dispatch/multiplexing_dispatchable.cpp
  src/common/dispatch/readable_fd.cpp
+ src/common/dispatch/signal_blocker.cpp
+ src/common/dispatch/signal_blocker.h
  src/common/dispatch/threaded_dispatcher.cpp
  src/common/dispatch/utils.cpp
  src/common/dispatch/utils.h
+ src/common/errno_utils.cpp
  src/common/event.cpp
  src/common/event_printer.cpp
  src/common/events/CMakeLists.txt
@@ -1316,6 +1363,7 @@ Files: include/common/mir/assert_module_entry_point.h
  src/common/events/event.cpp
  src/common/events/event_builders.cpp
  src/common/events/event_helpers.cpp
+ src/common/events/event_private.h
  src/common/events/input_device_state_event.cpp
  src/common/events/input_event.cpp
  src/common/events/keyboard_event.cpp
@@ -1339,12 +1387,9 @@ Files: include/common/mir/assert_module_entry_point.h
  src/common/input/parameter_keymap.cpp
  src/common/input/xkb_mapper.cpp
  src/common/libname.cpp
- src/common/log.cpp
  src/common/logging/CMakeLists.txt
- src/common/logging/dumb_console_logger.cpp
  src/common/logging/file_logger.cpp
  src/common/logging/input_timestamp.cpp
- src/common/logging/logger.cpp
  src/common/logging/multi_logger.cpp
  src/common/logging/shared_library_prober_report.cpp
  src/common/mir_cursor_api.cpp
@@ -1357,7 +1402,6 @@ Files: include/common/mir/assert_module_entry_point.h
  src/common/sharedlibrary/shared_library_prober.cpp
  src/common/thread/CMakeLists.txt
  src/common/thread/recursive_read_write_mutex.cpp
- src/common/thread/signal_blocker.cpp
  src/common/thread/thread_name.cpp
  src/common/thread_pool_executor.cpp
  src/common/time/posix_clock.cpp
@@ -1367,11 +1411,14 @@ Files: include/common/mir/assert_module_entry_point.h
  src/core/fatal.cpp
  src/core/fd.cpp
  src/core/geometry/rectangles.cpp
- src/include/common/mir/events/event_private.h
- src/include/common/mir/signal_blocker.h
+ src/core/log.cpp
+ src/core/logging/dumb_console_logger.cpp
+ src/core/logging/logger.cpp
  src/platform/gl/tessellation_helpers.cpp
  src/platform/graphics/buffer_basic.cpp
+ src/platform/graphics/cpu_addressable_fb.cpp
  src/platform/graphics/cpu_buffers.cpp
+ src/platform/graphics/cpu_copy_output_surface.cpp
  src/platform/graphics/display_configuration.cpp
  src/platform/graphics/drm_formats.cpp
  src/platform/graphics/drm_syncobj.cpp
@@ -1380,15 +1427,24 @@ Files: include/common/mir/assert_module_entry_point.h
  src/platform/graphics/egl_context_executor.cpp
  src/platform/graphics/egl_error.cpp
  src/platform/graphics/egl_extensions.cpp
+ src/platform/graphics/egl_helpers.cpp
  src/platform/graphics/egl_logger.cpp
  src/platform/graphics/egl_resources.cpp
  src/platform/graphics/egl_wayland_allocator.cpp
  src/platform/graphics/gamma_curves.cpp
+ src/platform/graphics/kms/drm_mode_resources.cpp
+ src/platform/graphics/kms/kms_connector.cpp
+ src/platform/graphics/kms/threaded_drm_event_handler.cpp
+ src/platform/graphics/kms_cpu_addressable_display_provider.cpp
  src/platform/graphics/linux_dmabuf.cpp
+ src/platform/graphics/one_shot_device_observer.cpp
+ src/platform/graphics/options_parsing_helpers.cpp
  src/platform/graphics/overlapping_output_grouping.cpp
  src/platform/graphics/pixel_format_utils.cpp
  src/platform/graphics/program.cpp
  src/platform/graphics/program_factory.cpp
+ src/platform/graphics/quirk_common.cpp
+ src/platform/graphics/shm_buffer.cpp
  src/platform/graphics/texture.cpp
  src/platform/options/default_configuration.cpp
  src/platform/options/program_option.cpp
@@ -1422,30 +1478,6 @@ Files: include/common/mir/assert_module_entry_point.h
  src/platforms/atomic-kms/server/kms/real_kms_output_container.cpp
  src/platforms/atomic-kms/server/kms/real_kms_output_container.h
  src/platforms/atomic-kms/server/platform_common.h
- src/platforms/common/server/cpu_addressable_fb.cpp
- src/platforms/common/server/cpu_addressable_fb.h
- src/platforms/common/server/cpu_copy_output_surface.cpp
- src/platforms/common/server/cpu_copy_output_surface.h
- src/platforms/common/server/egl_helpers.cpp
- src/platforms/common/server/egl_helpers.h
- src/platforms/common/server/kms-utils/drm_event_handler.h
- src/platforms/common/server/kms-utils/drm_mode_resources.cpp
- src/platforms/common/server/kms-utils/drm_mode_resources.h
- src/platforms/common/server/kms-utils/kms_connector.cpp
- src/platforms/common/server/kms-utils/kms_connector.h
- src/platforms/common/server/kms-utils/threaded_drm_event_handler.cpp
- src/platforms/common/server/kms-utils/threaded_drm_event_handler.h
- src/platforms/common/server/kms_cpu_addressable_display_provider.cpp
- src/platforms/common/server/kms_cpu_addressable_display_provider.h
- src/platforms/common/server/kms_framebuffer.h
- src/platforms/common/server/one_shot_device_observer.cpp
- src/platforms/common/server/one_shot_device_observer.h
- src/platforms/common/server/options_parsing_helpers.cpp
- src/platforms/common/server/options_parsing_helpers.h
- src/platforms/common/server/quirk_common.cpp
- src/platforms/common/server/quirk_common.h
- src/platforms/common/server/shm_buffer.cpp
- src/platforms/common/server/shm_buffer.h
  src/platforms/eglstream-kms/server/buffer_allocator.cpp
  src/platforms/eglstream-kms/server/buffer_allocator.h
  src/platforms/eglstream-kms/server/display.cpp
@@ -1459,6 +1491,8 @@ Files: include/common/mir/assert_module_entry_point.h
  src/platforms/eglstream-kms/server/platform_symbols.cpp
  src/platforms/eglstream-kms/server/utils.cpp
  src/platforms/eglstream-kms/server/utils.h
+ src/platforms/evdev-rs/input_report.cpp
+ src/platforms/evdev-rs/input_report.h
  src/platforms/evdev-rs/platform.cpp
  src/platforms/evdev-rs/platform.h
  src/platforms/evdev-rs/platform_bridge.cpp
@@ -1562,7 +1596,13 @@ Copyright: 2016, Canonical Ltd.
 License: LGPL-2 or LGPL-3
  FIXME
 
-Files: Cargo.lock
+Files: .mailmap
+ .pre-commit-config.yaml
+ .workshop/dev.yaml
+ .workshop/mir/hooks/setup-base
+ .workshop/mir/hooks/setup-project
+ .workshop/mir/sdk.yaml
+ Cargo.lock
  Cargo.toml
  HACKING.md
  SECURITY.md
@@ -1582,27 +1622,26 @@ Files: Cargo.lock
  cmake/src/mir/xfail_if_gtest_exists.sh
  debian/.gitlab-ci.yml
  debian/control
- debian/files
  debian/libmiral-dev.install
  debian/libmiral-dev.lintian-overrides
  debian/libmiral7.install
  debian/libmircommon-dev.install
  debian/libmircommon-internal-dev.install
- debian/libmircommon11.install
+ debian/libmircommon12.install
  debian/libmircore-dev.install
  debian/libmircore2t64.install
  debian/libmiroil-dev.install
  debian/libmiroil-dev.lintian-overrides
- debian/libmiroil7.install
+ debian/libmiroil9.install
  debian/libmirplatform-dev.install
- debian/libmirplatform30.install
- debian/libmirrenderer-dev.install
+ debian/libmirplatform34.install
  debian/libmirserver-dev.install
- debian/libmirserver63.install
+ debian/libmirserver-internal-dev.install
+ debian/libmirserver67.install
  debian/libmirwayland-bin.install
  debian/libmirwayland-bin.manpages
  debian/libmirwayland-dev.install
- debian/libmirwayland5.install
+ debian/libmirwayland6.install
  debian/man/man1/mir_demo_server.1
  debian/man/man1/mir_performance_tests.1
  debian/man/man1/mir_platform_graphics_test_harness.1
@@ -1621,12 +1660,13 @@ Files: Cargo.lock
  debian/mir-platform-graphics-atomic-kms23.install
  debian/mir-platform-graphics-eglstream-kms23.install
  debian/mir-platform-graphics-gbm-kms23.install
+ debian/mir-platform-graphics-stub23.install
  debian/mir-platform-graphics-virtual23.install
  debian/mir-platform-graphics-wayland23.install
  debian/mir-platform-graphics-x23.install
  debian/mir-platform-input-evdev10.install
+ debian/mir-platform-input-stub10.install
  debian/mir-platform-rendering-egl-generic23.install
- debian/mir-renderer-gl-dev.install
  debian/mir-test-tools.install
  debian/mir-test-tools.lintian-overrides
  debian/mir-test-tools.manpages
@@ -1634,8 +1674,12 @@ Files: Cargo.lock
  debian/mir-x11-kiosk.install
  debian/mir-x11-kiosk.lintian-overrides
  debian/mirtest-dev.install
+ debian/mirtest-internal-dev.install
+ debian/patches/0001_miral-basic-window-manager-only-constrain-resize-of-a-window-if-needed.patch
  debian/patches/1003_cross.patch
- debian/patches/1004_fix-autopkgtest.patch
+ debian/patches/1005_typo-fixes.patch
+ debian/patches/1006_libxml++5.patch
+ debian/patches/1007_evdev-only-remove-FDs-from-FdStore-if-the-path-is-gone.patch
  debian/patches/2002_dont-dpkg-gensymbols-by-upstream.patch
  debian/patches/2003_ignore-package-abi-test.patch
  debian/patches/2005_skip-check-miroil-symbols.patch
@@ -1657,12 +1701,13 @@ Files: Cargo.lock
  doc/sphinx/.sphinx/.pre-commit-config.yaml
  doc/sphinx/.sphinx/.pymarkdown.json
  doc/sphinx/.sphinx/get_vale_conf.py
- doc/sphinx/.sphinx/metrics/build_metrics.sh
- doc/sphinx/.sphinx/metrics/source_metrics.sh
  doc/sphinx/.sphinx/pa11y.json
  doc/sphinx/.sphinx/update_sp.py
  doc/sphinx/.sphinx/version
  doc/sphinx/Makefile
+ doc/sphinx/_static/js/overwrite_links.js
+ doc/sphinx/_templates/footer.html
+ doc/sphinx/_templates/header.html
  doc/sphinx/api/class_view_hierarchy.rst.include
  doc/sphinx/api/library_root.rst
  doc/sphinx/conf.py
@@ -1687,7 +1732,9 @@ Files: Cargo.lock
  doc/sphinx/contributing/how-to/debug-snaps.md
  doc/sphinx/contributing/how-to/getting-involved-in-mir.md
  doc/sphinx/contributing/how-to/how-to-measure-coverage.md
+ doc/sphinx/contributing/how-to/how-to-update-wayland-explorer.md
  doc/sphinx/contributing/how-to/index.md
+ doc/sphinx/contributing/how-to/release-a-new-mir-version.md
  doc/sphinx/contributing/how-to/test-mir-for-a-release.md
  doc/sphinx/contributing/how-to/update-symbols-map.md
  doc/sphinx/contributing/how-to/use-checkbox-mir.md
@@ -1701,7 +1748,7 @@ Files: Cargo.lock
  doc/sphinx/explanation/consumer-libraries.md
  doc/sphinx/explanation/consumer-libraries.mmd
  doc/sphinx/explanation/desktop-environment.md
- doc/sphinx/explanation/driver-quriks.md
+ doc/sphinx/explanation/driver-quirks.md
  doc/sphinx/explanation/energy-efficiency.md
  doc/sphinx/explanation/index.md
  doc/sphinx/explanation/performance.md
@@ -1709,12 +1756,15 @@ Files: Cargo.lock
  doc/sphinx/explanation/security.md
  doc/sphinx/explanation/ubuntu_frame_threat_model.mmd
  doc/sphinx/explanation/window-positions-under-wayland.md
+ doc/sphinx/explanation/xdg-portal.md
+ doc/sphinx/favicon.ico
  doc/sphinx/how-to/how-to-handle-keyboard-input.md
  doc/sphinx/how-to/how-to-integrate-a-custom-wayland-protocol.md
  doc/sphinx/how-to/how-to-specify-startup-apps.md
  doc/sphinx/how-to/index.md
  doc/sphinx/how-to/specifying-csd-ssd-preference.md
  doc/sphinx/index.md
+ doc/sphinx/redirects.txt
  doc/sphinx/reference/compositors-built-with-mir.md
  doc/sphinx/reference/index.md
  doc/sphinx/reference/introducing_the_miral_api.md
@@ -1722,6 +1772,8 @@ Files: Cargo.lock
  doc/sphinx/release-notes.md
  doc/sphinx/requirements.txt
  doc/sphinx/reuse/substitutions.yaml
+ doc/sphinx/robots.txt
+ doc/sphinx/sitemapindex.xml
  doc/sphinx/tutorial/first-wayland-compositor/CMakeLists.txt
  doc/sphinx/tutorial/first-wayland-compositor/main.cpp
  doc/sphinx/tutorial/getting-started-with-mir.md
@@ -1745,11 +1797,10 @@ Files: Cargo.lock
  examples/miral-system-compositor/CMakeLists.txt
  examples/tests/CMakeLists.txt
  include/miroil/miroil/display_id.h
- renovate.json
  snap/snapcraft.yaml
  src/CMakeLists.txt
  src/common/CMakeLists.txt
- src/common/mircommon-internal.pc.in
+ src/common/input/CMakeLists.txt
  src/common/mircommon.pc.in
  src/common/report/lttng/CMakeLists.txt
  src/common/symbols.map
@@ -1758,6 +1809,7 @@ Files: Cargo.lock
  src/core/mircore.pc.in
  src/core/symbols.map
  src/miral/CMakeLists.txt
+ src/miral/basic_store.cpp
  src/miral/check-and-update-debian-symbols.py
  src/miral/miral.pc.in
  src/miral/symbols.map
@@ -1769,6 +1821,7 @@ Files: Cargo.lock
  src/platform/CMakeLists.txt
  src/platform/gl/CMakeLists.txt
  src/platform/graphics/CMakeLists.txt
+ src/platform/graphics/kms/CMakeLists.txt
  src/platform/mirplatform.pc.in
  src/platform/options/CMakeLists.txt
  src/platform/renderers/CMakeLists.txt
@@ -1781,8 +1834,6 @@ Files: Cargo.lock
  src/platforms/atomic-kms/server/kms/CMakeLists.txt
  src/platforms/atomic-kms/server/kms/symbols.map.in
  src/platforms/common/CMakeLists.txt
- src/platforms/common/server/CMakeLists.txt
- src/platforms/common/server/kms-utils/CMakeLists.txt
  src/platforms/eglstream-kms/CMakeLists.txt
  src/platforms/eglstream-kms/server/CMakeLists.txt
  src/platforms/eglstream-kms/server/symbols.map.in
@@ -1814,6 +1865,15 @@ Files: Cargo.lock
  src/server/console/logind-session.xml
  src/server/frontend_wayland/CMakeLists.txt
  src/server/frontend_wayland/wayland_frontend.tp
+ src/server/frontend_wayland/wayland_rs/CMakeLists.txt
+ src/server/frontend_wayland/wayland_rs/Cargo.toml
+ src/server/frontend_wayland/wayland_rs/build_script/cpp_builder.rs
+ src/server/frontend_wayland/wayland_rs/build_script/ffi_generation.rs
+ src/server/frontend_wayland/wayland_rs/build_script/helpers.rs
+ src/server/frontend_wayland/wayland_rs/build_script/protocol_middleware_generation.rs
+ src/server/frontend_wayland/wayland_rs/build_script/protocol_parser.rs
+ src/server/frontend_wayland/wayland_rs/build_script/wayland_server_generation.rs
+ src/server/frontend_wayland/wayland_rs/src/wayland_client.rs
  src/server/frontend_xwayland/CMakeLists.txt
  src/server/graphics/CMakeLists.txt
  src/server/input/CMakeLists.txt
@@ -1922,6 +1982,12 @@ Files: Cargo.lock
  tests/unit-tests/renderers/gl/CMakeLists.txt
  tests/unit-tests/scene/CMakeLists.txt
  tests/unit-tests/shared-libraries/README
+ tests/unit-tests/shared-libraries/libamd64.so
+ tests/unit-tests/shared-libraries/libarm64.so
+ tests/unit-tests/shared-libraries/libarmhf.so
+ tests/unit-tests/shared-libraries/libi386.so
+ tests/unit-tests/shared-libraries/libpowerpc.so
+ tests/unit-tests/shared-libraries/libppc64el.so
  tests/unit-tests/shell/CMakeLists.txt
  tests/unit-tests/wayland/CMakeLists.txt
  tests/window_management_tests/CMakeLists.txt
@@ -2037,6 +2103,11 @@ Files: examples/client/spinner.cpp
  src/server/frontend_wayland/wayland_executor.h
  src/server/frontend_wayland/wayland_input_dispatcher.cpp
  src/server/frontend_wayland/wayland_input_dispatcher.h
+ src/server/frontend_wayland/wayland_rs/wayland_rs_cpp/include/lifetime_tracker.h
+ src/server/frontend_wayland/wayland_rs/wayland_rs_cpp/include/protocol_error.h
+ src/server/frontend_wayland/wayland_rs/wayland_rs_cpp/include/weak.h
+ src/server/frontend_wayland/wayland_rs/wayland_rs_cpp/src/lifetime_tracker.cpp
+ src/server/frontend_wayland/wayland_rs/wayland_rs_cpp/src/protocol_error.cpp
  src/server/frontend_wayland/wayland_surface_observer.cpp
  src/server/frontend_wayland/wayland_surface_observer.h
  src/server/frontend_wayland/wayland_timespec.h
@@ -2074,8 +2145,6 @@ Files: examples/client/spinner.cpp
  src/server/frontend_wayland/xdg_output_v1.h
  src/server/frontend_wayland/xdg_shell_stable.cpp
  src/server/frontend_wayland/xdg_shell_stable.h
- src/server/frontend_wayland/xdg_shell_v6.cpp
- src/server/frontend_wayland/xdg_shell_v6.h
  src/server/frontend_xwayland/scaled_buffer_stream.cpp
  src/server/frontend_xwayland/scaled_buffer_stream.h
  src/server/frontend_xwayland/xwayland_surface_observer.cpp
@@ -2092,6 +2161,8 @@ Files: examples/client/spinner.cpp
  tests/include/mir/test/doubles/stub_main_loop.h
  tests/mir_test_framework/input_device_faker.cpp
  tests/mir_test_framework/test_wlcs_display_server.cpp
+ tests/mir_test_framework/test_wlcs_display_server_internals.h
+ tests/mir_test_framework/test_wlcs_display_server_keyboard.cpp
  tests/miral/external_client.cpp
  tests/miral/ignored_requests.cpp
  tests/miral/live_config.cpp
@@ -2155,6 +2226,12 @@ Copyright: 2018, Simon Ser
 License: UNKNOWN
  FIXME
 
+Files: wayland-protocols/ext-input-trigger-action-v1.xml
+ wayland-protocols/ext-input-trigger-registration-v1.xml
+Copyright: 2025, Canonical Limited
+License: Expat
+ FIXME
+
 Files: src/server/frontend_xwayland/xwayland_default_configuration.cpp
  src/server/frontend_xwayland/xwayland_log.h
 Copyright: Marius Gripsgard <marius@ubports.com>
@@ -2172,13 +2249,6 @@ Files: src/platforms/wayland/displayclient.cpp
 Copyright: Canonical Ltd.
   Octopull Ltd.
 License: LGPL-2 or LGPL-3
- FIXME
-
-Files: tests/miral/org_kde_kwin_server_decoration.c
- wayland-protocols/server-decoration.xml
-Copyright: 2015, Martin Gräßlin
-  Martin Gräßlin
-License: LGPL-2.1+
  FIXME
 
 Files: wayland-protocols/linux-dmabuf-stable-v1.xml
@@ -2221,7 +2291,7 @@ License: UNKNOWN
 
 Files: wayland-protocols/pointer-constraints-unstable-v1.xml
  wayland-protocols/relative-pointer-unstable-v1.xml
-Copyright: 2014, Jonas Ådahl
+Copyright: 2014, Jonas Ãdahl
   2015, Red Hat Inc.
 License: UNKNOWN
  FIXME
@@ -2234,19 +2304,19 @@ License: BSD-3-clause
 Files: debian/copyright
 Copyright: 2008-2011, Kristian Høgsberg
   2008-2013, Kristian Høgsberg
-  2010, Johannes Wienke <jwienke at techfak dot uni-bielefeld dot de>
   2012, 2014, Canonical Ltd.
   2012, 2016, Canonical Ltd.
   2012-2013, Intel Corporation
+  2012-2017, Lars Bilke
   2012-2022, Canonical Ltd.
   2012-2025, Canonical Ltd.
-  2013, Canonical Ltd.
   2014, Canonical Ltd.
   2014, Jonas Ådahl
   2014-2015, Collabora, Ltd.
   2015, Martin Gräßlin
   2015, Samsung Electronics Co., Ltd
   2015-2016, Red Hat Inc.
+  2016, The Chromium Authors.
   2016-2021, Canonical, Ltd.
   2017, Drew DeVault
   2017, NVIDIA CORPORATION
@@ -2355,9 +2425,8 @@ Copyright: 1991, Free Software Foundation, Inc.
 License: LGPL-2
  FIXME
 
-Files: tests/miral/org_kde_kwin_server_decoration.h
-Copyright: <pre>
-  Martin Gräßlin
+Files: wayland-protocols/server-decoration.xml
+Copyright: 2015, Martin Gräßlin
 License: LGPL-2.1+
  FIXME
 
@@ -2477,3 +2546,4 @@ Copyright: attributions.
   refresh copyright to match upstream
 License: UNKNOWN
  FIXME
+
