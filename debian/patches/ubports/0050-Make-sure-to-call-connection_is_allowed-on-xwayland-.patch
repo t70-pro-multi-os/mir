@@ -1,0 +1,383 @@
+From: Marius Gripsgard <marius@ubports.com>
+Date: Sun, 12 Feb 2023 08:30:58 +0100
+Subject: Make sure to call connection_is_allowed on xwayland sessions
+
+As xwayland/x11 has no way of telling us gid uid we assume it's
+the same as mir itself.
+---
+ src/server/frontend_wayland/wayland_connector.cpp  |  9 ++++---
+ src/server/frontend_wayland/wayland_connector.h    |  5 ++--
+ .../wayland_default_configuration.cpp              |  8 ++++--
+ .../frontend_xwayland/xwayland_client_manager.cpp  | 29 ++++++++++++++++++++--
+ .../frontend_xwayland/xwayland_client_manager.h    |  6 ++++-
+ src/server/frontend_xwayland/xwayland_surface.cpp  | 13 ++++++++++
+ src/server/frontend_xwayland/xwayland_wm.cpp       |  2 +-
+ src/server/frontend_xwayland/xwayland_wm_shell.cpp |  2 ++
+ src/server/frontend_xwayland/xwayland_wm_shell.h   |  3 +++
+ .../test_xwayland_client_manager.cpp               | 19 +++++++-------
+ 10 files changed, 75 insertions(+), 21 deletions(-)
+
+diff --git a/src/server/frontend_wayland/wayland_connector.cpp b/src/server/frontend_wayland/wayland_connector.cpp
+index 4f416ff..3c796ad 100644
+--- a/src/server/frontend_wayland/wayland_connector.cpp
++++ b/src/server/frontend_wayland/wayland_connector.cpp
+@@ -612,9 +612,9 @@ auto mf::create_wl_shell(wl_display* display, std::shared_ptr<msh::Shell> const&
+     return std::make_shared<mf::WlShell>(display, shell, *seat, output_manager);
+ }
+ 
+-void mf::WaylandExtensions::init(wl_display* display, std::shared_ptr<msh::Shell> const& shell, WlSeat* seat, OutputManager* const output_manager)
++void mf::WaylandExtensions::init(wl_display* display, std::shared_ptr<msh::Shell> const& shell, std::shared_ptr<mir::frontend::SessionAuthorizer> const& session_authorizer, WlSeat* seat, OutputManager* const output_manager)
+ {
+-    custom_extensions(display, shell, seat, output_manager);
++    custom_extensions(display, shell, session_authorizer, seat, output_manager);
+ }
+ 
+ void mf::WaylandExtensions::add_extension(std::string const name, std::shared_ptr<void> implementation)
+@@ -622,7 +622,7 @@ void mf::WaylandExtensions::add_extension(std::string const name, std::shared_pt
+     extension_protocols[std::move(name)] = std::move(implementation);
+ }
+ 
+-void mf::WaylandExtensions::custom_extensions(wl_display*, std::shared_ptr<msh::Shell> const&, WlSeat*, OutputManager* const)
++void mf::WaylandExtensions::custom_extensions(wl_display*, std::shared_ptr<msh::Shell> const&, std::shared_ptr<mir::frontend::SessionAuthorizer> const&, WlSeat*, OutputManager* const)
+ {
+ }
+ 
+@@ -654,6 +654,7 @@ mf::WaylandConnector::WaylandConnector(
+       executor{std::make_shared<WaylandExecutor>(wl_display_get_event_loop(display.get()))},
+       allocator{allocator_for_display(allocator, display.get(), executor)},
+       shell{shell},
++      session_authorizer{session_authorizer},
+       extensions{std::move(extensions_)},
+       extension_filter{extension_filter}
+ {
+@@ -705,7 +706,7 @@ mf::WaylandConnector::WaylandConnector(
+ 
+     data_device_manager_global = mf::create_data_device_manager(display.get());
+ 
+-    extensions->init(display.get(), shell, seat_global.get(), output_manager.get());
++    extensions->init(display.get(), shell, session_authorizer, seat_global.get(), output_manager.get());
+ 
+     wl_display_init_shm(display.get());
+ 
+diff --git a/src/server/frontend_wayland/wayland_connector.h b/src/server/frontend_wayland/wayland_connector.h
+index 70e0c06..ba228f9 100644
+--- a/src/server/frontend_wayland/wayland_connector.h
++++ b/src/server/frontend_wayland/wayland_connector.h
+@@ -77,14 +77,14 @@ public:
+ 
+     virtual void run_builders(wl_display* display, std::function<void(std::function<void()>&& work)> const& run_on_wayland_mainloop);
+ 
+-    void init(wl_display* display, std::shared_ptr<shell::Shell> const& shell, WlSeat* seat, OutputManager* const output_manager);
++    void init(wl_display* display, std::shared_ptr<shell::Shell> const& shell, std::shared_ptr<SessionAuthorizer> const& session_authorizer, WlSeat* seat, OutputManager* const output_manager);
+ 
+     auto get_extension(std::string const& name) const -> std::shared_ptr<void>;
+ 
+ protected:
+ 
+     void add_extension(std::string const name, std::shared_ptr<void> implementation);
+-    virtual void custom_extensions(wl_display* display, std::shared_ptr<shell::Shell> const& shell, WlSeat* seat, OutputManager* const output_manager);
++    virtual void custom_extensions(wl_display* display, std::shared_ptr<shell::Shell> const& shell, std::shared_ptr<SessionAuthorizer> const& session_authorizer, WlSeat* seat, OutputManager* const output_manager);
+ 
+ private:
+     std::unordered_map<std::string, std::shared_ptr<void>> extension_protocols;
+@@ -140,6 +140,7 @@ private:
+     std::shared_ptr<Executor> const executor;
+     std::shared_ptr<graphics::WaylandAllocator> const allocator;
+     std::shared_ptr<shell::Shell> const shell;
++    std::shared_ptr<SessionAuthorizer> const session_authorizer;
+     std::unique_ptr<WaylandExtensions> const extensions;
+     std::thread dispatch_thread;
+     wl_event_source* pause_source;
+diff --git a/src/server/frontend_wayland/wayland_default_configuration.cpp b/src/server/frontend_wayland/wayland_default_configuration.cpp
+index 888a846..0c3bb99 100644
+--- a/src/server/frontend_wayland/wayland_default_configuration.cpp
++++ b/src/server/frontend_wayland/wayland_default_configuration.cpp
+@@ -82,6 +82,7 @@ auto configure_wayland_extensions(
+         void custom_extensions(
+             wl_display* display,
+             std::shared_ptr<msh::Shell> const& shell,
++            std::shared_ptr<mir::frontend::SessionAuthorizer> const& session_authorizer,
+             mf::WlSeat* seat,
+             mf::OutputManager* const output_manager) override
+         {
+@@ -110,8 +111,11 @@ auto configure_wayland_extensions(
+                     mw::XdgOutputManagerV1::interface_name,
+                     create_xdg_output_manager_v1(display, output_manager));
+ 
+-            if (x11_enabled)
+-                add_extension("x11-support", std::make_shared<mf::XWaylandWMShell>(shell, *seat, output_manager));
++            if (x11_enabled) {
++                add_extension(
++                    "x11-support",
++                    std::make_shared<mf::XWaylandWMShell>(shell, session_authorizer, *seat, output_manager));
++            }
+         }
+ 
+         void run_builders(
+diff --git a/src/server/frontend_xwayland/xwayland_client_manager.cpp b/src/server/frontend_xwayland/xwayland_client_manager.cpp
+index 2b09221..3081e61 100644
+--- a/src/server/frontend_xwayland/xwayland_client_manager.cpp
++++ b/src/server/frontend_xwayland/xwayland_client_manager.cpp
+@@ -22,6 +22,11 @@
+ #include "mir/shell/shell.h"
+ #include "mir/scene/session.h"
+ #include "mir/log.h"
++#include "mir/frontend/session_authorizer.h"
++#include "mir/frontend/session_credentials.h"
++
++#include <sys/stat.h>
++#include <unistd.h>
+ 
+ namespace mf = mir::frontend;
+ namespace msh = mir::shell;
+@@ -45,8 +50,10 @@ auto mf::XWaylandClientManager::Session::session() const -> std::shared_ptr<scen
+     return _session;
+ }
+ 
+-mf::XWaylandClientManager::XWaylandClientManager(std::shared_ptr<shell::Shell> const& shell)
+-    : shell{shell}
++mf::XWaylandClientManager::XWaylandClientManager(std::shared_ptr<shell::Shell> const& shell,
++                                                 std::shared_ptr<SessionAuthorizer> const& session_authorizer)
++    : shell{shell},
++      session_authorizer{session_authorizer}
+ {
+ }
+ 
+@@ -82,6 +89,24 @@ auto mf::XWaylandClientManager::session_for_client(pid_t client_pid) -> std::sha
+     }
+     else
+     {
++        struct stat proc_stat;
++        std::string proc = "/proc/";
++        proc += std::to_string(client_pid);
++
++        // Fallback to get(uid,gid) if we can't stat
++        auto uid = getuid();
++        auto gid = getgid();
++        if (stat(proc.c_str(), &proc_stat) != -1)
++        {
++            uid = proc_stat.st_uid;
++            gid = proc_stat.st_gid;
++        }
++
++        if (!session_authorizer->connection_is_allowed({client_pid, uid, gid}))
++        {
++            log_error("X11 session not authorized for PID %d, rejecting!", client_pid);
++            return nullptr;
++        }
+         session = std::make_shared<Session>(this, client_pid);
+         sessions_by_pid[client_pid] = session;
+         if (verbose_xwayland_logging_enabled())
+diff --git a/src/server/frontend_xwayland/xwayland_client_manager.h b/src/server/frontend_xwayland/xwayland_client_manager.h
+index f93be2e..838f3ac 100644
+--- a/src/server/frontend_xwayland/xwayland_client_manager.h
++++ b/src/server/frontend_xwayland/xwayland_client_manager.h
+@@ -35,6 +35,8 @@ class Session;
+ }
+ namespace frontend
+ {
++class SessionAuthorizer;
++
+ /// Keeps track of which session is associated with which XWayland client PID
+ class XWaylandClientManager
+ {
+@@ -55,7 +57,8 @@ public:
+         std::shared_ptr<scene::Session> const _session;
+     };
+ 
+-    XWaylandClientManager(std::shared_ptr<shell::Shell> const& shell);
++    XWaylandClientManager(std::shared_ptr<shell::Shell> const& shell,
++                          std::shared_ptr<SessionAuthorizer> const& session_authorizer);
+     ~XWaylandClientManager();
+ 
+     auto session_for_client(pid_t client_pid) -> std::shared_ptr<Session>;
+@@ -64,6 +67,7 @@ private:
+     void drop_expired(pid_t client_pid);
+ 
+     std::shared_ptr<shell::Shell> const shell;
++    std::shared_ptr<SessionAuthorizer> const session_authorizer;
+     std::mutex mutex;
+     std::unordered_map<pid_t, std::weak_ptr<Session>> sessions_by_pid;
+ };
+diff --git a/src/server/frontend_xwayland/xwayland_surface.cpp b/src/server/frontend_xwayland/xwayland_surface.cpp
+index e88eeba..02cd427 100644
+--- a/src/server/frontend_xwayland/xwayland_surface.cpp
++++ b/src/server/frontend_xwayland/xwayland_surface.cpp
+@@ -577,6 +577,7 @@ void mf::XWaylandSurface::attach_wl_surface(WlSurface* wl_surface)
+         reply_functions.push_back(handler.second());
+     }
+ 
++    bool rejected = false;
+     std::shared_ptr<XWaylandClientManager::Session> local_client_session;
+     std::shared_ptr<ms::Session> session;
+     reply_functions.push_back(connection->query_client_pid(
+@@ -584,6 +585,11 @@ void mf::XWaylandSurface::attach_wl_surface(WlSurface* wl_surface)
+         [&](uint32_t pid)
+         {
+             local_client_session = client_manager->session_for_client(pid);
++            if (!local_client_session)
++            {
++                rejected = true;
++                return;
++            }
+             session = local_client_session->session();
+         },
+         [&](const std::string& error)
+@@ -599,6 +605,13 @@ void mf::XWaylandSurface::attach_wl_surface(WlSurface* wl_surface)
+         reply_function();
+     }
+ 
++    if (rejected)
++    {
++        scene_surface_close_requested();
++        close();
++        return;
++    }
++
+     if (!session)
+     {
+         fatal_error("Property handlers did not set a valid session");
+diff --git a/src/server/frontend_xwayland/xwayland_wm.cpp b/src/server/frontend_xwayland/xwayland_wm.cpp
+index 57ffcf7..75c06a9 100644
+--- a/src/server/frontend_xwayland/xwayland_wm.cpp
++++ b/src/server/frontend_xwayland/xwayland_wm.cpp
+@@ -83,7 +83,7 @@ mf::XWaylandWM::XWaylandWM(std::shared_ptr<WaylandConnector> wayland_connector,
+       dispatcher{std::make_shared<mir::dispatch::MultiplexingDispatchable>()},
+       wayland_client{wayland_client},
+       wm_shell{std::static_pointer_cast<XWaylandWMShell>(wayland_connector->get_extension("x11-support"))},
+-      client_manager{std::make_shared<XWaylandClientManager>(wm_shell->shell)}
++      client_manager{std::make_shared<XWaylandClientManager>(wm_shell->shell, wm_shell->session_authorizer)}
+ {
+     if (xcb_connection_has_error(*connection))
+     {
+diff --git a/src/server/frontend_xwayland/xwayland_wm_shell.cpp b/src/server/frontend_xwayland/xwayland_wm_shell.cpp
+index e939add..6a8dcae 100644
+--- a/src/server/frontend_xwayland/xwayland_wm_shell.cpp
++++ b/src/server/frontend_xwayland/xwayland_wm_shell.cpp
+@@ -30,9 +30,11 @@ namespace msh = mir::shell;
+ 
+ mf::XWaylandWMShell::XWaylandWMShell(
+     std::shared_ptr<msh::Shell> const& shell,
++    std::shared_ptr<mf::SessionAuthorizer> const& session_authorizer,
+     mf::WlSeat& seat,
+     OutputManager* const output_manager)
+     : shell{shell},
++      session_authorizer{session_authorizer},
+       seat{seat},
+       output_manager{output_manager}
+ {
+diff --git a/src/server/frontend_xwayland/xwayland_wm_shell.h b/src/server/frontend_xwayland/xwayland_wm_shell.h
+index 0eefc02..94b5986 100644
+--- a/src/server/frontend_xwayland/xwayland_wm_shell.h
++++ b/src/server/frontend_xwayland/xwayland_wm_shell.h
+@@ -33,16 +33,19 @@ class OutputManager;
+ class WlSeat;
+ class WlSurface;
+ class XWaylandSurface;
++class SessionAuthorizer;
+ 
+ class XWaylandWMShell
+ {
+ public:
+     XWaylandWMShell(
+         std::shared_ptr<shell::Shell> const& shell,
++        std::shared_ptr<SessionAuthorizer> const& session_authorizer,
+         WlSeat& seat,
+         OutputManager* const output_manager);
+ 
+     std::shared_ptr<shell::Shell> const shell;
++    std::shared_ptr<SessionAuthorizer> const session_authorizer;
+     WlSeat& seat;
+     OutputManager* const output_manager;
+ };
+diff --git a/tests/unit-tests/frontend_xwayland/test_xwayland_client_manager.cpp b/tests/unit-tests/frontend_xwayland/test_xwayland_client_manager.cpp
+index 9b565ce..ed51db4 100644
+--- a/tests/unit-tests/frontend_xwayland/test_xwayland_client_manager.cpp
++++ b/tests/unit-tests/frontend_xwayland/test_xwayland_client_manager.cpp
+@@ -19,8 +19,8 @@
+ #include "src/server/frontend_xwayland/xwayland_client_manager.h"
+ #include "mir/test/doubles/stub_shell.h"
+ #include "mir/test/doubles/stub_session.h"
++#include "mir/test/doubles/stub_session_authorizer.h"
+ #include "mir/test/fake_shared.h"
+-
+ #include <gtest/gtest.h>
+ #include <gmock/gmock.h>
+ 
+@@ -44,6 +44,7 @@ struct MockShell : mtd::StubShell
+ struct XWaylandClientManagerTest : Test
+ {
+     NiceMock<MockShell> shell;
++    NiceMock<mtd::MockSessionAuthorizer> auth;
+     mtd::StubSession session_1;
+     mtd::StubSession session_2;
+     mtd::StubSession session_3;
+@@ -59,12 +60,12 @@ struct XWaylandClientManagerTest : Test
+ 
+ TEST_F(XWaylandClientManagerTest, can_be_created)
+ {
+-    mf::XWaylandClientManager manager{mt::fake_shared(shell)};
++    mf::XWaylandClientManager manager{mt::fake_shared(shell), mt::fake_shared(auth)};
+ }
+ 
+ TEST_F(XWaylandClientManagerTest, get_session_initially_creates_session)
+ {
+-    mf::XWaylandClientManager manager{mt::fake_shared(shell)};
++    mf::XWaylandClientManager manager{mt::fake_shared(shell), mt::fake_shared(auth)};
+ 
+     EXPECT_CALL(shell, open_session(1, _, _))
+         .Times(1)
+@@ -76,7 +77,7 @@ TEST_F(XWaylandClientManagerTest, get_session_initially_creates_session)
+ 
+ TEST_F(XWaylandClientManagerTest, repeated_get_session_with_same_pid_returns_same_session)
+ {
+-    mf::XWaylandClientManager manager{mt::fake_shared(shell)};
++    mf::XWaylandClientManager manager{mt::fake_shared(shell), mt::fake_shared(auth)};
+ 
+     EXPECT_CALL(shell, open_session(1, _, _))
+         .Times(1)
+@@ -91,7 +92,7 @@ TEST_F(XWaylandClientManagerTest, repeated_get_session_with_same_pid_returns_sam
+ 
+ TEST_F(XWaylandClientManagerTest, repeated_get_session_with_different_pids_creates_new_sessions)
+ {
+-    mf::XWaylandClientManager manager{mt::fake_shared(shell)};
++    mf::XWaylandClientManager manager{mt::fake_shared(shell), mt::fake_shared(auth)};
+ 
+     EXPECT_CALL(shell, open_session(_, _, _))
+         .Times(3)
+@@ -110,7 +111,7 @@ TEST_F(XWaylandClientManagerTest, repeated_get_session_with_different_pids_creat
+ 
+ TEST_F(XWaylandClientManagerTest, resetting_client_session_closes_session)
+ {
+-    mf::XWaylandClientManager manager{mt::fake_shared(shell)};
++    mf::XWaylandClientManager manager{mt::fake_shared(shell), mt::fake_shared(auth)};
+ 
+     EXPECT_CALL(shell, open_session(_, _, _))
+         .Times(1)
+@@ -128,7 +129,7 @@ TEST_F(XWaylandClientManagerTest, resetting_client_session_closes_session)
+ 
+ TEST_F(XWaylandClientManagerTest, reset_does_not_close_session_if_multiple_owners)
+ {
+-    mf::XWaylandClientManager manager{mt::fake_shared(shell)};
++    mf::XWaylandClientManager manager{mt::fake_shared(shell), mt::fake_shared(auth)};
+ 
+     EXPECT_CALL(shell, open_session(_, _, _))
+         .Times(1)
+@@ -145,7 +146,7 @@ TEST_F(XWaylandClientManagerTest, reset_does_not_close_session_if_multiple_owner
+ 
+ TEST_F(XWaylandClientManagerTest, session_closed_when_all_client_sessions_reset)
+ {
+-    mf::XWaylandClientManager manager{mt::fake_shared(shell)};
++    mf::XWaylandClientManager manager{mt::fake_shared(shell), mt::fake_shared(auth)};
+ 
+     EXPECT_CALL(shell, open_session(_, _, _))
+         .Times(1)
+@@ -164,7 +165,7 @@ TEST_F(XWaylandClientManagerTest, session_closed_when_all_client_sessions_reset)
+ 
+ TEST_F(XWaylandClientManagerTest, new_session_created_after_old_session_for_same_pid_closed)
+ {
+-    mf::XWaylandClientManager manager{mt::fake_shared(shell)};
++    mf::XWaylandClientManager manager{mt::fake_shared(shell), mt::fake_shared(auth)};
+     auto client_session_1 = manager.session_for_client(1);
+     client_session_1.reset();
+ 

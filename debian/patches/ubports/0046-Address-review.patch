@@ -1,0 +1,151 @@
+From: William Wold <wm@wmww.sh>
+Date: Thu, 10 Sep 2020 08:48:13 -0700
+Subject: Address review
+
+---
+ .../frontend_xwayland/xwayland_client_manager.cpp  |  2 +-
+ .../frontend_xwayland/xwayland_client_manager.h    |  5 ++--
+ src/server/frontend_xwayland/xwayland_surface.cpp  |  2 +-
+ .../test_xwayland_client_manager.cpp               | 30 +++++++++++-----------
+ 4 files changed, 19 insertions(+), 20 deletions(-)
+
+diff --git a/src/server/frontend_xwayland/xwayland_client_manager.cpp b/src/server/frontend_xwayland/xwayland_client_manager.cpp
+index 4b9f38c..2b09221 100644
+--- a/src/server/frontend_xwayland/xwayland_client_manager.cpp
++++ b/src/server/frontend_xwayland/xwayland_client_manager.cpp
+@@ -62,7 +62,7 @@ mf::XWaylandClientManager::~XWaylandClientManager()
+     }
+ }
+ 
+-auto mf::XWaylandClientManager::get_session_for_client(pid_t client_pid) -> std::shared_ptr<Session>
++auto mf::XWaylandClientManager::session_for_client(pid_t client_pid) -> std::shared_ptr<Session>
+ {
+     std::lock_guard<std::mutex> lock{mutex};
+ 
+diff --git a/src/server/frontend_xwayland/xwayland_client_manager.h b/src/server/frontend_xwayland/xwayland_client_manager.h
+index d1fbe37..f93be2e 100644
+--- a/src/server/frontend_xwayland/xwayland_client_manager.h
++++ b/src/server/frontend_xwayland/xwayland_client_manager.h
+@@ -40,12 +40,11 @@ class XWaylandClientManager
+ {
+ public:
+     /// Creates, owns and destroyes a scene::Session
+-    /// Can NOT outlive the XWaylandClientManager that created it
++    /// Should not outlive the XWaylandClientManager that created it
+     class Session
+     {
+     public:
+         Session(XWaylandClientManager* manager, pid_t client_pid);
+-        Session(Session const&) = delete;
+         ~Session();
+ 
+         auto session() const -> std::shared_ptr<scene::Session>;
+@@ -59,7 +58,7 @@ public:
+     XWaylandClientManager(std::shared_ptr<shell::Shell> const& shell);
+     ~XWaylandClientManager();
+ 
+-    auto get_session_for_client(pid_t client_pid) -> std::shared_ptr<Session>;
++    auto session_for_client(pid_t client_pid) -> std::shared_ptr<Session>;
+ 
+ private:
+     void drop_expired(pid_t client_pid);
+diff --git a/src/server/frontend_xwayland/xwayland_surface.cpp b/src/server/frontend_xwayland/xwayland_surface.cpp
+index 5cc4154..895a15a 100644
+--- a/src/server/frontend_xwayland/xwayland_surface.cpp
++++ b/src/server/frontend_xwayland/xwayland_surface.cpp
+@@ -583,7 +583,7 @@ void mf::XWaylandSurface::attach_wl_surface(WlSurface* wl_surface)
+         window, connection->_NET_WM_PID,
+         [&](uint32_t pid)
+         {
+-            local_client_session = client_manager->get_session_for_client(pid);
++            local_client_session = client_manager->session_for_client(pid);
+             session = local_client_session->session();
+         },
+         [&]()
+diff --git a/tests/unit-tests/frontend_xwayland/test_xwayland_client_manager.cpp b/tests/unit-tests/frontend_xwayland/test_xwayland_client_manager.cpp
+index 6ee847e..9b565ce 100644
+--- a/tests/unit-tests/frontend_xwayland/test_xwayland_client_manager.cpp
++++ b/tests/unit-tests/frontend_xwayland/test_xwayland_client_manager.cpp
+@@ -70,7 +70,7 @@ TEST_F(XWaylandClientManagerTest, get_session_initially_creates_session)
+         .Times(1)
+         .WillOnce(Return(mt::fake_shared(session_1)));
+ 
+-    auto const client_session_1 = manager.get_session_for_client(1);
++    auto const client_session_1 = manager.session_for_client(1);
+     EXPECT_THAT(client_session_1->session().get(), Eq(&session_1));
+ }
+ 
+@@ -82,9 +82,9 @@ TEST_F(XWaylandClientManagerTest, repeated_get_session_with_same_pid_returns_sam
+         .Times(1)
+         .WillOnce(Return(mt::fake_shared(session_1)));
+ 
+-    auto const client_session_1 = manager.get_session_for_client(1);
+-    auto const client_session_2 = manager.get_session_for_client(1);
+-    auto const client_session_3 = manager.get_session_for_client(1);
++    auto const client_session_1 = manager.session_for_client(1);
++    auto const client_session_2 = manager.session_for_client(1);
++    auto const client_session_3 = manager.session_for_client(1);
+     EXPECT_THAT(client_session_1.get(), Eq(client_session_2.get()));
+     EXPECT_THAT(client_session_1.get(), Eq(client_session_3.get()));
+ }
+@@ -99,9 +99,9 @@ TEST_F(XWaylandClientManagerTest, repeated_get_session_with_different_pids_creat
+         .WillOnce(Return(mt::fake_shared(session_2)))
+         .WillOnce(Return(mt::fake_shared(session_3)));
+ 
+-    auto const client_session_1 = manager.get_session_for_client(1);
+-    auto const client_session_2 = manager.get_session_for_client(2);
+-    auto const client_session_3 = manager.get_session_for_client(3);
++    auto const client_session_1 = manager.session_for_client(1);
++    auto const client_session_2 = manager.session_for_client(2);
++    auto const client_session_3 = manager.session_for_client(3);
+ 
+     EXPECT_THAT(client_session_1->session().get(), Eq(&session_1));
+     EXPECT_THAT(client_session_2->session().get(), Eq(&session_2));
+@@ -117,7 +117,7 @@ TEST_F(XWaylandClientManagerTest, resetting_client_session_closes_session)
+         .WillOnce(Return(mt::fake_shared(session_1)));
+     EXPECT_CALL(shell, close_session(_))
+         .Times(0);
+-    auto client_session_1 = manager.get_session_for_client(1);
++    auto client_session_1 = manager.session_for_client(1);
+     Mock::VerifyAndClearExpectations(&shell);
+ 
+     EXPECT_CALL(shell, close_session(Eq(mt::fake_shared(session_1))))
+@@ -136,8 +136,8 @@ TEST_F(XWaylandClientManagerTest, reset_does_not_close_session_if_multiple_owner
+     EXPECT_CALL(shell, close_session(Eq(mt::fake_shared(session_1))))
+         .Times(0);
+ 
+-    auto client_session_1 = manager.get_session_for_client(1);
+-    auto client_session_2 = manager.get_session_for_client(1);
++    auto client_session_1 = manager.session_for_client(1);
++    auto client_session_2 = manager.session_for_client(1);
+     client_session_1.reset();
+ 
+     Mock::VerifyAndClearExpectations(&shell);
+@@ -153,9 +153,9 @@ TEST_F(XWaylandClientManagerTest, session_closed_when_all_client_sessions_reset)
+     EXPECT_CALL(shell, close_session(Eq(mt::fake_shared(session_1))))
+         .Times(1);
+ 
+-    auto client_session_1 = manager.get_session_for_client(1);
+-    auto client_session_2 = manager.get_session_for_client(1);
+-    auto client_session_3 = manager.get_session_for_client(1);
++    auto client_session_1 = manager.session_for_client(1);
++    auto client_session_2 = manager.session_for_client(1);
++    auto client_session_3 = manager.session_for_client(1);
+ 
+     client_session_1.reset();
+     client_session_2.reset();
+@@ -165,12 +165,12 @@ TEST_F(XWaylandClientManagerTest, session_closed_when_all_client_sessions_reset)
+ TEST_F(XWaylandClientManagerTest, new_session_created_after_old_session_for_same_pid_closed)
+ {
+     mf::XWaylandClientManager manager{mt::fake_shared(shell)};
+-    auto client_session_1 = manager.get_session_for_client(1);
++    auto client_session_1 = manager.session_for_client(1);
+     client_session_1.reset();
+ 
+     EXPECT_CALL(shell, open_session(_, _, _))
+         .Times(1)
+         .WillRepeatedly(Return(mt::fake_shared(session_2)));
+-    auto const client_session_2 = manager.get_session_for_client(1);
++    auto const client_session_2 = manager.session_for_client(1);
+     EXPECT_THAT(client_session_2->session().get(), Eq(&session_2));
+ }

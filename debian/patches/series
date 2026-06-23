@@ -43,3 +43,14 @@ ubports/1006-update_package_abis-handle-having-Mir-version-in-the.patch
 1007_boost-asio-mutablebuffers.patch
 1008_boost-asio-ioservice.patch
 1009_wayland-compat.patch
+
+# UBports: Mir 2 backport - Treat each X11 client as having it's own session.
+ubports/0042-Drop-XWaylandSurface-weak_session.patch
+ubports/0043-Add-XWaylandClientManager.patch
+ubports/0044-Test-XWaylandClientManager.patch
+ubports/0045-Use-XWaylandClientManager.patch
+ubports/0046-Address-review.patch
+ubports/0047-server-frontend_xwayland-use-the-XResource-extension.patch
+ubports/0048-Add-XCBConnection-ErrorPtr.patch
+ubports/0049-src-server-frontend_xwayland-Adapt-XcbConnection-que.patch
+ubports/0050-Make-sure-to-call-connection_is_allowed-on-xwayland-.patch
