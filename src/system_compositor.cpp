@@ -71,13 +71,14 @@ bool check_blacklist(
     return true;
 }
 
-std::string wayland_socket()
+static std::string wayland_socket(std::shared_ptr<lsc::Server> const& server)
 {
     const auto xdg_runtime_dir = getenv("XDG_RUNTIME_DIR");
     const auto wayland_display = getenv("WAYLAND_DISPLAY");
+    const auto mir_name = server->wayland_display();
 
     std::string xdg_runtime_dir_str;
-    std::string wayland_display_str;
+    std::string wayland_display_str = "wayland-0";
 
     if (xdg_runtime_dir)
     {
@@ -89,24 +90,16 @@ std::string wayland_socket()
         return "";
     }
 
-    if (wayland_display)
+    if (mir_name.is_set() && !mir_name.value().empty())
+    {
+        wayland_display_str = mir_name;
+    }
+    else if (wayland_display)
     {
         wayland_display_str = std::string(wayland_display);
     }
-    else
-    {
-        std::cerr << "WAYLAND_DISPLAY not exported." << std::endl;
-        return "";
-    }
 
-    const auto socket_path = xdg_runtime_dir_str + "/" + wayland_display_str;
-    return socket_path;
-}
-
-bool has_wayland_socket()
-{
-    const auto socket = wayland_socket();
-    return (access(socket.c_str(), F_OK) == 0);
+    return xdg_runtime_dir_str + "/" + wayland_display_str;
 }
 
 }
@@ -146,13 +139,22 @@ void lsc::SystemCompositor::run()
 
             // Make socket world-writable, since users need to talk to us.  No worries
             // about race condition, since we are adding permissions, not restricting
-            // them.
-            if (server->public_socket() && chmod(server->get_socket_file().c_str(), 0777) == -1)
-                std::cerr << "Unable to chmod socket file " << server->get_socket_file() << ": " << strerror(errno) << std::endl;
+            // them. Do the same for the nested Wayland socket, "/run/wayland-syscomp".
+            if (server->public_socket())
+            {
+                auto const mir_socket = server->get_socket_file();
+                auto const wl_socket = wayland_socket(server);
 
-            // Do the same for the nested Wayland socket, "/run/wayland-syscomp".
-            if (has_wayland_socket() && chmod(wayland_socket().c_str(), 0777) == -1)
-                std::cerr << "Unable to chmod socket file " << wayland_socket() << ":" << strerror(errno) << std::endl;
+                if (chmod(mir_socket.c_str(), 0777) == -1)
+                {
+                    std::cerr << "Unable to chmod socket file " << mir_socket << ": " << strerror(errno) << std::endl;
+                }
+
+                if (chmod(wl_socket.c_str(), 0777) == -1)
+                {
+                    std::cerr << "Unable to chmod socket file " << wl_socket << ":" << strerror(errno) << std::endl;
+                }
+            }
 
             dm_connection->start();
             screen = server->the_screen();
