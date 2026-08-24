@@ -29,7 +29,6 @@ target_link_libraries(qpa-mirserver PRIVATE
     Qt::EventDispatcherSupportPrivate
     Qt::FontDatabaseSupportPrivate
     Qt::ServiceSupportPrivate
-    Qt::ThemeSupportPrivate
 )
 
 if(NOT WITH_MIR2)

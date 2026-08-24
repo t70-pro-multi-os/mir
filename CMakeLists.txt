@@ -20,7 +20,6 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS
     EventDispatcherSupport
     FontDatabaseSupport
     ServiceSupport
-    ThemeSupport
 )
 
 if(WITH_MIR2)
