@@ -24,6 +24,10 @@
 #include <QMutex>
 #include <QRectF>
 #include <QTimer>
+#include <QTouchEvent>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEventPoint>
+#endif
 
 // Lomiri Shell API
 #include <lomiri/shell/application/MirSurfaceItemInterface.h>
@@ -73,11 +77,19 @@ public:
     // own API
 
     // to allow easy touch event injection from tests
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    bool processTouchEvent(int eventType,
+            ulong timestamp,
+            Qt::KeyboardModifiers modifiers,
+            const QList<QEventPoint> &touchPoints,
+            QEventPoint::States touchPointStates);
+#else
     bool processTouchEvent(int eventType,
             ulong timestamp,
             Qt::KeyboardModifiers modifiers,
             const QList<QTouchEvent::TouchPoint> &touchPoints,
             Qt::TouchPointStates touchPointStates);
+#endif
 
     struct TexturePlacement { QRectF targetRect; QRectF subSourceRect; };
     // Maps one renderable extent (surface units, relative to the surface top-left)
@@ -125,15 +137,29 @@ private Q_SLOTS:
     void onWindowChanged(QQuickWindow *window);
 
 private:
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    bool hasTouchInsideInputRegion(const QList<QEventPoint> &touchPoints);
+#else
     bool hasTouchInsideInputRegion(const QList<QTouchEvent::TouchPoint> &touchPoints);
+#endif
 
     QString appId() const;
     void endCurrentTouchSequence(ulong timestamp);
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    void validateAndDeliverTouchEvent(int eventType,
+            ulong timestamp,
+            Qt::KeyboardModifiers modifiers,
+            const QList<QEventPoint> &touchPoints,
+            QEventPoint::States touchPointStates);
+#else
     void validateAndDeliverTouchEvent(int eventType,
             ulong timestamp,
             Qt::KeyboardModifiers modifiers,
             const QList<QTouchEvent::TouchPoint> &touchPoints,
             Qt::TouchPointStates touchPointStates);
+#endif
 
     void setSurfaceLocked(lomiri::shell::application::MirSurfaceInterface *lomiriShellSurface);
 
@@ -155,8 +181,13 @@ private:
             type = qtEvent.type();
             timestamp = qtEvent.timestamp();
             modifiers = qtEvent.modifiers();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            touchPoints = qtEvent.points();
+            touchPointStates = qtEvent.touchPointStates();
+#else
             touchPoints = qtEvent.touchPoints();
             touchPointStates = qtEvent.touchPointStates();
+#endif
             return *this;
         }
 
@@ -165,8 +196,16 @@ private:
         int type;
         ulong timestamp;
         Qt::KeyboardModifiers modifiers;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        QList<QEventPoint> touchPoints;
+#else
         QList<QTouchEvent::TouchPoint> touchPoints;
+#endif
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        QEventPoint::States touchPointStates;
+#else
         Qt::TouchPointStates touchPointStates;
+#endif
     } *m_lastTouchEvent;
 
     std::optional<unsigned int> m_lastFrameNumberRendered;

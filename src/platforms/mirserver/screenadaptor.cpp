@@ -165,7 +165,7 @@ void ScreenAdaptor::updateScreenModes()
 
     qDeleteAll(m_modes);
     m_modes.clear();
-    Q_FOREACH(auto mode, platformScreen->availableModes()) {
+    for (auto mode : platformScreen->availableModes()) {
         auto newMode(new qtmir::ScreenMode(mode.first, mode.second));
         QQmlEngine::setObjectOwnership(newMode, QQmlEngine::CppOwnership);
         m_modes.append(newMode);

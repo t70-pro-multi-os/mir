@@ -69,7 +69,7 @@ void NativeInterface::setWindowProperty(QPlatformWindow */*window*/, const QStri
                 << name << "," << value << ") - value is not a QRect";
        }
     } else if (name.endsWith(QStringLiteral("WindowMargins"))) {
-        if (value.canConvert(QMetaType::QRect)) {
+        if (value.canConvert<QRect>()) {
             QRect rect = value.toRect();
             QMargins margin(rect.x(), rect.y(), rect.width(), rect.height());
             if (name == QStringLiteral("normalWindowMargins")) {

@@ -38,7 +38,7 @@ ScreenAdaptorModel::ScreenAdaptorModel(QObject *parent)
     connect(qGuiApp, &QGuiApplication::screenRemoved, this, &ScreenAdaptorModel::onScreenRemoved);
     connect(qGuiApp, &QGuiApplication::focusWindowChanged, this, &ScreenAdaptorModel::activeScreenChanged);
 
-    Q_FOREACH(QScreen* screen, QGuiApplication::screens()) {
+    for (QScreen* screen : QGuiApplication::screens()) {
         m_screenList.push_back(new ScreenAdaptor(screen));
     }
     DEBUG_MSG << "(" << m_screenList << ")";
@@ -60,7 +60,7 @@ qtmir::Screen *ScreenAdaptorModel::activeScreen() const
     QWindow* window = qGuiApp->focusWindow();
     if (!window || !window->screen()) return nullptr;
 
-    Q_FOREACH(auto screen, m_screenList) {
+    for (auto screen : m_screenList) {
         if (screen && screen->qscreen() == window->screen()) return screen;
     }
     return nullptr;
@@ -68,7 +68,7 @@ qtmir::Screen *ScreenAdaptorModel::activeScreen() const
 
 void ScreenAdaptorModel::onScreenAdded(QScreen *qscreen)
 {
-    Q_FOREACH(auto screen, m_screenList) {
+    for (auto screen : m_screenList) {
         auto adaptor = qobject_cast<ScreenAdaptor*>(screen);
         if (adaptor && adaptor->qscreen() == qscreen) return;
     }

@@ -25,8 +25,14 @@
 #include <qpa/qplatformintegration.h>
 #include <qpa/qwindowsysteminterface_p.h>
 #include <QGuiApplication>
-#include <QTextCodec>
 #include <QDebug>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QPointingDevice>
+#include <QEventPoint>
+#else
+#include <QTouchDevice>
+#include <QTextCodec>
+#endif
 
 #include <xkbcommon/xkbcommon.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
@@ -354,17 +360,27 @@ static const uint32_t KeyTable[] = {
 static uint32_t translateKeysym(uint32_t sym, const QString &text) {
     int code = 0;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    // Return uppercase Qt key for ASCII syms (a -> Qt::Key_A)
+    if (sym < 128) {
+        code = isprint((int)sym) ? toupper((int)sym) : 0;
+    }
+#else
+    // On Qt5 with Latin-1 locale, handle ASCII and additional keys
     QTextCodec *systemCodec = QTextCodec::codecForLocale();
     if (sym < 128 || (sym < 256 && systemCodec->mibEnum() == 4)) {
-        // upper-case key, if known
         code = isprint((int)sym) ? toupper((int)sym) : 0;
-    } else if (sym >= XKB_KEY_F1 && sym <= XKB_KEY_F35) {
+    }
+#endif
+    else if (sym >= XKB_KEY_F1 && sym <= XKB_KEY_F35) {
         return Qt::Key_F1 + (int(sym) - XKB_KEY_F1);
     } else if (text.length() == 1 && text.unicode()->unicode() > 0x1f
                && text.unicode()->unicode() != 0x7f
                && !(sym >= XKB_KEY_dead_grave && sym <= XKB_KEY_dead_currency)) {
+        // Any other unicode characters not handled before
         code = text.unicode()->toUpper().unicode();
     } else {
+        // Lookup table for special keys
         for (int i = 0; KeyTable[i]; i += 2)
             if (sym == KeyTable[i])
                 code = KeyTable[i + 1];
@@ -400,7 +416,7 @@ public:
             return windowList.first();
         }
 
-        Q_FOREACH (QWindow *window, windowList) {
+        for (QWindow *window : windowList) {
             if (window->geometry().contains(point)) {
                 return window;
             }
@@ -408,10 +424,17 @@ public:
         return nullptr;
     }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    void registerTouchDevice(const QPointingDevice *device) override
+    {
+        QWindowSystemInterface::registerInputDevice(device);
+    }
+#else
     void registerTouchDevice(QTouchDevice *device) override
     {
         QWindowSystemInterface::registerTouchDevice(device);
     }
+#endif
 
     void handleExtendedKeyEvent(QWindow *window, ulong timestamp, QEvent::Type type, int key,
                 Qt::KeyboardModifiers modifiers,
@@ -424,11 +447,19 @@ public:
                 nativeScanCode, nativeVirtualKey, nativeModifiers, text, autorep, count);
     }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    void handleTouchEvent(QWindow *window, ulong timestamp, const QPointingDevice *device,
+            const QList<struct QWindowSystemInterface::TouchPoint> &points, Qt::KeyboardModifiers mods) override
+    {
+        QWindowSystemInterface::handleTouchEvent<QWindowSystemInterface::AsynchronousDelivery>(window, timestamp, device, points, mods);
+    }
+#else
     void handleTouchEvent(QWindow *window, ulong timestamp, QTouchDevice *device,
             const QList<struct QWindowSystemInterface::TouchPoint> &points, Qt::KeyboardModifiers mods) override
     {
         QWindowSystemInterface::handleTouchEvent<QWindowSystemInterface::AsynchronousDelivery>(window, timestamp, device, points, mods);
     }
+#endif
 };
 
 } // anonymous namespace
@@ -441,15 +472,23 @@ QtEventFeeder::QtEventFeeder()
 QtEventFeeder::QtEventFeeder(QtEventFeeder::QtWindowSystemInterface *windowSystem)
     : mQtWindowSystem(windowSystem)
 {
-    // Initialize touch device. Hardcoded just like in qtubuntu
-    // TODO: Create them from info gathered from Mir and store things like device id and source
-    //       in a QTouchDevice-derived class created by us. So that we can properly assemble back
-    //       MirEvents our of QTouchEvents to give to mir::scene::Surface::consume.
-    mTouchDevice = new QTouchDevice();  // Qt takes ownership of mTouchDevice with registerTouchDevice
+    // Initialize touch device. Hardcoded just like in qtubuntu.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    mTouchDevice = new QPointingDevice(
+        QStringLiteral("qtmir-touch"), 1,
+        QInputDevice::DeviceType::TouchScreen,
+        QPointingDevice::PointerType::Finger,
+        QPointingDevice::Capability::Position | QPointingDevice::Capability::Area |
+        QPointingDevice::Capability::Pressure | QPointingDevice::Capability::NormalizedPosition,
+        10 /*maxPoints*/, 0 /*buttonCount*/,
+        QString() /*seatName*/, QPointingDeviceUniqueId(), this);
+#else
+    mTouchDevice = new QTouchDevice();
     mTouchDevice->setType(QTouchDevice::TouchScreen);
     mTouchDevice->setCapabilities(
             QTouchDevice::Position | QTouchDevice::Area | QTouchDevice::Pressure |
             QTouchDevice::NormalizedPosition);
+#endif
     mQtWindowSystem->registerTouchDevice(mTouchDevice);
 }
 
@@ -688,13 +727,25 @@ void QtEventFeeder::dispatchTouch(const MirTouchEvent *tev)
             switch (mir_touch_event_action(tev, i))
             {
             case mir_touch_action_up:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+                touchPoint.state = QEventPoint::State::Released;
+#else
                 touchPoint.state = Qt::TouchPointReleased;
+#endif
                 break;
             case mir_touch_action_down:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+                touchPoint.state = QEventPoint::State::Pressed;
+#else
                 touchPoint.state = Qt::TouchPointPressed;
+#endif
                 break;
             case mir_touch_action_change:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+                touchPoint.state = QEventPoint::State::Updated;
+#else
                 touchPoint.state = Qt::TouchPointMoved;
+#endif
                 break;
             default:
                 break;
@@ -735,10 +786,12 @@ bool QtEventFeeder::event(QEvent *e)
     case QEvent::MouseButtonRelease:
     {
         QMouseEvent* me = static_cast<QMouseEvent*>(e);
-#if QT_VERSION >= QT_VERSION_CHECK(5, 11, 0)
-        QWindowSystemInterface::handleMouseEvent(nullptr, me->timestamp(), me->localPos(), me->globalPos(), me->buttons(), Qt::NoButton, QEvent::None, me->modifiers());
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        QWindowSystemInterface::handleMouseEvent(nullptr, me->timestamp(), me->position(), me->globalPosition(),
+                me->buttons(), Qt::NoButton, QEvent::None, me->modifiers());
 #else
-        QWindowSystemInterface::handleMouseEvent(nullptr, me->timestamp(), me->localPos(), me->globalPos(), me->buttons(), me->modifiers());
+        QWindowSystemInterface::handleMouseEvent(nullptr, me->timestamp(), me->localPos(), me->globalPos(),
+                me->buttons(), Qt::NoButton, QEvent::None, me->modifiers());
 #endif
         return true;
     } break;
@@ -784,7 +837,12 @@ void QtEventFeeder::validateTouches(QWindow *window, ulong timestamp,
     // update mActiveTouches
     for (int i = 0; i < touchPoints.count(); ++i) {
         auto &touchPoint = touchPoints.at(i);
-        if (touchPoint.state == Qt::TouchPointReleased) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        const bool released = (touchPoint.state == QEventPoint::State::Released);
+#else
+        const bool released = (touchPoint.state == Qt::TouchPointReleased);
+#endif
+        if (released) {
             mActiveTouches.remove(touchPoint.id);
         } else {
             mActiveTouches[touchPoint.id] = touchPoint;
@@ -799,9 +857,17 @@ void QtEventFeeder::sendActiveTouchRelease(QWindow *window, ulong timestamp, int
     for (int i = 0; i < touchPoints.count(); ++i) {
         QWindowSystemInterface::TouchPoint &touchPoint = touchPoints[i];
         if (touchPoint.id == id) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            touchPoint.state = QEventPoint::State::Released;
+#else
             touchPoint.state = Qt::TouchPointReleased;
+#endif
         } else {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            touchPoint.state = QEventPoint::State::Stationary;
+#else
             touchPoint.state = Qt::TouchPointStationary;
+#endif
         }
     }
 
@@ -813,32 +879,43 @@ bool QtEventFeeder::validateTouch(QWindowSystemInterface::TouchPoint &touchPoint
 {
     bool ok = true;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#define TOUCH_STATE_PRESSED    QEventPoint::State::Pressed
+#define TOUCH_STATE_MOVED      QEventPoint::State::Updated
+#define TOUCH_STATE_STATIONARY QEventPoint::State::Stationary
+#define TOUCH_STATE_RELEASED   QEventPoint::State::Released
+#else
+#define TOUCH_STATE_PRESSED    Qt::TouchPointPressed
+#define TOUCH_STATE_MOVED      Qt::TouchPointMoved
+#define TOUCH_STATE_STATIONARY Qt::TouchPointStationary
+#define TOUCH_STATE_RELEASED   Qt::TouchPointReleased
+#endif
     switch (touchPoint.state) {
-    case Qt::TouchPointPressed:
+    case TOUCH_STATE_PRESSED:
         if (mActiveTouches.contains(touchPoint.id)) {
             qCWarning(QTMIR_MIR_INPUT)
                 << "Would press an already existing touch (id =" << touchPoint.id
                 << "). Making it move instead.";
-            touchPoint.state = Qt::TouchPointMoved;
+            touchPoint.state = TOUCH_STATE_MOVED;
         }
         break;
-    case Qt::TouchPointMoved:
+    case TOUCH_STATE_MOVED:
         if (!mActiveTouches.contains(touchPoint.id)) {
             qCWarning(QTMIR_MIR_INPUT)
                 << "Would move a touch that wasn't pressed before (id =" << touchPoint.id
                 << "). Making it press instead.";
-            touchPoint.state = Qt::TouchPointPressed;
+            touchPoint.state = TOUCH_STATE_PRESSED;
         }
         break;
-    case Qt::TouchPointStationary:
+    case TOUCH_STATE_STATIONARY:
         if (!mActiveTouches.contains(touchPoint.id)) {
             qCWarning(QTMIR_MIR_INPUT)
                 << "There's an stationary touch that wasn't pressed before (id =" << touchPoint.id
                 << "). Making it press instead.";
-            touchPoint.state = Qt::TouchPointPressed;
+            touchPoint.state = TOUCH_STATE_PRESSED;
         }
         break;
-    case Qt::TouchPointReleased:
+    case TOUCH_STATE_RELEASED:
         if (!mActiveTouches.contains(touchPoint.id)) {
             qCWarning(QTMIR_MIR_INPUT)
                 << "Would release a touch that wasn't pressed before (id =" << touchPoint.id
@@ -849,6 +926,10 @@ bool QtEventFeeder::validateTouch(QWindowSystemInterface::TouchPoint &touchPoint
     default:
         qFatal("QtEventFeeder: invalid touch state");
     }
+#undef TOUCH_STATE_PRESSED
+#undef TOUCH_STATE_MOVED
+#undef TOUCH_STATE_STATIONARY
+#undef TOUCH_STATE_RELEASED
 
     return ok;
 }

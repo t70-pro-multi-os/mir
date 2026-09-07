@@ -24,7 +24,10 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 #include <QTouchEvent>
-#include <QVector>
+#include <QList>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEventPoint>
+#endif
 
 namespace qtmir {
 
@@ -59,7 +62,11 @@ public:
     mir::EventUPtr makeMirEvent(QWheelEvent *qtEvent);
     mir::EventUPtr makeMirEvent(QKeyEvent *qtEvent);
     mir::EventUPtr makeMirEvent(Qt::KeyboardModifiers qmods,
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+                                const QList<QEventPoint> &qtTouchPoints,
+#else
                                 const QList<QTouchEvent::TouchPoint> &qtTouchPoints,
+#endif
                                 Qt::TouchPointStates /* qtTouchPointStates */,
                                 ulong qtTimestamp);
 

@@ -282,10 +282,17 @@ bool MirBufferSGTexture::hasBuffer() const
     return m_mirBuffer->hasBuffer();
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+qint64 MirBufferSGTexture::comparisonKey() const
+{
+    return static_cast<qint64>(m_mirBuffer->textureId());
+}
+#else
 int MirBufferSGTexture::textureId() const
 {
     return m_mirBuffer->textureId();
 }
+#endif
 
 QSize MirBufferSGTexture::textureSize() const
 {
@@ -304,11 +311,13 @@ bool MirBufferSGTexture::hasAlphaChannel() const
     return m_mirBuffer->hasAlphaChannel();
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 void MirBufferSGTexture::bind()
 {
     m_mirBuffer->bind();
     updateBindOptions(true/* force */);
 }
+#endif
 
 #else
 
@@ -372,10 +381,17 @@ std::shared_ptr<mir::graphics::Buffer> MirBufferSGTexture::buffer() const
     return m_mirBuffer;
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+qint64 MirBufferSGTexture::comparisonKey() const
+{
+    return static_cast<qint64>(m_mirTexture->tex_id());
+}
+#else
 int MirBufferSGTexture::textureId() const
 {
     return m_mirTexture->tex_id();
 }
+#endif
 
 QSize MirBufferSGTexture::textureSize() const
 {
@@ -406,10 +422,12 @@ bool MirBufferSGTexture::hasAlphaChannel() const
     return false;
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 void MirBufferSGTexture::bind()
 {
     m_mirTexture->bind();
     updateBindOptions(true/* force */);
 }
+#endif
 
 #endif

@@ -59,13 +59,15 @@ public:
     virtual void freeBuffer();
     virtual bool hasBuffer() const;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    qint64 comparisonKey() const override;
+#else
     int textureId() const override;
+    void bind() override;
+#endif
     QSize textureSize() const override;
     bool hasAlphaChannel() const override;
     bool hasMipmaps() const override { return false; }
-
-    void bind() override;
-
     void setTextureSize(const QSize& size);
 
 private:

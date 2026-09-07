@@ -18,9 +18,15 @@
 
 #include <QtGlobal>
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <private/qgenericunixfontdatabase_p.h>
+#include <private/qgenericunixeventdispatcher_p.h>
+#include <private/qgenericunixtheme_p.h>
+#else
 #include <QtFontDatabaseSupport/private/qgenericunixfontdatabase_p.h>
 #include <QtEventDispatcherSupport/private/qgenericunixeventdispatcher_p.h>
 #include <QtServiceSupport/private/qgenericunixservices_p.h>
+#endif
 
 #include <qpa/qplatformwindow.h>
 #include <qpa/qplatformaccessibility.h>
@@ -128,22 +134,12 @@ QAbstractEventDispatcher *MirServerIntegration::createEventDispatcher() const
 
 void MirServerIntegration::handleScreenAdded(QPlatformScreen *screen)
 {
-    // TODO: remove this after we no longer support Qt < 5.13
-    #if QT_VERSION < QT_VERSION_CHECK(5, 13, 0)
-            this->screenAdded(screen);
-    #else
-            QWindowSystemInterface::handleScreenAdded(screen);
-    #endif
+    QWindowSystemInterface::handleScreenAdded(screen);
 }
 
 void MirServerIntegration::handleScreenRemoved(QPlatformScreen *screen)
 {
-    // TODO: remove this after we no longer support Qt < 5.13
-    #if QT_VERSION < QT_VERSION_CHECK(5, 13, 0)
-            this->destroyScreen(screen);
-    #else
-            QWindowSystemInterface::handleScreenRemoved(screen);
-    #endif
+    QWindowSystemInterface::handleScreenRemoved(screen);
 }
 
 void MirServerIntegration::initialize()
@@ -167,7 +163,7 @@ void MirServerIntegration::initialize()
         handleScreenRemoved(screen);
     });
 
-    Q_FOREACH(auto screen, screens->screens()) {
+    for (auto screen : screens->screens()) {
         handleScreenAdded(screen);
     }
 }
@@ -212,7 +208,7 @@ QPlatformClipboard *MirServerIntegration::clipboard() const
 QPlatformOffscreenSurface *MirServerIntegration::createPlatformOffscreenSurface(
         QOffscreenSurface *surface) const
 {
-    return new OffscreenSurface(surface);
+    return new ::OffscreenSurface(surface);
 }
 
 Qt::WindowState MirServerIntegration::defaultWindowState(Qt::WindowFlags) const

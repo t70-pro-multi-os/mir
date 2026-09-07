@@ -106,12 +106,20 @@ EventBuilder::~EventBuilder()
 mir::EventUPtr EventBuilder::reconstructMirEvent(QMouseEvent *qtEvent)
 {
     auto buttons = getMirButtonsFromQt(qtEvent->buttons());
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    return makeMirEvent(qtEvent, (int)qtEvent->position().x(), (int)qtEvent->position().y(), buttons);
+#else
     return makeMirEvent(qtEvent, qtEvent->x(), qtEvent->y(), buttons);
+#endif
 }
 
 mir::EventUPtr EventBuilder::reconstructMirEvent(QHoverEvent *qtEvent)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    return makeMirEvent(qtEvent, (int)qtEvent->position().x(), (int)qtEvent->position().y(), 0 /*buttons*/);
+#else
     return makeMirEvent(qtEvent, qtEvent->pos().x(), qtEvent->pos().y(), 0 /*buttons*/);
+#endif
 }
 
 mir::EventUPtr EventBuilder::makeMirEvent(QInputEvent *qtEvent, int x, int y, MirPointerButtons buttons)
@@ -236,7 +244,11 @@ mir::EventUPtr EventBuilder::makeMirEvent(QKeyEvent *qtEvent)
 }
 
 mir::EventUPtr EventBuilder::makeMirEvent(Qt::KeyboardModifiers qmods,
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+                            const QList<QEventPoint> &qtTouchPoints,
+#else
                             const QList<QTouchEvent::TouchPoint> &qtTouchPoints,
+#endif
                             Qt::TouchPointStates /* qtTouchPointStates */,
                             ulong qtTimestamp)
 {
@@ -271,21 +283,28 @@ mir::EventUPtr EventBuilder::makeMirEvent(Qt::KeyboardModifiers qmods,
         auto id = touchPoint.id();
 
         MirTouchAction action = mir_touch_action_change;
-        if (touchPoint.state() == Qt::TouchPointReleased)
-        {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        if (touchPoint.state() == QEventPoint::State::Released)
             action = mir_touch_action_up;
-        }
-        if (touchPoint.state() == Qt::TouchPointPressed)
-        {
+        if (touchPoint.state() == QEventPoint::State::Pressed)
             action = mir_touch_action_down;
-        }
+
+        MirTouchTooltype tooltype = mir_touch_tooltype_finger;
+        const QPointF pos = touchPoint.position();
+#else
+        if (touchPoint.state() == Qt::TouchPointReleased)
+            action = mir_touch_action_up;
+        if (touchPoint.state() == Qt::TouchPointPressed)
+            action = mir_touch_action_down;
 
         MirTouchTooltype tooltype = mir_touch_tooltype_finger;
         if (touchPoint.flags() & QTouchEvent::TouchPoint::Pen)
             tooltype = mir_touch_tooltype_stylus;
+        const QPointF pos = touchPoint.pos();
+#endif
 
         add_touch(*ev, id, action, tooltype,
-                  touchPoint.pos().x(), touchPoint.pos().y(),
+                  pos.x(), pos.y(),
                   touchPoint.pressure(),
                   touchPoint.ellipseDiameters().width(),
                   touchPoint.ellipseDiameters().height(),

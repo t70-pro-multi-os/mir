@@ -148,7 +148,7 @@ QSet<pid_t> DBusFocusInfo::fetchAssociatedPids(pid_t pid)
 
 SessionInterface* DBusFocusInfo::findSessionWithPid(const QSet<pid_t> &pidSet)
 {
-    Q_FOREACH (Application* application, m_applications) {
+    for (Application* application : m_applications) {
         QVector<SessionInterface*> sessions = application->sessions();
         for (auto session : sessions) {
             if (pidSet.contains(session->pid())) {

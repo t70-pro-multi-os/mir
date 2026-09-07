@@ -1,4 +1,4 @@
-add_library(qtmir-test-framework-static STATIC
+add_library(qtmir-test-framework-static OBJECT
     fake_application_info.cpp
     fake_mirsurface.cpp
     fake_session.cpp

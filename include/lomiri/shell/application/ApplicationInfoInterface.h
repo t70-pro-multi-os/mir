@@ -23,7 +23,7 @@
 #include <QSize>
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-Q_MOC_INCLUDE("MirSurfaceListInterface.h")
+Q_MOC_INCLUDE(<lomiri/shell/application/MirSurfaceListInterface.h>)
 #endif
 
 namespace lomiri

@@ -41,7 +41,7 @@ qtmir::ScreenConfigurationList ScreensController::configuration()
 {
     qtmir::ScreenConfigurationList list;
 
-    Q_FOREACH(auto screen, m_screensModel->screens()) {
+    for (auto screen : m_screensModel->screens()) {
         list.append(
             qtmir::ScreenConfiguration {
                         true,
@@ -64,7 +64,7 @@ bool ScreensController::setConfiguration(const qtmir::ScreenConfigurationList &n
 
     auto displayConfiguration = m_display->configuration();
 
-    Q_FOREACH (const auto &config, newConfig) {
+    for (const auto &config : newConfig) {
         displayConfiguration->for_each_output(
             [&config](mg::UserDisplayConfigurationOutput &outputConfig)
             {

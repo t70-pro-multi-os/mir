@@ -157,7 +157,7 @@ void ScreensModel::updateInternal()
                         newScreenList.append(newScreen);
 
                         // if Window on this Screen, arrange to move it to the new Screen
-                        Q_FOREACH (ScreenPlatformWindow* window, screen->windows()) {
+                        for (ScreenPlatformWindow* window : screen->windows()) {
                             windowMoveList.insert(window, newScreen);
                         }
                         m_screenList.append(newScreen);
@@ -173,7 +173,7 @@ void ScreensModel::updateInternal()
                 }
 
                 if (!output.used) {
-                    Q_FOREACH (ScreenPlatformWindow* window, screen->windows()) {
+                    for (ScreenPlatformWindow* window : screen->windows()) {
                         if (window->window() && window->isExposed()) {
                             window->window()->hide();
                         }
@@ -202,7 +202,7 @@ void ScreensModel::updateInternal()
                          sink.view_area().size.width.as_int(),
                          sink.view_area().size.height.as_int());
 
-            Q_FOREACH (auto screen, m_screenList) {
+            for (auto screen : m_screenList) {
                 if (dbGeom == screen->geometry()) {
                     // Find suitable glProvider
                     std::pair<mg::probe::Result, std::shared_ptr<mg::GLRenderingProvider>> best_provider = std::make_pair(mg::probe::unsupported, nullptr);
@@ -241,7 +241,7 @@ void ScreensModel::updateInternal()
                          buffer.view_area().size.width.as_int(),
                          buffer.view_area().size.height.as_int());
 
-            Q_FOREACH (auto screen, m_screenList) {
+            for (auto screen : m_screenList) {
                 if (dbGeom == screen->geometry()) {
                     screen->setMirDisplayBuffer(&buffer, &group);
                     break;
@@ -252,7 +252,7 @@ void ScreensModel::updateInternal()
 #endif
 
     // Announce new Screens to Qt
-    Q_FOREACH (auto screen, newScreenList) {
+    for (auto screen : newScreenList) {
         Q_EMIT screenAdded(screen);
     }
 
@@ -265,11 +265,11 @@ void ScreensModel::updateInternal()
     }
 
     // Delete any old & unused Screens
-    Q_FOREACH (auto screen, oldScreenList) {
+    for (auto screen : oldScreenList) {
         DEBUG_MSG << "() - removed Screen with id " << screen->displayId().output_id.as_value()
                                << " and geometry " << screen->geometry();
 
-        Q_FOREACH (ScreenPlatformWindow* window, screen->windows()) {
+        for (ScreenPlatformWindow* window : screen->windows()) {
             if (window->window() && window->isExposed()) {
                 window->window()->hide();
             }
@@ -286,7 +286,7 @@ void ScreensModel::updateInternal()
     }
 
     qCDebug(QTMIR_SCREENS) << "=======================================";
-    Q_FOREACH (auto screen, m_screenList) {
+    for (auto screen : m_screenList) {
         qCDebug(QTMIR_SCREENS) << screen << "- id:" << screen->displayId().output_id.as_value()
                                << "geometry:" << screen->geometry()
                                << "window:" << (void*) screen->primaryWindow()
@@ -324,11 +324,11 @@ bool ScreensModel::canUpdateExistingScreen(const PlatformScreen *screen, const m
  */
 void ScreensModel::startRenderer()
 {
-    Q_FOREACH (const auto screen, m_screenList) {
+    for (const auto screen : m_screenList) {
         // Only set windows exposed on displays which are used and turned on, as the GL context Mir provided
         // is invalid in that situation
         if (screen->used() && screen->powerMode() == mir_power_mode_on) {
-            Q_FOREACH (ScreenPlatformWindow* window, screen->windows()) {
+            for (ScreenPlatformWindow* window : screen->windows()) {
                 window->setExposed(true);
             }
         }
@@ -342,9 +342,9 @@ void ScreensModel::startRenderer()
  */
 void ScreensModel::haltRenderer()
 {
-    Q_FOREACH (const auto screen, m_screenList) {
+    for (const auto screen : m_screenList) {
 
-        Q_FOREACH (ScreenPlatformWindow* window, screen->windows()) {
+        for (ScreenPlatformWindow* window : screen->windows()) {
             window->setExposed(false);
         }
     }
@@ -357,7 +357,7 @@ PlatformScreen* ScreensModel::createScreen(const mg::DisplayConfigurationOutput 
 
 PlatformScreen* ScreensModel::findScreenWithId(const QList<PlatformScreen *> &list, const mg::DisplayConfigurationOutputId id)
 {
-    Q_FOREACH (auto screen, list) {
+    for (auto screen : list) {
         if (screen->displayId().output_id == id) {
             return screen;
         }

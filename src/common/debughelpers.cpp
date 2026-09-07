@@ -23,21 +23,29 @@
 #include <lomiri/shell/application/ApplicationInfoInterface.h>
 #include <lomiri/shell/application/Mir.h>
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+const char *touchPointStateToString(QEventPoint::State state)
+{
+    switch (state) {
+    case QEventPoint::State::Pressed:    return "pressed";
+    case QEventPoint::State::Updated:    return "moved";
+    case QEventPoint::State::Stationary: return "stationary";
+    case QEventPoint::State::Released:   return "released";
+    default:                             return "UNKNOWN!";
+    }
+}
+#else
 const char *touchPointStateToString(Qt::TouchPointState state)
 {
     switch (state) {
-    case Qt::TouchPointPressed:
-        return "pressed";
-    case Qt::TouchPointMoved:
-        return "moved";
-    case Qt::TouchPointStationary:
-        return "stationary";
-    case Qt::TouchPointReleased:
-        return "released";
-    default:
-        return "UNKNOWN!";
+    case Qt::TouchPointPressed:    return "pressed";
+    case Qt::TouchPointMoved:      return "moved";
+    case Qt::TouchPointStationary: return "stationary";
+    case Qt::TouchPointReleased:   return "released";
+    default:                       return "UNKNOWN!";
     }
 }
+#endif
 
 QString touchEventToString(const QTouchEvent *ev)
 {
@@ -60,8 +68,20 @@ QString touchEventToString(const QTouchEvent *ev)
         message.append("TouchUNKNOWN ");
     }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    for (const QEventPoint &touchPoint : ev->points()) {
+        message.append(
+            QStringLiteral("(id:%1, state:%2, scenePos:(%3,%4), pos:(%5,%6)) ")
+                .arg(touchPoint.id())
+                .arg(touchPointStateToString(touchPoint.state()))
+                .arg(touchPoint.scenePosition().x())
+                .arg(touchPoint.scenePosition().y())
+                .arg(touchPoint.position().x())
+                .arg(touchPoint.position().y())
+            );
+    }
+#else
     for (int i=0; i < ev->touchPoints().size(); ++i) {
-
         const QTouchEvent::TouchPoint& touchPoint = ev->touchPoints().at(i);
         message.append(
             QStringLiteral("(id:%1, state:%2, scenePos:(%3,%4), pos:(%5,%6)) ")
@@ -73,6 +93,7 @@ QString touchEventToString(const QTouchEvent *ev)
                 .arg(touchPoint.pos().y())
             );
     }
+#endif
 
     return message;
 }

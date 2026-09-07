@@ -24,7 +24,11 @@
 
 #include <memory>
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+class QPointingDevice;
+#else
 class QTouchDevice;
+#endif
 
 /*
   Fills Qt's event loop with input events from Mir
@@ -40,16 +44,26 @@ public:
         virtual ~QtWindowSystemInterface() {}
         virtual QWindow* getWindowForPoint(const QPoint &point) = 0;
         virtual QWindow* focusedWindow() = 0;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        virtual void registerTouchDevice(const QPointingDevice *device) = 0;
+#else
         virtual void registerTouchDevice(QTouchDevice *device) = 0;
+#endif
         virtual void handleExtendedKeyEvent(QWindow *window, ulong timestamp, QEvent::Type type, int key,
                 Qt::KeyboardModifiers modifiers,
                 quint32 nativeScanCode, quint32 nativeVirtualKey,
                 quint32 nativeModifiers,
                 const QString& text = QString(), bool autorep = false,
                 ushort count = 1) = 0;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        virtual void handleTouchEvent(QWindow *window, ulong timestamp, const QPointingDevice *device,
+                const QList<struct QWindowSystemInterface::TouchPoint> &points,
+                Qt::KeyboardModifiers mods = Qt::NoModifier) = 0;
+#else
         virtual void handleTouchEvent(QWindow *window, ulong timestamp, QTouchDevice *device,
                 const QList<struct QWindowSystemInterface::TouchPoint> &points,
                 Qt::KeyboardModifiers mods = Qt::NoModifier) = 0;
+#endif
     };
 
     QtEventFeeder();
@@ -71,7 +85,11 @@ private:
 
     QString touchesToString(const QList<struct QWindowSystemInterface::TouchPoint> &points);
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    const QPointingDevice *mTouchDevice;
+#else
     QTouchDevice *mTouchDevice;
+#endif
     QtWindowSystemInterface *mQtWindowSystem;
 
     // Maps the id of an active touch to its last known state

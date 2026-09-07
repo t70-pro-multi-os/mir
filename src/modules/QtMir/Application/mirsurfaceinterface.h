@@ -31,6 +31,9 @@
 #include <QRectF>
 #include <QSharedPointer>
 #include <QTouchEvent>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEventPoint>
+#endif
 
 #include <vector>
 
@@ -112,10 +115,17 @@ public:
     virtual void keyPressEvent(QKeyEvent *event) = 0;
     virtual void keyReleaseEvent(QKeyEvent *event) = 0;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    virtual void touchEvent(Qt::KeyboardModifiers qmods,
+            const QList<QEventPoint> &qtTouchPoints,
+            Qt::TouchPointStates qtTouchPointStates,
+            ulong qtTimestamp) = 0;
+#else
     virtual void touchEvent(Qt::KeyboardModifiers qmods,
             const QList<QTouchEvent::TouchPoint> &qtTouchPoints,
             Qt::TouchPointStates qtTouchPointStates,
             ulong qtTimestamp) = 0;
+#endif
 
     virtual QString appId() const = 0;
 

@@ -901,10 +901,17 @@ void MirSurface::keyReleaseEvent(QKeyEvent *qtEvent)
     }
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+void MirSurface::touchEvent(Qt::KeyboardModifiers mods,
+                            const QList<QEventPoint> &touchPoints,
+                            Qt::TouchPointStates touchPointStates,
+                            ulong timestamp)
+#else
 void MirSurface::touchEvent(Qt::KeyboardModifiers mods,
                             const QList<QTouchEvent::TouchPoint> &touchPoints,
                             Qt::TouchPointStates touchPointStates,
                             ulong timestamp)
+#endif
 {
     auto ev = EventBuilder::instance()->makeMirEvent(mods, touchPoints, touchPointStates, timestamp);
     auto ev1 = reinterpret_cast<MirTouchEvent const*>(ev.get());

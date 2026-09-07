@@ -3,6 +3,7 @@ project(qtmir VERSION 0.7.2 LANGUAGES C CXX)
 
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules)
 
+option(ENABLE_QT6 "Enable building with Qt 6" OFF)
 option(WITH_CONTENTHUB "Build with content-hub" OFF)
 option(WITH_MIR2 "Build with Mir 2" OFF)
 option(CMAKE_COMPILE_WARNING_AS_ERROR "Treat warnings as errors" ON)
@@ -10,17 +11,27 @@ option(CMAKE_COMPILE_WARNING_AS_ERROR "Treat warnings as errors" ON)
 include(CTest)
 include(GNUInstallDirs)
 
-set(QT_VERSION_MAJOR 5)
+if(ENABLE_QT6)
+    set(QT_VERSION_MAJOR 6)
+    find_package(Qt6 REQUIRED COMPONENTS
+        Core DBus Gui Qml Quick Sensors Test
+        GuiPrivate QmlPrivate QuickPrivate
+    )
+    qt_standard_project_setup()
+    qt_policy(SET QTP0001 NEW) # "/qt/qml/" resource prefix
+else()
+    set(QT_VERSION_MAJOR 5)
+    find_package(Qt5 REQUIRED COMPONENTS
+        Core DBus Gui Qml Quick Sensors Test
+        EglSupport
+        EventDispatcherSupport
+        FontDatabaseSupport
+        ServiceSupport
+    )
+    set(CMAKE_AUTOMOC ON)
+endif()
 
 find_package(PkgConfig REQUIRED)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS
-    Core DBus Gui Qml Quick Sensors Test
-    # For the QPA
-    EglSupport
-    EventDispatcherSupport
-    FontDatabaseSupport
-    ServiceSupport
-)
 
 if(WITH_MIR2)
     pkg_check_modules(MIRSERVER REQUIRED IMPORTED_TARGET mirserver>=2.28)
@@ -51,9 +62,16 @@ pkg_check_modules(LOMIRI_APP_LAUNCH REQUIRED IMPORTED_TARGET lomiri-app-launch-0
 pkg_check_modules(URL_DISPATCHER REQUIRED IMPORTED_TARGET lomiri-url-dispatcher)
 pkg_check_modules(EGL REQUIRED IMPORTED_TARGET egl)
 pkg_check_modules(LTTNG REQUIRED IMPORTED_TARGET lttng-ust)
-pkg_check_modules(GSETTINGS_QT REQUIRED IMPORTED_TARGET gsettings-qt)
 
-if(WITH_CONTENTHUB)
+if(ENABLE_QT6)
+    pkg_check_modules(GSETTINGS_QT REQUIRED IMPORTED_TARGET gsettings-qt6)
+else()
+    pkg_check_modules(GSETTINGS_QT REQUIRED IMPORTED_TARGET gsettings-qt)
+endif()
+
+if(WITH_CONTENTHUB AND ENABLE_QT6)
+    pkg_check_modules(CONTENT_HUB REQUIRED IMPORTED_TARGET liblomiri-content-hub-qt6>=1.0.0)
+elseif(WITH_CONTENTHUB)
     pkg_check_modules(CONTENT_HUB REQUIRED IMPORTED_TARGET liblomiri-content-hub>=1.0.0)
 endif()
 
@@ -61,7 +79,6 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_AUTOMOC ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 add_compile_options(-Wall -Wextra)
@@ -69,9 +86,9 @@ add_link_options(LINKER:--no-undefined)
 add_compile_definitions(QT_USE_QSTRINGBUILDER QT_NO_KEYWORDS)
 
 # Set QML module install path
-set(QML_MODULE_INSTALL_DIR "${CMAKE_INSTALL_FULL_LIBDIR}/qt5/qml")
+set(QML_MODULE_INSTALL_DIR "${CMAKE_INSTALL_FULL_LIBDIR}/qt${QT_VERSION_MAJOR}/qml")
 set(QTMIR_DATA_DIR ${CMAKE_INSTALL_FULL_DATADIR}/qtmir)
-set(QPA_PLUGIN_INSTALL_DIR "${CMAKE_INSTALL_FULL_LIBDIR}/qt5/plugins/platforms")
+set(QPA_PLUGIN_INSTALL_DIR "${CMAKE_INSTALL_FULL_LIBDIR}/qt${QT_VERSION_MAJOR}/plugins/platforms")
 set(QPA_MIRSERVER_NAME "mir${MIR_VERSION_MAJOR}server")
 
 add_subdirectory(include)

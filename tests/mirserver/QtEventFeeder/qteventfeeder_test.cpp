@@ -58,11 +58,17 @@ void PrintTo(const struct QWindowSystemInterface::TouchPoint& touchPoint, ::std:
         << ")";
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+::std::ostream& operator<<(::std::ostream& os, const QPointingDevice*) {
+    return os << "QPointingDevice*";
+}
+#else
 ::std::ostream& operator<<(::std::ostream& os, QTouchDevice*) {
     // actually don't care about its contents. Just to avoit having a raw
     // pointer address being printed in google mock error messages.
     return os << "QTouchDevice*";
 }
+#endif
 
 class QtEventFeederTest : public ::testing::Test {
 protected:

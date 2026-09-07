@@ -29,8 +29,13 @@
 #include <QWeakPointer>
 #include <QSet>
 #include <QTimer>
-#include <QVector>
+#include <QList>
 #include <QKeyEvent>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEventPoint>
+#else
+#include <QTouchEvent>
+#endif
 
 #include <functional>
 
@@ -167,10 +172,17 @@ public:
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    void touchEvent(Qt::KeyboardModifiers qmods,
+            const QList<QEventPoint> &qtTouchPoints,
+            Qt::TouchPointStates qtTouchPointStates,
+            ulong qtTimestamp) override;
+#else
     void touchEvent(Qt::KeyboardModifiers qmods,
             const QList<QTouchEvent::TouchPoint> &qtTouchPoints,
             Qt::TouchPointStates qtTouchPointStates,
             ulong qtTimestamp) override;
+#endif
 
     QString appId() const override;
 

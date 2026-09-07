@@ -19,10 +19,17 @@
 namespace qtmir
 {
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+FakeMirSurface::TouchEvent::TouchEvent(Qt::KeyboardModifiers mods,
+                                       const QList<QEventPoint> &points,
+                                       Qt::TouchPointStates states,
+                                       ulong timestamp)
+#else
 FakeMirSurface::TouchEvent::TouchEvent(Qt::KeyboardModifiers mods,
                                        const QList<QTouchEvent::TouchPoint> &points,
                                        Qt::TouchPointStates states,
                                        ulong timestamp)
+#endif
     : keyboardModifiers(mods)
     , touchPoints(points)
     , states(states)
@@ -189,10 +196,17 @@ void FakeMirSurface::keyPressEvent(QKeyEvent *) {}
 
 void FakeMirSurface::keyReleaseEvent(QKeyEvent *) {}
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+void FakeMirSurface::touchEvent(Qt::KeyboardModifiers mods,
+                                const QList<QEventPoint> &points,
+                                Qt::TouchPointStates states,
+                                ulong timestamp)
+#else
 void FakeMirSurface::touchEvent(Qt::KeyboardModifiers mods,
                                 const QList<QTouchEvent::TouchPoint> &points,
                                 Qt::TouchPointStates states,
                                 ulong timestamp)
+#endif
 {
     m_touchesReceived.append(TouchEvent(mods, points, states, timestamp));
 }

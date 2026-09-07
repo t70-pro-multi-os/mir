@@ -87,7 +87,11 @@ TEST_F(EventBuilderTest, ReconstructPointerEvent)
         eventBuilder->store(mir_event_get_input_event(mirEvent.get()), qtTimestamp + 20);
     }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QMouseEvent mouseEvent(QEvent::MouseMove, QPointF(0,0), QPointF(0,0), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+#else
     QMouseEvent mouseEvent(QEvent::MouseMove, QPointF(0,0) /*localPos*/, Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+#endif
     mouseEvent.setTimestamp(qtTimestamp); // this is what identifies this Qt event with the first Mir event stored.
 
     mir::EventUPtr newMirEvent = eventBuilder->reconstructMirEvent(&mouseEvent);
@@ -130,7 +134,11 @@ TEST_F(EventBuilderTest, ReconstructCookies)
         eventBuilder->store(mir_event_get_input_event(mirEvent.get()), qtTimestamp + 20);
     }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QMouseEvent mouseEvent(QEvent::MouseMove, QPointF(0,0), QPointF(0,0), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+#else
     QMouseEvent mouseEvent(QEvent::MouseMove, QPointF(0,0) /*localPos*/, Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+#endif
     mouseEvent.setTimestamp(qtTimestamp); // this is what identifies this Qt event with the first Mir event stored.
 
     mir::EventUPtr newMirEvent = eventBuilder->reconstructMirEvent(&mouseEvent);

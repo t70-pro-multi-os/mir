@@ -78,10 +78,14 @@ struct FakeBufferTexture : MirBufferSGTexture
     void freeBuffer() override { m_buffer.reset(); }
     bool hasBuffer() const override { return m_buffer != nullptr; }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    qint64 comparisonKey() const override { return 1; }
+#else
     int textureId() const override { return 1; }
+    void bind() override {}
+#endif
     QSize textureSize() const override { return QSize(1, 1); }
     bool hasAlphaChannel() const override { return false; }
-    void bind() override {}
 
     std::shared_ptr<mir::graphics::Buffer> buffer() const { return m_buffer; }
 

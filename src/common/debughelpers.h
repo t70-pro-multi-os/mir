@@ -18,12 +18,18 @@
 #define UBUNTUGESTURES_DEBUG_HELPER_H
 
 #include <QString>
+#include <QtGlobal>
 
 #include "mirtoolkitevent.h"
 
 class QTouchEvent;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEventPoint>
+const char *touchPointStateToString(QEventPoint::State state);
+#else
 const char *touchPointStateToString(Qt::TouchPointState state);
+#endif
 QString touchEventToString(const QTouchEvent *ev);
 
 QString mirSurfaceAttribAndValueToString(MirWindowAttrib attrib, int value);

@@ -140,8 +140,8 @@ private Q_SLOTS:
 
         // see WORKAROUND above for why we save cookie to disk
         QFile cookieCache(cookieFile);
-        cookieCache.open(QFile::WriteOnly | QFile::Text);
-        cookieCache.write(m_cookie);
+        if (cookieCache.open(QFile::WriteOnly | QFile::Text))
+            cookieCache.write(m_cookie);
 
         qCDebug(QTMIR_SESSIONS) << "Wakelock acquired" << m_cookie;
         Q_EMIT enabledChanged(true);
@@ -167,8 +167,6 @@ private:
 
     Q_DISABLE_COPY(Wakelock)
 };
-
-#include "sharedwakelock.moc"
 
 /**
  * @brief SharedWakelock - allow a single wakelock instance to be shared between multiple owners
@@ -229,3 +227,5 @@ void SharedWakelock::release(const QObject *caller)
 }
 
 } // namespace qtmir
+
+#include "sharedwakelock.moc"

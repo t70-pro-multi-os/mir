@@ -23,6 +23,11 @@
 #include <QSharedPointer>
 #include <QSGTexture>
 #include <QPointer>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEventPoint>
+#else
+#include <QTouchEvent>
+#endif
 
 namespace qtmir {
 
@@ -34,14 +39,25 @@ public:
 
     class TouchEvent {
     public:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        TouchEvent(Qt::KeyboardModifiers mods,
+                const QList<QEventPoint> &points,
+                Qt::TouchPointStates states,
+                ulong timestamp);
+#else
         TouchEvent(Qt::KeyboardModifiers mods,
                 const QList<QTouchEvent::TouchPoint> &points,
                 Qt::TouchPointStates states,
                 ulong timestamp);
+#endif
         virtual ~TouchEvent();
 
         Qt::KeyboardModifiers keyboardModifiers;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        QList<QEventPoint> touchPoints;
+#else
         QList<QTouchEvent::TouchPoint> touchPoints;
+#endif
         Qt::TouchPointStates states;
         ulong timestamp;
     };
@@ -130,10 +146,17 @@ public:
     void keyPressEvent(QKeyEvent *) override;
     void keyReleaseEvent(QKeyEvent *) override;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    void touchEvent(Qt::KeyboardModifiers mods,
+            const QList<QEventPoint> &points,
+            Qt::TouchPointStates states,
+            ulong timestamp) override;
+#else
     void touchEvent(Qt::KeyboardModifiers mods,
             const QList<QTouchEvent::TouchPoint> &points,
             Qt::TouchPointStates states,
             ulong timestamp) override;
+#endif
 
     QString appId() const override;
     void setAppId(const QString &appId) { m_appId = appId; }
