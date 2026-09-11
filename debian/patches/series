@@ -29,6 +29,8 @@ ubports/0019-client-server-implement-transporting-MirEvent-over-a.patch
 ubports/0020-evdev-platform-cleanup-device-watcher-properly.patch
 ubports/0021-evdev-fix-device-groups.patch
 ubports/0022-Do-not-propagate-exceptions-from-UDev-event-handler..patch
+ubports/0023-Remove-vestigal-support-for-libinput_device_group.patch
+ubports/0024-evdev-ignore-FD-close-from-libinput.patch
 
 # UBports: Mir 1 - Mir 2 library co-installability
 ubports/1001-Rename-all-libraries-to-have-mir1-prefix.patch
