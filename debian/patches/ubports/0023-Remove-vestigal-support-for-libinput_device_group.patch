@@ -1,0 +1,159 @@
+From b774230f3c69af2ca1b9dfa8b4767747b106d4b6 Mon Sep 17 00:00:00 2001
+From: Alan Griffiths <alan@octopull.co.uk>
+Date: Mon, 22 Jan 2024 17:16:11 +0000
+Subject: [PATCH 1/2] Remove vestigal support for libinput_device_group
+
+---
+ src/platforms/evdev/libinput_device.cpp       | 36 ++++++++-----------
+ src/platforms/evdev/libinput_device.h         |  6 ++--
+ src/platforms/evdev/platform.cpp              |  3 +-
+ .../input/evdev/test_libinput_device.cpp      | 32 -----------------
+ 4 files changed, 18 insertions(+), 59 deletions(-)
+
+diff --git a/src/platforms/evdev/libinput_device.cpp b/src/platforms/evdev/libinput_device.cpp
+index ed8dd9e..8f47e5c 100644
+--- a/src/platforms/evdev/libinput_device.cpp
++++ b/src/platforms/evdev/libinput_device.cpp
+@@ -112,14 +112,9 @@ struct mie::LibInputDevice::ContactExtension
+ };
+ 
+ mie::LibInputDevice::LibInputDevice(std::shared_ptr<mi::InputReport> const& report, LibInputDevicePtr dev)
+-    : contact_extension{std::make_unique<ContactExtension>()}, report{report}, pointer_pos{0, 0}, button_state{0}
++    : contact_extension{std::make_unique<ContactExtension>()}, report{report},
++      device_{std::move(dev)}, pointer_pos{0, 0}, button_state{0}
+ {
+-    add_device_of_group(std::move(dev));
+-}
+-
+-void mie::LibInputDevice::add_device_of_group(LibInputDevicePtr dev)
+-{
+-    devices.emplace_back(std::move(dev));
+     update_device_info();
+ }
+ 
+@@ -423,21 +418,18 @@ void mie::LibInputDevice::update_device_info()
+         Mapping{"ID_INPUT_KEYBOARD", mi::DeviceCapability::alpha_numeric},
+     };
+ 
+-    for (auto const& dev : devices)
++    auto const u_dev = mir::raii::deleter_for(libinput_device_get_udev_device(dev), &udev_device_unref);
++    for (auto const& mapping : mappings)
+     {
+-        auto const u_dev = mir::raii::deleter_for(libinput_device_get_udev_device(dev.get()), &udev_device_unref);
+-        for (auto const& mapping : mappings)
+-        {
+-            int detected = 0;
+-            auto value = udev_device_get_property_value(u_dev.get(), mapping.first);
+-            if (!value)
+-                continue;
+-
+-            std::stringstream property_value(value);
+-            property_value >> detected;
+-            if (!property_value.fail() && detected)
+-                caps |= mapping.second;
+-        }
++        int detected = 0;
++        auto value = udev_device_get_property_value(u_dev.get(), mapping.first);
++        if (!value)
++            continue;
++
++        std::stringstream property_value(value);
++        property_value >> detected;
++        if (!property_value.fail() && detected)
++            caps |= mapping.second;
+     }
+ 
+     if (contains(caps, mi::DeviceCapability::touchscreen) &&
+@@ -460,7 +452,7 @@ libinput_device_group* mie::LibInputDevice::group()
+ 
+ libinput_device* mie::LibInputDevice::device() const
+ {
+-    return devices.front().get();
++    return device_.get();
+ }
+ 
+ mi::OutputInfo mie::LibInputDevice::get_output_info() const
+diff --git a/src/platforms/evdev/libinput_device.h b/src/platforms/evdev/libinput_device.h
+index f67075f..30c7e97 100644
+--- a/src/platforms/evdev/libinput_device.h
++++ b/src/platforms/evdev/libinput_device.h
+@@ -66,7 +66,7 @@ public:
+     void process_event(libinput_event* event);
+     ::libinput_device* device() const;
+     ::libinput_device_group* group();
+-    void add_device_of_group(LibInputDevicePtr ptr);
++
+ private:
+     EventUPtr convert_event(libinput_event_keyboard* keyboard);
+     EventUPtr convert_button_event(libinput_event_pointer* pointer);
+@@ -84,8 +84,8 @@ private:
+     struct ContactExtension;
+     std::unique_ptr<ContactExtension> contact_extension;
+ 
+-    std::shared_ptr<InputReport> report;
+-    std::vector<LibInputDevicePtr> devices;
++    std::shared_ptr<InputReport> const report;
++    LibInputDevicePtr const device_;
+ 
+     InputSink* sink{nullptr};
+     EventBuilder* builder{nullptr};
+diff --git a/src/platforms/evdev/platform.cpp b/src/platforms/evdev/platform.cpp
+index a384a8c..bdb64ed 100644
+--- a/src/platforms/evdev/platform.cpp
++++ b/src/platforms/evdev/platform.cpp
+@@ -427,8 +427,7 @@ void mie::Platform::device_added(libinput_device* dev)
+     auto device_it = find_device(device_ptr.get());
+     if (end(devices) != device_it)
+     {
+-        (*device_it)->add_device_of_group(move(device_ptr));
+-        log_debug("Device %s is part of an already opened device group", libinput_device_get_sysname(dev));
++        log_debug("Device %s is an already opened device", libinput_device_get_sysname(dev));
+         return;
+     }
+ 
+diff --git a/tests/unit-tests/input/evdev/test_libinput_device.cpp b/tests/unit-tests/input/evdev/test_libinput_device.cpp
+index b293a58..a5adb10 100644
+--- a/tests/unit-tests/input/evdev/test_libinput_device.cpp
++++ b/tests/unit-tests/input/evdev/test_libinput_device.cpp
+@@ -304,38 +304,6 @@ TEST_F(LibInputDevice, start_creates_and_refs_libinput_device)
+     dev.start(&mock_sink, &mock_builder);
+ }
+ 
+-TEST_F(LibInputDevice, open_device_of_group)
+-{
+-    auto fake_device = setup_laptop_keyboard();
+-    auto second_fake_device = setup_trackpad();
+-
+-    InSequence seq;
+-    // See previous test
+-    EXPECT_CALL(env.mock_libinput, libinput_device_ref(fake_device)).Times(1);
+-    EXPECT_CALL(env.mock_libinput, libinput_device_ref(second_fake_device)).Times(1);
+-
+-    mie::LibInputDevice dev(mir::report::null_input_report(),
+-                            mie::make_libinput_device(lib, fake_device));
+-    dev.add_device_of_group(mie::make_libinput_device(lib, second_fake_device));
+-    dev.start(&mock_sink, &mock_builder);
+-}
+-
+-TEST_F(LibInputDevice, input_info_combines_capabilities)
+-{
+-    auto fake_device = setup_laptop_keyboard();
+-    auto second_fake_device = setup_trackpad();
+-
+-    mie::LibInputDevice dev(mir::report::null_input_report(),
+-                            mie::make_libinput_device(lib, fake_device));
+-    dev.add_device_of_group(mie::make_libinput_device(lib, second_fake_device));
+-    auto info = dev.get_device_info();
+-
+-    EXPECT_THAT(info.capabilities, Eq(mi::DeviceCapability::touchpad |
+-                                      mi::DeviceCapability::pointer |
+-                                      mi::DeviceCapability::keyboard |
+-                                      mi::DeviceCapability::alpha_numeric));
+-}
+-
+ TEST_F(LibInputDevice, unique_id_contains_device_name)
+ {
+     auto fake_device = env.mock_libinput.get_next_fake_ptr<libinput_device*>();
+-- 
+2.43.0
+
