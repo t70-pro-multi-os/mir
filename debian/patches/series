@@ -5,3 +5,4 @@
 2005_skip-check-miroil-symbols.patch
 #1006_libxml++5.patch
 0001_miral-basic-window-manager-only-constrain-resize-of-a-window-if-needed.patch
+2006_env-opt-to-disable-mir-ssd-drawing.patch
