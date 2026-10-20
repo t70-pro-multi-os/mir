@@ -54,3 +54,6 @@ ubports/0047-server-frontend_xwayland-use-the-XResource-extension.patch
 ubports/0048-Add-XCBConnection-ErrorPtr.patch
 ubports/0049-src-server-frontend_xwayland-Adapt-XcbConnection-que.patch
 ubports/0050-Make-sure-to-call-connection_is_allowed-on-xwayland-.patch
+
+# UBports: Make Wayland sessions have a valid name
+ubports/1010_frontend_wayland-Create-names-for-Wayland-client-ses.patch
