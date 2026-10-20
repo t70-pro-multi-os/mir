@@ -71,6 +71,37 @@ bool check_blacklist(
     return true;
 }
 
+static std::string wayland_socket(std::shared_ptr<lsc::Server> const& server)
+{
+    const auto xdg_runtime_dir = getenv("XDG_RUNTIME_DIR");
+    const auto wayland_display = getenv("WAYLAND_DISPLAY");
+    const auto mir_name = server->wayland_display();
+
+    std::string xdg_runtime_dir_str;
+    std::string wayland_display_str = "wayland-0";
+
+    if (xdg_runtime_dir)
+    {
+        xdg_runtime_dir_str = std::string(xdg_runtime_dir);
+    }
+    else
+    {
+        std::cerr << "XDG_RUNTIME_DIR not exported." << std::endl;
+        return "";
+    }
+
+    if (mir_name.is_set() && !mir_name.value().empty())
+    {
+        wayland_display_str = mir_name;
+    }
+    else if (wayland_display)
+    {
+        wayland_display_str = std::string(wayland_display);
+    }
+
+    return xdg_runtime_dir_str + "/" + wayland_display_str;
+}
+
 }
 
 lsc::SystemCompositor::SystemCompositor(
@@ -108,9 +139,22 @@ void lsc::SystemCompositor::run()
 
             // Make socket world-writable, since users need to talk to us.  No worries
             // about race condition, since we are adding permissions, not restricting
-            // them.
-            if (server->public_socket() && chmod(server->get_socket_file().c_str(), 0777) == -1)
-                std::cerr << "Unable to chmod socket file " << server->get_socket_file() << ": " << strerror(errno) << std::endl;
+            // them. Do the same for the nested Wayland socket, "/run/wayland-syscomp".
+            if (server->public_socket())
+            {
+                auto const mir_socket = server->get_socket_file();
+                auto const wl_socket = wayland_socket(server);
+
+                if (chmod(mir_socket.c_str(), 0777) == -1)
+                {
+                    std::cerr << "Unable to chmod socket file " << mir_socket << ": " << strerror(errno) << std::endl;
+                }
+
+                if (chmod(wl_socket.c_str(), 0777) == -1)
+                {
+                    std::cerr << "Unable to chmod socket file " << wl_socket << ":" << strerror(errno) << std::endl;
+                }
+            }
 
             dm_connection->start();
             screen = server->the_screen();
