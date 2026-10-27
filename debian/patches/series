@@ -7,3 +7,4 @@
 0001_miral-basic-window-manager-only-constrain-resize-of-a-window-if-needed.patch
 2006_env-opt-to-disable-mir-ssd-drawing.patch
 2007_displayclient_lvds.patch
+2008_poll_EINTR_resilience.patch
