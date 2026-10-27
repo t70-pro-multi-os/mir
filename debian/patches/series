@@ -7,7 +7,6 @@
 1003-workaround-gcc-ICE-bug.patch
 
 # UBports-specific patches
-ubports/0001-Don-t-print-flout-due-to-bug-in-libhybris-that-make-.patch
 ubports/0002-Nested-patchwork-Use-eglImage-for-software-buffers.patch
 ubports/0003-Use-drmModeGetResources-as-fallback-for-modeset-prob.patch
 ubports/0004-Increase-max-amount-of-data-ints-in-MirBufferPackage.patch
