@@ -6,3 +6,4 @@
 #1006_libxml++5.patch
 0001_miral-basic-window-manager-only-constrain-resize-of-a-window-if-needed.patch
 2006_env-opt-to-disable-mir-ssd-drawing.patch
+2007_displayclient_lvds.patch
