@@ -6,7 +6,7 @@ add_executable(windowmanager_test
 )
 
 target_link_libraries(windowmanager_test PRIVATE
-    qtmirapplicationplugin
+    qtmirapplication
     qtmir-test-framework-static
     PkgConfig::MIRAL
     PkgConfig::MIRTEST

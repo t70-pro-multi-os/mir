@@ -1,7 +1,7 @@
 add_executable(sharedwakelock_test sharedwakelock_test.cpp)
 
 target_link_libraries(sharedwakelock_test PRIVATE
-    qtmirapplicationplugin
+    qtmirapplication
     PkgConfig::QTDBUSMOCK
     PkgConfig::QTDBUSTEST
     Qt::Test

@@ -1,7 +1,7 @@
 add_executable(surfacemanager_test surface_manager_test.cpp)
 
 target_link_libraries(surfacemanager_test PRIVATE
-    qtmirapplicationplugin
+    qtmirapplication
     qtmir-test-framework-static
     PkgConfig::MIRTEST
     Qt::Test

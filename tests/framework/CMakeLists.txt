@@ -25,7 +25,7 @@ add_library(qtmir-test-framework-static OBJECT
 target_include_directories(qtmir-test-framework-static PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(qtmir-test-framework-static PUBLIC
-    qtmirapplicationplugin
+    qtmirapplication
     PkgConfig::MIRRENDERERGLDEV
     PkgConfig::MIRTEST
     Qt::Sensors
