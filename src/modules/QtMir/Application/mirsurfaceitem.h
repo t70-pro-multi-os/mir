@@ -22,6 +22,7 @@
 
 // Qt
 #include <QMutex>
+#include <QQmlEngine>
 #include <QRectF>
 #include <QTimer>
 #include <QTouchEvent>
@@ -40,6 +41,7 @@ namespace qtmir {
 class MirSurfaceItem : public lomiri::shell::application::MirSurfaceItemInterface
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     explicit MirSurfaceItem(QQuickItem *parent = 0);

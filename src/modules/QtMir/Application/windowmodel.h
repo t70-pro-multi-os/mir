@@ -18,6 +18,7 @@
 #define WINDOWMODEL_H
 
 #include <QAbstractListModel>
+#include <QQmlEngine>
 
 #include "mirsurface.h"
 #include "windowmodelnotifier.h"
@@ -38,6 +39,7 @@ class WindowControllerInterface;
 class WindowModel : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ELEMENT
 
     Q_PROPERTY(int count READ count NOTIFY countChanged)
 
