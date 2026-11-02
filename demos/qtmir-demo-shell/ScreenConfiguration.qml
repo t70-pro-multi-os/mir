@@ -1,11 +1,9 @@
 import QtQuick 2.0
-import Lomiri.Components 1.3
-import Lomiri.Components.ListItems 1.3
+import QtQuick.Controls 2.2 as QQC2
 
 Rectangle {
-
-    width: column.width + units.gu(2)
-    height: column.height + units.gu(2)
+    width: column.width + 16
+    height: column.height + 16
 
     color: "transparent"
     border.width: 1
@@ -13,64 +11,71 @@ Rectangle {
 
     property QtObject screen: null
 
+    function modeToString(mode) {
+        return mode ? mode.size.width + " x " + mode.size.height + "    (" + mode.refreshRate + "Hz)" : "";
+    }
+
     Column {
         id: column
         anchors.centerIn: parent
         spacing: 10
 
-        Label {
+        QQC2.Label {
             text: screen.name
         }
 
-        ThinDivider {}
-
         Column {
-            Label { text: "Used" }
-            CheckBox { id: useChecked; checked: screen.used; }
+            QQC2.Label { text: "Used" }
+            QQC2.CheckBox { id: useChecked; checked: screen.used; }
         }
 
-        Label {
+        QQC2.Label {
             text: "Mode"
         }
 
-        ItemSelector {
+        QQC2.ComboBox {
             id: currentMode
-            width: units.gu(30)
+            width: 240
 
-            model:  screen.availableModes
+            model: screen.availableModes
+            displayText: modeToString(model[currentIndex])
 
-            delegate: OptionSelectorDelegate { text: String(size.width + " x " + size.height + "    (" + refreshRate + "Hz)") }
-            selectedIndex: screen.currentModeIndex
+            delegate: QQC2.ItemDelegate {
+                width: currentMode.width
+                text: modeToString(modelData)
+                highlighted: currentMode.highlightedIndex === index
+            }
+            currentIndex: screen.currentModeIndex
         }
 
-        Label {
+        QQC2.Label {
             text: "scale"
         }
 
-        Slider {
+        QQC2.Slider {
             id: slider
-            width: units.gu(30)
-            minimumValue: 1
-            maximumValue: 4
+            width: 240
+            from: 1
+            to: 4
             stepSize: 1
+            snapMode: QQC2.Slider.SnapAlways
             value: screen.scale
-            function formatValue(v) { return v; }
         }
 
-        Button {
+        QQC2.Button {
             text: "Apply"
             onClicked: {
                 var config = screen.beginConfiguration();
 
                 config.used = useChecked.checked;
-                config.currentModeIndex = currentMode.selectedIndex;
+                config.currentModeIndex = currentMode.currentIndex;
                 config.scale = slider.value;
 
                 screen.applyConfiguration(config);
 
                 // Fix up control bindings
-                usedChecked.checked = Qt.binding(function() { return screen.used; });
-                currentMode.selectedIndex = Qt.binding(function() { return screen.currentModeIndex; });
+                useChecked.checked = Qt.binding(function() { return screen.used; });
+                currentMode.currentIndex = Qt.binding(function() { return screen.currentModeIndex; });
                 slider.value = Qt.binding(function() { return screen.scale; });
             }
         }
