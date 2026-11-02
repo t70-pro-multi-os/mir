@@ -1,8 +1,14 @@
+# Treating lomiri-shell-application as a header-only library with Qt objects
+# in them turns out not to be so straightforward since we need to make sure
+# that moc runs (once!) on them and that we register the QML types where needed.
+# I've resorted to building an object library with the mocs here and linking it
+# into qtmirserver (which pretty much everything else depends on). The QML types
+# are then registered as foreign types where needed.
+
 file(GLOB LOMIRI_SHELL_APPLICATION_HEADERS CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/lomiri/shell/application/*.h
 )
 
-# Make this an object library for internal use, so moc runs on the headers
 add_library(lomiri-shell-application OBJECT ${LOMIRI_SHELL_APPLICATION_HEADERS})
 
 target_include_directories(lomiri-shell-application PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
