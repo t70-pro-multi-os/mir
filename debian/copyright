@@ -22,7 +22,6 @@ Files: demos/qml-demo-shell/screens.cpp
  src/common/mirqtconversion.h
  src/common/timestamp.h
  src/common/windowcontrollerinterface.h
- src/common/windowmodelnotifier.h
  src/common/workspacecontrollerinterface.h
  src/modules/QtMir/Application/application.cpp
  src/modules/QtMir/Application/application.h
@@ -124,6 +123,7 @@ Files: demos/qml-demo-shell/screens.cpp
  src/platforms/mirserver/windowcontroller.cpp
  src/platforms/mirserver/windowcontroller.h
  src/platforms/mirserver/windowmodelnotifier.cpp
+ src/platforms/mirserver/windowmodelnotifier.h
  src/platforms/mirserver/workspacecontroller.cpp
  src/platforms/mirserver/workspacecontroller.h
  src/platforms/mirserver/wrappedsessionauthorizer.h
@@ -214,9 +214,8 @@ Files: CMakeLists.txt
  Jenkinsfile
  NEWS
  README.md
- cmake/modules/FindGLESv2.cmake
- cmake/modules/QmlTest.cmake
  cmake/modules/UseLttngGenTp.cmake
+ cmake/modules/WaylandProtocolGenerator.cmake
  demos/CMakeLists.txt
  demos/qml-demo-client/CMakeLists.txt
  demos/qml-demo-client/MovingRect.qml
@@ -234,8 +233,11 @@ Files: CMakeLists.txt
  demos/qml-demo-shell/WindowModelDebugView.qml
  demos/qml-demo-shell/qml-demo-shell.qml
  demos/qml-demo-shell/qml-demo-shell.qmlproject
+ include/CMakeLists.txt
+ include/lomiri-shell-application.pc.in
  include/qtmir/qtmir.h
  src/CMakeLists.txt
+ src/common/CMakeLists.txt
  src/common/timestamp.cpp
  src/common/timestamp_impl.h
  src/modules/CMakeLists.txt
@@ -356,26 +358,16 @@ Copyright: 2013-2016, Canonical, Ltd.
 License: LGPL-3
 Comment: GENERATED FILE
 
-Files: cmake/modules/FindQt5EventDispatcherSupport.cmake
- cmake/modules/FindQt5FontDatabaseSupport.cmake
- cmake/modules/FindQt5ThemeSupport.cmake
-Copyright: 2014, Alex Merry <alex.merry@kde.org>
-  2014, Martin Gräßlin <mgraesslin@kde.org>
-  2016, Takahiro Hashimoto <kenya888@gmail.com>
-License: BSD-3-clause
-
-Files: src/platforms/mirserver/orientationsensor.cpp
+Files: src/modules/QtMir/Application/qmlforeigntypes.h
+ src/platforms/mirserver/inputmethodauthorizer.cpp
+ src/platforms/mirserver/inputmethodauthorizer.h
+ src/platforms/mirserver/orientationsensor.cpp
  src/platforms/mirserver/orientationsensor.h
+ tests/framework/fake_orientation_sensor.cpp
+ tests/framework/fake_orientation_sensor.h
 Copyright: 2019, UBports
+  2026, UBports Foundation
 License: LGPL-3
-
-Files: cmake/modules/FindQt5EglSupport.cmake
- cmake/modules/FindQt5ServiceSupport.cmake
-Copyright: 2014, Alex Merry <alex.merry@kde.org>
-  2014, Martin Gräßlin <mgraesslin@kde.org>
-  2016, Takahiro Hashimoto <kenya888@gmail.com>
-  2017, Marius Gripsgard <marius@ubports.com>
-License: BSD-3-clause
 
 Files: src/modules/QtMir/Application/timesource.cpp
        src/modules/QtMir/Application/timesource.h
@@ -386,11 +378,6 @@ Files: src/modules/QtMir/Application/mirsurface.cpp
 Copyright: 2015-2017, Canonical, Ltd.
   2020, UBports Foundation
 License: LGPL-3
-
-Files: cmake/modules/FindQt5PlatformSupport.cmake
-Copyright: 2014, Alex Merry <alex.merry@kde.org>
-  2014, Martin Gräßlin <mgraesslin@kde.org>
-License: BSD-3-clause
 
 Files: include/lomiri/shell/application/ApplicationInfoInterface.h
  include/lomiri/shell/application/ApplicationManagerInterface.h
