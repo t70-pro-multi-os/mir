@@ -5,11 +5,13 @@ Maintainer: UBports Developers <developers@ubports.com>
 Build-Depends: cmake,
                debhelper-compat (= 12),
                liblomiri-content-hub-dev (>= 1.0.0),
+               liblomiri-content-hub-qt6-dev (>= 1.0.0),
                libfontconfig1-dev,
                libgles2-mesa-dev,
                libglib2.0-dev,
                libgmock-dev,
                libgsettings-qt-dev,
+               libgsettings-qt6-dev,
                libgtest-dev,
                liblttng-ust-dev,
                libmir1al-dev (>= 1.2),
@@ -27,7 +29,9 @@ Build-Depends: cmake,
                libmtdev-dev,
                libqt5sensors5-dev,
                libqtdbusmock1-dev (>= 0.2),
+               libqtdbusmock-qt6-dev,
                libqtdbustest1-dev (>= 0.2),
+               libqtdbustest-qt6-dev,
                liblomiri-app-launch-dev,
                libudev-dev,
                liblomiri-url-dispatcher-dev,
@@ -39,6 +43,11 @@ Build-Depends: cmake,
                pkg-config,
 # lttng-gen-ts needs python3, but doesn't depend on it itself: bug 1359147
                python3:any,
+               qt6-base-dev,
+               qt6-base-private-dev,
+               qt6-declarative-dev,
+               qt6-declarative-private-dev,
+               qt6-sensors-dev,
                qtbase5-dev,
                qtbase5-private-dev,
                qtdeclarative5-dev,
@@ -106,8 +115,7 @@ Depends: qtmir-qt5-mir1 (= ${binary:Version}),
          ${shlibs:Depends},
 Conflicts: qml-module-qtmir,
 Replaces: qml-module-qtmir,
-Provides: lomiri-application-impl,
-          lomiri-application-impl-${LomiriShellAppApiVersion},
+Provides: lomiri-application-impl-${LomiriShellAppApiVersion},
 Description: Qt/QML module for Lomiri specific Mir APIs (Mir 1)
  QtMir is a set of Qt5 components to enable one to write a Mir server with Qt.
  It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
@@ -173,8 +181,7 @@ Depends: qtmir-qt5-mir2 (= ${binary:Version}),
          ${shlibs:Depends},
 Conflicts: qml-module-qtmir0.1,
 Replaces: qml-module-qtmir0.1,
-Provides: lomiri-application-impl,
-          lomiri-application-impl-${LomiriShellAppApiVersion},
+Provides: lomiri-application-impl-${LomiriShellAppApiVersion},
 Description: Qt/QML module for Lomiri specific Mir APIs (Mir 2)
  QtMir is a set of Qt5 components to enable one to write a Mir server with Qt.
  It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
@@ -185,6 +192,67 @@ Description: Qt/QML module for Lomiri specific Mir APIs (Mir 2)
  and surface management.
  .
  This package provides the module for Mir 2.
+
+Package: qtmir-qt6-mir2
+Architecture: linux-any
+Multi-Arch: same
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Qt platform abstraction (QPA) plugin for a Mir server
+ QtMir is a set of components to enable one to write a Mir server with Qt.
+ It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
+ a Mir server. It also exposes some internal Mir functionality.
+ .
+ This package provides the QPA which is compatible with Qt 6 and Mir 2.
+
+Package: libqt6mir2server-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Depends: qtmir-qt6-mir2 (= ${binary:Version}),
+         liblomiri-shell-api-dev (= ${source:Version}),
+         libmiral-dev (>= 2.25),
+         libmiroil-dev (>= 2.25),
+         libmirserver-dev (>= 2.25),
+         ${misc:Depends},
+Description: Developer files for QtMir server API (Qt 6, Mir 2)
+ QtMir is a set of components to enable one to write a Mir server with Qt.
+ It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
+ a Mir server. It also exposes some internal Mir functionality.
+ .
+ This package contains the library headers for developers, targeting Qt 6 and
+ Mir 2.
+
+Package: libqt6mir2server1
+Architecture: linux-any
+Multi-Arch: same
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: QtMir server API shared library (Qt 6, Mir 2)
+ QtMir is a set of components to enable one to write a Mir server with Qt.
+ It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
+ a Mir server. It also exposes some internal Mir functionality.
+ .
+ Contains the shared library containing the QtMir server API.
+
+Package: qml6-module-qtmir
+Architecture: linux-any
+Multi-Arch: same
+Depends: qtmir-qt6-mir2 (= ${binary:Version}),
+         qtmir-common (= ${source:Version}),
+         ${misc:Depends},
+         ${shlibs:Depends},
+Provides: lomiri-application-impl-${LomiriShellAppApiVersion},
+Description: Qt/QML module for Lomiri specific Mir APIs (Qt 6, Mir 2)
+ QtMir is a set of components to enable one to write a Mir server with Qt.
+ It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
+ a Mir server. It also exposes some internal Mir functionality.
+ .
+ QtMir provides Qt/QML bindings for Mir features that are exposed through the
+ qtmir QPA plugin such as Application management (start/stop/suspend/resume)
+ and surface management.
+ .
+ This package provides the module for Qt 6 and Mir 2.
 
 Package: qtmir-common
 Architecture: all
@@ -204,11 +272,11 @@ Breaks:
 Replaces:
  libqt5mir1server-dev (<< ${source:Version}),
 Description: Development headers for Lomiri shell integration
- QtMir is a set of Qt5 components to enable one to write a Mir server with Qt.
+ QtMir is a set of components to enable one to write a Mir server with Qt.
  It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
  a Mir server. It also exposes some internal Mir functionality.
  .
- This package contains the shell integration API for Qt 5 and Mir 1/2.
+ This package contains the Qt/Mir version independent shell integration API.
 
 Package: qtmir-tests
 Section: libdevel
@@ -221,13 +289,14 @@ Depends: littler,
          python3-babeltrace,
          python3-evdev,
          python3-mir-perf-framework,
-         qml-module-lomiri-components,
-         qml-module-qtmir,
-         qtmir-qt5-mir2 (= ${binary:Version}),
+         qml6-module-qtmir,
+         qml6-module-qtquick,
+         qml6-module-qtquick-controls,
+         qtmir-qt6-mir2 (= ${binary:Version}),
          ${misc:Depends},
          ${shlibs:Depends},
 Description: QtMir tests and demos
- QtMir is a set of Qt5 components to enable one to write a Mir server with Qt.
+ QtMir is a set of components to enable one to write a Mir server with Qt.
  It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
  a Mir server. It also exposes some internal Mir functionality.
  .
