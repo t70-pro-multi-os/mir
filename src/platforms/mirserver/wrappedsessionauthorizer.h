@@ -27,14 +27,14 @@ public:
     WrappedSessionAuthorizer(qtmir::SessionAuthorizerBuilder const& builder);
 
     virtual bool connection_is_allowed(miral::ApplicationCredentials const& creds) override;
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     virtual bool configure_display_is_allowed(miral::ApplicationCredentials const& creds) override;
     virtual bool set_base_display_configuration_is_allowed(miral::ApplicationCredentials const& creds) override;
     virtual bool screencast_is_allowed(miral::ApplicationCredentials const& creds) override;
-#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     virtual bool prompt_session_is_allowed(miral::ApplicationCredentials const& creds) override;
-#endif
     virtual bool configure_input_is_allowed(miral::ApplicationCredentials const& creds) override;
     virtual bool set_base_input_configuration_is_allowed(miral::ApplicationCredentials const& creds) override;
+#endif
 
     std::shared_ptr<qtmir::SessionAuthorizer> wrapper() { return impl; }
 

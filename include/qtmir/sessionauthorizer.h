@@ -39,14 +39,14 @@ public:
     ~SessionAuthorizer();
 
     virtual bool connectionIsAllowed(miral::ApplicationCredentials const& creds);
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     virtual bool configureDisplayIsAllowed(miral::ApplicationCredentials const& creds);
     virtual bool setBaseDisplayConfigurationIsAllowed(miral::ApplicationCredentials const& creds);
     virtual bool screencastIsAllowed(miral::ApplicationCredentials const& creds);
-#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 0, 0)
     virtual bool promptSessionIsAllowed(miral::ApplicationCredentials const& creds);
-#endif
     virtual bool configureInputIsAllowed(miral::ApplicationCredentials const& creds);
     virtual bool setBaseInputConfigurationIsAllowed(miral::ApplicationCredentials const& creds);
+#endif
 Q_SIGNALS:
     // needs to be blocked queued signal which returns value for authorized
     void requestAuthorizationForSession(const pid_t &pid, bool &authorized);
