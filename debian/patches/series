@@ -8,3 +8,4 @@
 2006_env-opt-to-disable-mir-ssd-drawing.patch
 2007_displayclient_lvds.patch
 2008_poll_EINTR_resilience.patch
+2009_wayland_apply_output_scale.patch
