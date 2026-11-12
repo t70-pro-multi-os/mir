@@ -7,15 +7,11 @@
 1003-workaround-gcc-ICE-bug.patch
 
 # UBports-specific patches
-ubports/0001-Don-t-print-flout-due-to-bug-in-libhybris-that-make-.patch
 ubports/0002-Nested-patchwork-Use-eglImage-for-software-buffers.patch
 ubports/0003-Use-drmModeGetResources-as-fallback-for-modeset-prob.patch
 ubports/0004-Increase-max-amount-of-data-ints-in-MirBufferPackage.patch
 ubports/0005-Add-10bpp-2bpp-alpha-RGBA-pixel-format-to-MirPixelFo.patch
 ubports/0006-NO-MERGE-Add-envar-to-enable-mirs-own-window-decor.patch
-ubports/0007-DO-NOT-MERGE-Temp-fix-for-wrongly-scaled-buffers.patch
-ubports/0008-wayland-platform-Allow-apply_to-to-set-scale-and-for.patch
-ubports/0009-Revert-Merge-1366.patch
 ubports/0010-Wayland-platform-Compositing-shouldn-t-block.patch
 ubports/0011-Enable-nested-platform-BufferAllocator-to-pass-Wayla.patch
 ubports/0012-nested-make-shared-EGL-context-in-EGLDisplayHandle-c.patch
