@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TheKit <thekit@disroot.org>
+Date: Fri, 13 Nov 2026 17:57:46 +0200
+Subject: [PATCH] frontend_wayland: name sessions after LSC_SESSION_NAME
+
+lightdm tells lomiri-system-compositor which session is active by the
+name it gave it. Mirclient clients passed that name on connect. Let a
+Wayland client pass it in its environment as LSC_SESSION_NAME.
+---
+--- a/src/server/frontend_wayland/wayland_connector.cpp
++++ b/src/server/frontend_wayland/wayland_connector.cpp
+@@ -75,6 +75,7 @@
+ #include <linux/input.h>
+ #include <mir/log.h>
+ #include <cstring>
++#include <fstream>
+ 
+ #include "mir/fd.h"
+ 
+@@ -171,6 +172,22 @@
+     "ClientSessionConstructor must be standard layout for wl_container_of to be "
+     "defined behaviour.");
+ 
++// lightdm names each session it starts (MIR_SERVER_NAME). Mirclient passed that
++// name on connect; Wayland can't, so read it from the client's environment.
++// Other clients get a unique name.
++std::string session_name_for(pid_t client_pid)
++{
++    std::ifstream env_file("/proc/" + std::to_string(client_pid) + "/environ");
++    std::string const key{"LSC_SESSION_NAME="};
++    std::string entry;
++    while (std::getline(env_file, entry, '\0'))
++    {
++        if (entry.compare(0, key.size(), key) == 0 && entry.size() > key.size())
++            return entry.substr(key.size());
++    }
++    return "wayland-" + std::to_string(client_pid);
++}
++
+ void create_client_session(wl_listener* listener, void* data)
+ {
+     auto client = reinterpret_cast<wl_client*>(data);
+@@ -198,8 +215,7 @@
+         return;
+     }
+ 
+-    // Create a unique name for the client based on PID
+-    auto const client_name = "wayland-" + std::to_string(client_pid);
++    auto const client_name = session_name_for(client_pid);
+ 
+     auto session = construction_context->shell->open_session(
+         client_pid,
