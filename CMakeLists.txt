@@ -24,7 +24,7 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS
 )
 
 if(WITH_MIR2)
-    pkg_check_modules(MIRSERVER REQUIRED IMPORTED_TARGET mirserver>=2.25)
+    pkg_check_modules(MIRSERVER REQUIRED IMPORTED_TARGET mirserver>=2.28)
     pkg_check_modules(MIRAL REQUIRED IMPORTED_TARGET miral>=5.6)
     pkg_check_modules(MIRCOMMON REQUIRED IMPORTED_TARGET mircommon)
     pkg_check_modules(MIRCORE REQUIRED IMPORTED_TARGET mircore)
