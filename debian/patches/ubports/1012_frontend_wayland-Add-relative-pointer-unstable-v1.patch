@@ -1,0 +1,877 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TheKit <thekit@disroot.org>
+Date: Fri, 13 Nov 2026 20:55:00 +0200
+Subject: [PATCH] frontend_wayland: add relative-pointer-unstable-v1
+
+A nested Wayland compositor only sees pointer positions, which are
+clamped at the edges of the host outputs. Mirclient also passed the
+relative motion. Send it over Wayland too.
+---
+--- a/src/server/frontend_wayland/CMakeLists.txt
++++ b/src/server/frontend_wayland/CMakeLists.txt
+@@ -29,6 +29,7 @@
+   xdg_shell_stable.cpp          xdg_shell_stable.h
+   xdg_output_v1.cpp             xdg_output_v1.h
+   layer_shell_v1.cpp            layer_shell_v1.h
++  relative_pointer_v1.cpp       relative_pointer_v1.h
+   deleted_for_resource.cpp      deleted_for_resource.h
+   wl_region.cpp                 wl_region.h
+   ${PROJECT_SOURCE_DIR}/include/server/mir/frontend/wayland.h
+--- /dev/null
++++ b/src/server/frontend_wayland/relative_pointer_v1.cpp
+@@ -0,0 +1,89 @@
++/*
++ * Copyright © 2026 UBports Foundation
++ *
++ * This program is free software: you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 3,
++ * as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include "relative_pointer_v1.h"
++#include "wl_pointer.h"
++
++namespace mf = mir::frontend;
++namespace mw = mir::wayland;
++
++namespace
++{
++class RelativePointerManagerV1 : public mw::RelativePointerManagerV1::Global
++{
++public:
++    RelativePointerManagerV1(wl_display* display)
++        : Global(display, Version<1>())
++    {
++    }
++
++private:
++    class Instance : public mw::RelativePointerManagerV1
++    {
++    public:
++        Instance(wl_resource* resource)
++            : mw::RelativePointerManagerV1{resource, Version<1>()}
++        {
++        }
++
++    private:
++        void destroy() override
++        {
++            destroy_wayland_object();
++        }
++
++        void get_relative_pointer(wl_resource* id, wl_resource* pointer) override
++        {
++            new mf::RelativePointerV1{id, static_cast<mf::WlPointer*>(mw::Pointer::from(pointer))};
++        }
++    };
++
++    void bind(wl_resource* new_resource) override
++    {
++        new Instance{new_resource};
++    }
++};
++}
++
++auto mf::create_relative_pointer_manager_v1(wl_display* display)
++-> std::shared_ptr<mw::RelativePointerManagerV1::Global>
++{
++    return std::make_shared<RelativePointerManagerV1>(display);
++}
++
++mf::RelativePointerV1::RelativePointerV1(wl_resource* id, WlPointer* pointer)
++    : wayland::RelativePointerV1{id, Version<1>()},
++      pointer{pointer}
++{
++    if (pointer)
++        pointer->add_relative_pointer(this);
++}
++
++mf::RelativePointerV1::~RelativePointerV1()
++{
++    if (pointer)
++        pointer->remove_relative_pointer(this);
++}
++
++void mf::RelativePointerV1::pointer_destroyed()
++{
++    pointer = nullptr;
++}
++
++void mf::RelativePointerV1::destroy()
++{
++    destroy_wayland_object();
++}
+--- /dev/null
++++ b/src/server/frontend_wayland/relative_pointer_v1.h
+@@ -0,0 +1,52 @@
++/*
++ * Copyright © 2026 UBports Foundation
++ *
++ * This program is free software: you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 3,
++ * as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef MIR_FRONTEND_RELATIVE_POINTER_V1_H
++#define MIR_FRONTEND_RELATIVE_POINTER_V1_H
++
++#include "relative-pointer-unstable-v1_wrapper.h"
++
++#include <memory>
++
++struct wl_display;
++
++namespace mir
++{
++namespace frontend
++{
++class WlPointer;
++
++auto create_relative_pointer_manager_v1(wl_display* display)
++-> std::shared_ptr<wayland::RelativePointerManagerV1::Global>;
++
++class RelativePointerV1 : public wayland::RelativePointerV1
++{
++public:
++    RelativePointerV1(wl_resource* id, WlPointer* pointer);
++    ~RelativePointerV1();
++
++    /// Called by the WlPointer when it goes away first
++    void pointer_destroyed();
++
++private:
++    WlPointer* pointer;
++
++    void destroy() override;
++};
++}
++}
++
++#endif // MIR_FRONTEND_RELATIVE_POINTER_V1_H
+--- a/src/server/frontend_wayland/wayland_default_configuration.cpp
++++ b/src/server/frontend_wayland/wayland_default_configuration.cpp
+@@ -24,6 +24,7 @@
+ #include "xdg_shell_stable.h"
+ #include "xdg_output_v1.h"
+ #include "layer_shell_v1.h"
++#include "relative_pointer_v1.h"
+ #include "xwayland_wm_shell.h"
+ #include "mir_display.h"
+ #include "wl_seat.h"
+@@ -44,7 +45,8 @@
+     return std::vector<std::string>{
+         mw::Shell::interface_name,
+         mw::XdgWmBase::interface_name,
+-        mw::XdgShellV6::interface_name};
++        mw::XdgShellV6::interface_name,
++        mw::RelativePointerManagerV1::interface_name};
+ }
+ 
+ auto mf::get_supported_extensions() -> std::vector<std::string>
+@@ -58,7 +60,8 @@
+         mw::XdgWmBase::interface_name,
+         mw::XdgShellV6::interface_name,
+         mw::LayerShellV1::interface_name,
+-        mw::XdgOutputManagerV1::interface_name};
++        mw::XdgOutputManagerV1::interface_name,
++        mw::RelativePointerManagerV1::interface_name};
+ }
+ 
+ namespace
+@@ -111,6 +114,11 @@
+                     mw::XdgOutputManagerV1::interface_name,
+                     create_xdg_output_manager_v1(display, output_manager));
+ 
++            if (extension.find(mw::RelativePointerManagerV1::interface_name) != extension.end())
++                add_extension(
++                    mw::RelativePointerManagerV1::interface_name,
++                    mf::create_relative_pointer_manager_v1(display));
++
+             if (x11_enabled) {
+                 add_extension(
+                     "x11-support",
+--- a/src/server/frontend_wayland/wayland_input_dispatcher.cpp
++++ b/src/server/frontend_wayland/wayland_input_dispatcher.cpp
+@@ -215,19 +215,25 @@
+     geom::Displacement const axis_motion{
+         mir_pointer_event_axis_value(event, mir_pointer_axis_hscroll) * 10,
+         mir_pointer_event_axis_value(event, mir_pointer_axis_vscroll) * 10};
++    // Unlike the position, this is not clamped at the edges of the outputs
++    auto const relative_x = mir_pointer_event_axis_value(event, mir_pointer_axis_relative_x);
++    auto const relative_y = mir_pointer_event_axis_value(event, mir_pointer_axis_relative_y);
+     bool const send_motion = (!last_pointer_position || position != last_pointer_position.value());
+     bool const send_axis = (axis_motion != geom::Displacement{});
++    bool const send_relative = (relative_x != 0 || relative_y != 0);
+ 
+     last_pointer_position = position;
+ 
+-    if (send_motion || send_axis)
++    if (send_motion || send_axis || send_relative)
+     {
+         seat->for_each_listener(
+             client,
+-            [&ms, wl_surface = wl_surface, &send_motion, &position, &send_axis, &axis_motion](WlPointer* pointer)
++            [&](WlPointer* pointer)
+             {
+                 if (send_motion)
+                     pointer->motion(ms, wl_surface, position);
++                if (send_relative)
++                    pointer->relative_motion(ms, relative_x, relative_y);
+                 if (send_axis)
+                     pointer->axis(ms, axis_motion);
+                 pointer->frame();
+--- a/src/server/frontend_wayland/wl_pointer.cpp
++++ b/src/server/frontend_wayland/wl_pointer.cpp
+@@ -20,6 +20,7 @@
+ 
+ #include "wayland_utils.h"
+ #include "wl_surface.h"
++#include "relative_pointer_v1.h"
+ 
+ #include "mir/executor.h"
+ #include "mir/frontend/wayland.h"
+@@ -34,6 +35,7 @@
+ #include <linux/input-event-codes.h>
+ #include <boost/throw_exception.hpp>
+ #include <string.h> // memcpy
++#include <algorithm>
+ 
+ namespace mf = mir::frontend;
+ namespace ms = mir::scene;
+@@ -127,6 +129,8 @@
+ 
+ mf::WlPointer::~WlPointer()
+ {
++    for (auto const relative_pointer : relative_pointers)
++        relative_pointer->pointer_destroyed();
+     if (surface_under_cursor)
+         surface_under_cursor.value()->remove_destroy_listener(this);
+     on_destroy(this);
+@@ -218,6 +222,30 @@
+     }
+ }
+ 
++void mf::WlPointer::relative_motion(std::chrono::milliseconds const& ms, double dx, double dy)
++{
++    if (relative_pointers.empty())
++        return;
++
++    uint64_t const us = ms.count() * 1000;
++    // Mir does not keep unaccelerated motion, so send the same values for both
++    for (auto const relative_pointer : relative_pointers)
++        relative_pointer->send_relative_motion_event(us >> 32, us & 0xffffffff, dx, dy, dx, dy);
++    can_send_frame = true;
++}
++
++void mf::WlPointer::add_relative_pointer(RelativePointerV1* relative_pointer)
++{
++    relative_pointers.push_back(relative_pointer);
++}
++
++void mf::WlPointer::remove_relative_pointer(RelativePointerV1* relative_pointer)
++{
++    relative_pointers.erase(
++        std::remove(relative_pointers.begin(), relative_pointers.end(), relative_pointer),
++        relative_pointers.end());
++}
++
+ void mf::WlPointer::frame()
+ {
+     if (can_send_frame && version_supports_frame())
+--- a/src/server/frontend_wayland/wl_pointer.h
++++ b/src/server/frontend_wayland/wl_pointer.h
+@@ -28,6 +28,7 @@
+ #include <chrono>
+ #include <functional>
+ #include <experimental/optional>
++#include <vector>
+ 
+ struct MirInputEvent;
+ typedef unsigned int MirPointerButtons;
+@@ -42,6 +43,7 @@
+ namespace frontend
+ {
+ class WlSurface;
++class RelativePointerV1;
+ 
+ class WlPointer : public wayland::Pointer
+ {
+@@ -65,8 +67,12 @@
+         WlSurface* parent_surface,
+         geometry::Point const& position_on_parent);
+     void axis(std::chrono::milliseconds const& ms, geometry::Displacement const& scroll);
++    void relative_motion(std::chrono::milliseconds const& ms, double dx, double dy);
+     void frame();
+ 
++    void add_relative_pointer(RelativePointerV1* relative_pointer);
++    void remove_relative_pointer(RelativePointerV1* relative_pointer);
++
+     struct Cursor;
+ 
+ private:
+@@ -87,6 +93,7 @@
+     ///@}
+ 
+     std::unique_ptr<Cursor> cursor;
++    std::vector<RelativePointerV1*> relative_pointers;
+ };
+ 
+ }
+--- a/src/wayland/generated/CMakeLists.txt
++++ b/src/wayland/generated/CMakeLists.txt
+@@ -37,6 +37,7 @@
+ GENERATE_PROTOCOL("_" "xdg-shell") # empty prefix is not allowed, but '_' won't match anything, so it is ignored
+ GENERATE_PROTOCOL("z" "xdg-output-unstable-v1")
+ GENERATE_PROTOCOL("zwlr_" "wlr-layer-shell-unstable-v1")
++GENERATE_PROTOCOL("zwp_" "relative-pointer-unstable-v1")
+ 
+ add_custom_target(refresh-wayland-wrapper
+     DEPENDS ${GENERATED_FILES}
+--- /dev/null
++++ b/src/wayland/generated/relative-pointer-unstable-v1_wrapper.cpp
+@@ -0,0 +1,260 @@
++/*
++ * AUTOGENERATED - DO NOT EDIT
++ *
++ * This file is generated from relative-pointer-unstable-v1.xml
++ * To regenerate, run the “refresh-wayland-wrapper” target.
++ */
++
++#include "relative-pointer-unstable-v1_wrapper.h"
++
++#include <boost/throw_exception.hpp>
++#include <boost/exception/diagnostic_information.hpp>
++
++#include <wayland-server-core.h>
++
++#include "mir/log.h"
++
++namespace mir
++{
++namespace wayland
++{
++extern struct wl_interface const wl_pointer_interface_data;
++extern struct wl_interface const zwp_relative_pointer_manager_v1_interface_data;
++extern struct wl_interface const zwp_relative_pointer_v1_interface_data;
++}
++}
++
++namespace mw = mir::wayland;
++
++namespace
++{
++struct wl_interface const* all_null_types [] {
++    nullptr,
++    nullptr,
++    nullptr,
++    nullptr,
++    nullptr,
++    nullptr};
++}
++
++// RelativePointerManagerV1
++
++mw::RelativePointerManagerV1* mw::RelativePointerManagerV1::from(struct wl_resource* resource)
++{
++    return static_cast<RelativePointerManagerV1*>(wl_resource_get_user_data(resource));
++}
++
++struct mw::RelativePointerManagerV1::Thunks
++{
++    static int const supported_version;
++
++    static void destroy_thunk(struct wl_client* client, struct wl_resource* resource)
++    {
++        auto me = static_cast<RelativePointerManagerV1*>(wl_resource_get_user_data(resource));
++        try
++        {
++            me->destroy();
++        }
++        catch(...)
++        {
++            internal_error_processing_request(client, "RelativePointerManagerV1::destroy()");
++        }
++    }
++
++    static void get_relative_pointer_thunk(struct wl_client* client, struct wl_resource* resource, uint32_t id, struct wl_resource* pointer)
++    {
++        auto me = static_cast<RelativePointerManagerV1*>(wl_resource_get_user_data(resource));
++        wl_resource* id_resolved{
++            wl_resource_create(client, &zwp_relative_pointer_v1_interface_data, wl_resource_get_version(resource), id)};
++        if (id_resolved == nullptr)
++        {
++            wl_client_post_no_memory(client);
++            BOOST_THROW_EXCEPTION((std::bad_alloc{}));
++        }
++        try
++        {
++            me->get_relative_pointer(id_resolved, pointer);
++        }
++        catch(...)
++        {
++            internal_error_processing_request(client, "RelativePointerManagerV1::get_relative_pointer()");
++        }
++    }
++
++    static void resource_destroyed_thunk(wl_resource* resource)
++    {
++        delete static_cast<RelativePointerManagerV1*>(wl_resource_get_user_data(resource));
++    }
++
++    static void bind_thunk(struct wl_client* client, void* data, uint32_t version, uint32_t id)
++    {
++        auto me = static_cast<RelativePointerManagerV1::Global*>(data);
++        auto resource = wl_resource_create(
++            client,
++            &zwp_relative_pointer_manager_v1_interface_data,
++            std::min((int)version, Thunks::supported_version),
++            id);
++        if (resource == nullptr)
++        {
++            wl_client_post_no_memory(client);
++            BOOST_THROW_EXCEPTION((std::bad_alloc{}));
++        }
++        try
++        {
++            me->bind(resource);
++        }
++        catch(...)
++        {
++            internal_error_processing_request(client, "RelativePointerManagerV1 global bind");
++        }
++    }
++
++    static struct wl_interface const* get_relative_pointer_types[];
++    static struct wl_message const request_messages[];
++    static void const* request_vtable[];
++};
++
++int const mw::RelativePointerManagerV1::Thunks::supported_version = 1;
++
++mw::RelativePointerManagerV1::RelativePointerManagerV1(struct wl_resource* resource, Version<1>)
++    : client{wl_resource_get_client(resource)},
++      resource{resource}
++{
++    if (resource == nullptr)
++    {
++        BOOST_THROW_EXCEPTION((std::bad_alloc{}));
++    }
++    wl_resource_set_implementation(resource, Thunks::request_vtable, this, &Thunks::resource_destroyed_thunk);
++}
++
++bool mw::RelativePointerManagerV1::is_instance(wl_resource* resource)
++{
++    return wl_resource_instance_of(resource, &zwp_relative_pointer_manager_v1_interface_data, Thunks::request_vtable);
++}
++
++void mw::RelativePointerManagerV1::destroy_wayland_object() const
++{
++    wl_resource_destroy(resource);
++}
++
++mw::RelativePointerManagerV1::Global::Global(wl_display* display, Version<1>)
++    : wayland::Global{
++          wl_global_create(
++              display,
++              &zwp_relative_pointer_manager_v1_interface_data,
++              Thunks::supported_version,
++              this,
++              &Thunks::bind_thunk)}
++{}
++
++auto mw::RelativePointerManagerV1::Global::interface_name() const -> char const*
++{
++    return RelativePointerManagerV1::interface_name;
++}
++
++struct wl_interface const* mw::RelativePointerManagerV1::Thunks::get_relative_pointer_types[] {
++    &zwp_relative_pointer_v1_interface_data,
++    &wl_pointer_interface_data};
++
++struct wl_message const mw::RelativePointerManagerV1::Thunks::request_messages[] {
++    {"destroy", "", all_null_types},
++    {"get_relative_pointer", "no", get_relative_pointer_types}};
++
++void const* mw::RelativePointerManagerV1::Thunks::request_vtable[] {
++    (void*)Thunks::destroy_thunk,
++    (void*)Thunks::get_relative_pointer_thunk};
++
++// RelativePointerV1
++
++mw::RelativePointerV1* mw::RelativePointerV1::from(struct wl_resource* resource)
++{
++    return static_cast<RelativePointerV1*>(wl_resource_get_user_data(resource));
++}
++
++struct mw::RelativePointerV1::Thunks
++{
++    static int const supported_version;
++
++    static void destroy_thunk(struct wl_client* client, struct wl_resource* resource)
++    {
++        auto me = static_cast<RelativePointerV1*>(wl_resource_get_user_data(resource));
++        try
++        {
++            me->destroy();
++        }
++        catch(...)
++        {
++            internal_error_processing_request(client, "RelativePointerV1::destroy()");
++        }
++    }
++
++    static void resource_destroyed_thunk(wl_resource* resource)
++    {
++        delete static_cast<RelativePointerV1*>(wl_resource_get_user_data(resource));
++    }
++
++    static struct wl_message const request_messages[];
++    static struct wl_message const event_messages[];
++    static void const* request_vtable[];
++};
++
++int const mw::RelativePointerV1::Thunks::supported_version = 1;
++
++mw::RelativePointerV1::RelativePointerV1(struct wl_resource* resource, Version<1>)
++    : client{wl_resource_get_client(resource)},
++      resource{resource}
++{
++    if (resource == nullptr)
++    {
++        BOOST_THROW_EXCEPTION((std::bad_alloc{}));
++    }
++    wl_resource_set_implementation(resource, Thunks::request_vtable, this, &Thunks::resource_destroyed_thunk);
++}
++
++void mw::RelativePointerV1::send_relative_motion_event(uint32_t utime_hi, uint32_t utime_lo, double dx, double dy, double dx_unaccel, double dy_unaccel) const
++{
++    wl_fixed_t dx_resolved{wl_fixed_from_double(dx)};
++    wl_fixed_t dy_resolved{wl_fixed_from_double(dy)};
++    wl_fixed_t dx_unaccel_resolved{wl_fixed_from_double(dx_unaccel)};
++    wl_fixed_t dy_unaccel_resolved{wl_fixed_from_double(dy_unaccel)};
++    wl_resource_post_event(resource, Opcode::relative_motion, utime_hi, utime_lo, dx_resolved, dy_resolved, dx_unaccel_resolved, dy_unaccel_resolved);
++}
++
++bool mw::RelativePointerV1::is_instance(wl_resource* resource)
++{
++    return wl_resource_instance_of(resource, &zwp_relative_pointer_v1_interface_data, Thunks::request_vtable);
++}
++
++void mw::RelativePointerV1::destroy_wayland_object() const
++{
++    wl_resource_destroy(resource);
++}
++
++struct wl_message const mw::RelativePointerV1::Thunks::request_messages[] {
++    {"destroy", "", all_null_types}};
++
++struct wl_message const mw::RelativePointerV1::Thunks::event_messages[] {
++    {"relative_motion", "uuffff", all_null_types}};
++
++void const* mw::RelativePointerV1::Thunks::request_vtable[] {
++    (void*)Thunks::destroy_thunk};
++
++namespace mir
++{
++namespace wayland
++{
++
++struct wl_interface const zwp_relative_pointer_manager_v1_interface_data {
++    mw::RelativePointerManagerV1::interface_name,
++    mw::RelativePointerManagerV1::Thunks::supported_version,
++    2, mw::RelativePointerManagerV1::Thunks::request_messages,
++    0, nullptr};
++
++struct wl_interface const zwp_relative_pointer_v1_interface_data {
++    mw::RelativePointerV1::interface_name,
++    mw::RelativePointerV1::Thunks::supported_version,
++    1, mw::RelativePointerV1::Thunks::request_messages,
++    1, mw::RelativePointerV1::Thunks::event_messages};
++
++}
++}
+--- /dev/null
++++ b/src/wayland/generated/relative-pointer-unstable-v1_wrapper.h
+@@ -0,0 +1,95 @@
++/*
++ * AUTOGENERATED - DO NOT EDIT
++ *
++ * This file is generated from relative-pointer-unstable-v1.xml
++ * To regenerate, run the “refresh-wayland-wrapper” target.
++ */
++
++#ifndef MIR_FRONTEND_WAYLAND_RELATIVE_POINTER_UNSTABLE_V1_XML_WRAPPER
++#define MIR_FRONTEND_WAYLAND_RELATIVE_POINTER_UNSTABLE_V1_XML_WRAPPER
++
++#include <experimental/optional>
++
++#include "mir/fd.h"
++#include <wayland-server-core.h>
++
++#include "mir/wayland/wayland_base.h"
++
++namespace mir
++{
++namespace wayland
++{
++
++class RelativePointerManagerV1;
++class RelativePointerV1;
++
++class RelativePointerManagerV1 : public Resource
++{
++public:
++    static char const constexpr* interface_name = "zwp_relative_pointer_manager_v1";
++
++    static RelativePointerManagerV1* from(struct wl_resource*);
++
++    RelativePointerManagerV1(struct wl_resource* resource, Version<1>);
++    virtual ~RelativePointerManagerV1() = default;
++
++    void destroy_wayland_object() const;
++
++    struct wl_client* const client;
++    struct wl_resource* const resource;
++
++    struct Thunks;
++
++    static bool is_instance(wl_resource* resource);
++
++    class Global : public wayland::Global
++    {
++    public:
++        Global(wl_display* display, Version<1>);
++
++        auto interface_name() const -> char const* override;
++
++    private:
++        virtual void bind(wl_resource* new_zwp_relative_pointer_manager_v1) = 0;
++        friend RelativePointerManagerV1::Thunks;
++    };
++
++private:
++    virtual void destroy() = 0;
++    virtual void get_relative_pointer(struct wl_resource* id, struct wl_resource* pointer) = 0;
++};
++
++class RelativePointerV1 : public Resource
++{
++public:
++    static char const constexpr* interface_name = "zwp_relative_pointer_v1";
++
++    static RelativePointerV1* from(struct wl_resource*);
++
++    RelativePointerV1(struct wl_resource* resource, Version<1>);
++    virtual ~RelativePointerV1() = default;
++
++    void send_relative_motion_event(uint32_t utime_hi, uint32_t utime_lo, double dx, double dy, double dx_unaccel, double dy_unaccel) const;
++
++    void destroy_wayland_object() const;
++
++    struct wl_client* const client;
++    struct wl_resource* const resource;
++
++    struct Opcode
++    {
++        static uint32_t const relative_motion = 0;
++    };
++
++    struct Thunks;
++
++    static bool is_instance(wl_resource* resource);
++
++private:
++    virtual void destroy() = 0;
++};
++
++}
++}
++
++#endif // MIR_FRONTEND_WAYLAND_RELATIVE_POINTER_UNSTABLE_V1_XML_WRAPPER
+--- /dev/null
++++ b/src/wayland/protocol/relative-pointer-unstable-v1.xml
+@@ -0,0 +1,136 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<protocol name="relative_pointer_unstable_v1">
++
++  <copyright>
++    Copyright © 2014      Jonas Ådahl
++    Copyright © 2015      Red Hat Inc.
++
++    Permission is hereby granted, free of charge, to any person obtaining a
++    copy of this software and associated documentation files (the "Software"),
++    to deal in the Software without restriction, including without limitation
++    the rights to use, copy, modify, merge, publish, distribute, sublicense,
++    and/or sell copies of the Software, and to permit persons to whom the
++    Software is furnished to do so, subject to the following conditions:
++
++    The above copyright notice and this permission notice (including the next
++    paragraph) shall be included in all copies or substantial portions of the
++    Software.
++
++    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
++    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
++    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
++    DEALINGS IN THE SOFTWARE.
++  </copyright>
++
++  <description summary="protocol for relative pointer motion events">
++    This protocol specifies a set of interfaces used for making clients able to
++    receive relative pointer events not obstructed by barriers (such as the
++    monitor edge or other pointer barriers).
++
++    To start receiving relative pointer events, a client must first bind the
++    global interface "wp_relative_pointer_manager" which, if a compositor
++    supports relative pointer motion events, is exposed by the registry. After
++    having created the relative pointer manager proxy object, the client uses
++    it to create the actual relative pointer object using the
++    "get_relative_pointer" request given a wl_pointer. The relative pointer
++    motion events will then, when applicable, be transmitted via the proxy of
++    the newly created relative pointer object. See the documentation of the
++    relative pointer interface for more details.
++
++    Warning! The protocol described in this file is experimental and backward
++    incompatible changes may be made. Backward compatible changes may be added
++    together with the corresponding interface version bump. Backward
++    incompatible changes are done by bumping the version number in the protocol
++    and interface names and resetting the interface version. Once the protocol
++    is to be declared stable, the 'z' prefix and the version number in the
++    protocol and interface names are removed and the interface version number is
++    reset.
++  </description>
++
++  <interface name="zwp_relative_pointer_manager_v1" version="1">
++    <description summary="get relative pointer objects">
++      A global interface used for getting the relative pointer object for a
++      given pointer.
++    </description>
++
++    <request name="destroy" type="destructor">
++      <description summary="destroy the relative pointer manager object">
++	Used by the client to notify the server that it will no longer use this
++	relative pointer manager object.
++      </description>
++    </request>
++
++    <request name="get_relative_pointer">
++      <description summary="get a relative pointer object">
++	Create a relative pointer interface given a wl_pointer object. See the
++	wp_relative_pointer interface for more details.
++      </description>
++      <arg name="id" type="new_id" interface="zwp_relative_pointer_v1"/>
++      <arg name="pointer" type="object" interface="wl_pointer"/>
++    </request>
++  </interface>
++
++  <interface name="zwp_relative_pointer_v1" version="1">
++    <description summary="relative pointer object">
++      A wp_relative_pointer object is an extension to the wl_pointer interface
++      used for emitting relative pointer events. It shares the same focus as
++      wl_pointer objects of the same seat and will only emit events when it has
++      focus.
++    </description>
++
++    <request name="destroy" type="destructor">
++      <description summary="release the relative pointer object"/>
++    </request>
++
++    <event name="relative_motion">
++      <description summary="relative pointer motion">
++	Relative x/y pointer motion from the pointer of the seat associated with
++	this object.
++
++	A relative motion is in the same dimension as regular wl_pointer motion
++	events, except they do not represent an absolute position. For example,
++	moving a pointer from (x, y) to (x', y') would have the equivalent
++	relative motion (x' - x, y' - y). If a pointer motion caused the
++	absolute pointer position to be clipped by for example the edge of the
++	monitor, the relative motion is unaffected by the clipping and will
++	represent the unclipped motion.
++
++	This event also contains non-accelerated motion deltas. The
++	non-accelerated delta is, when applicable, the regular pointer motion
++	delta as it was before having applied motion acceleration and other
++	transformations such as normalization.
++
++	Note that the non-accelerated delta does not represent 'raw' events as
++	they were read from some device. Pointer motion acceleration is device-
++	and configuration-specific and non-accelerated deltas and accelerated
++	deltas may have the same value on some devices.
++
++	Relative motions are not coupled to wl_pointer.motion events, and can be
++	sent in combination with such events, but also independently. There may
++	also be scenarios where wl_pointer.motion is sent, but there is no
++	relative motion. The order of an absolute and relative motion event
++	originating from the same physical motion is not guaranteed.
++
++	If the client needs button events or focus state, it can receive them
++	from a wl_pointer object of the same seat that the wp_relative_pointer
++	object is associated with.
++      </description>
++      <arg name="utime_hi" type="uint"
++	   summary="high 32 bits of a 64 bit timestamp with microsecond granularity"/>
++      <arg name="utime_lo" type="uint"
++	   summary="low 32 bits of a 64 bit timestamp with microsecond granularity"/>
++      <arg name="dx" type="fixed"
++	   summary="the x component of the motion vector"/>
++      <arg name="dy" type="fixed"
++	   summary="the y component of the motion vector"/>
++      <arg name="dx_unaccel" type="fixed"
++	   summary="the x component of the unaccelerated motion vector"/>
++      <arg name="dy_unaccel" type="fixed"
++	   summary="the y component of the unaccelerated motion vector"/>
++    </event>
++  </interface>
++
++</protocol>
+--- a/src/wayland/symbols.map
++++ b/src/wayland/symbols.map
+@@ -232,6 +232,20 @@
+     typeinfo?for?mir::wayland::XdgOutputManagerV1::Global;
+     vtable?for?mir::wayland::XdgOutputManagerV1::Global;
+ 
++    mir::wayland::RelativePointerManagerV1::*;
++    non-virtual?thunk?to?mir::wayland::RelativePointerManagerV1::*;
++    typeinfo?for?mir::wayland::RelativePointerManagerV1;
++    vtable?for?mir::wayland::RelativePointerManagerV1;
++    typeinfo?for?mir::wayland::RelativePointerManagerV1::Global;
++    vtable?for?mir::wayland::RelativePointerManagerV1::Global;
++
++    mir::wayland::RelativePointerV1::*;
++    non-virtual?thunk?to?mir::wayland::RelativePointerV1::*;
++    typeinfo?for?mir::wayland::RelativePointerV1;
++    vtable?for?mir::wayland::RelativePointerV1;
++    typeinfo?for?mir::wayland::RelativePointerV1::Global;
++    vtable?for?mir::wayland::RelativePointerV1::Global;
++
+     mir::wayland::XdgOutputV1::*;
+     non-virtual?thunk?to?mir::wayland::XdgOutputV1::*;
+     typeinfo?for?mir::wayland::XdgOutputV1;
+@@ -282,6 +296,8 @@
+     mir::wayland::zxdg_toplevel_v6_interface_data;
+     mir::wayland::zxdg_output_v1_interface_data;
+     mir::wayland::zxdg_output_manager_v1_interface_data;
++    mir::wayland::zwp_relative_pointer_manager_v1_interface_data;
++    mir::wayland::zwp_relative_pointer_v1_interface_data;
+ 
+     mir::wayland::Resource::*;
+     typeinfo?for?mir::wayland::Resource;
