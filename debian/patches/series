@@ -53,3 +53,4 @@ ubports/0050-Make-sure-to-call-connection_is_allowed-on-xwayland-.patch
 
 # UBports: Make Wayland sessions have a valid name
 ubports/1010_frontend_wayland-Create-names-for-Wayland-client-ses.patch
+ubports/1011_frontend_wayland-Name-sessions-after-LSC_SESSION_NAME.patch
