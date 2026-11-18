@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TheKit <thekit@disroot.org>
+Date: Mon, 9 Nov 2026 18:10:00 +0200
+Subject: [PATCH] platforms/wayland: log output changes for hotplug debugging
+
+Temporary, not for merging.
+---
+--- a/src/platforms/wayland/displayclient.cpp
++++ b/src/platforms/wayland/displayclient.cpp
+@@ -30,6 +30,8 @@
+ 
+ #include <boost/throw_exception.hpp>
+ 
++#include <mir/log.h>
++
+ #include <algorithm>
+ #include <condition_variable>
+ #include <cstring>
+@@ -326,6 +328,8 @@
+             dcout.current_mode_index = dcout.modes.size() - 1;
+         }
+         pending_toplevel_size.reset();
++        mir::log_info("DEBUG wayland: output id %d configured to %dx%d px",
++            dcout.id.as_value(), pixels.width.as_int(), pixels.height.as_int());
+         output_size = pixels;
+         if (!has_initialized || size_is_changed)
+         {
+@@ -537,6 +541,8 @@
+     std::lock_guard lock{outputs_mutex};
+     conf.for_each_output([this](DisplayConfigurationOutput const& conf_output)
+         {
++            mir::log_info("DEBUG wayland: configure output id %d, type %d, scale %.2f",
++                conf_output.id.as_value(), static_cast<int>(conf_output.type), conf_output.scale);
+             if (conf_output.scale <= 0.0f)
+                 return;
+ 
+@@ -616,6 +622,8 @@
+                     type,
+                     scale,
+                     form_factor)));
++        mir::log_info("DEBUG wayland: bound wl_output global %u as output id %d, type %d, scale %.2f",
++            id, self->bound_outputs[id]->dcout.id.as_value(), static_cast<int>(type), scale);
+     }
+     else if (strcmp(interface, xdg_wm_base_interface.name) == 0)
+     {
+@@ -639,6 +647,8 @@
+     auto const output = self->bound_outputs.find(id);
+     if (output != self->bound_outputs.end())
+     {
++        mir::log_info("DEBUG wayland: removed wl_output global %u (output id %d)",
++            id, output->second->dcout.id.as_value());
+         self->outputs_to_be_deleted.push_back(std::move(output->second));
+         self->bound_outputs.erase(output);
+         lock.unlock();
+@@ -967,6 +977,9 @@
+         for (auto const& output : bound_outputs)
+         {
+             outputs.push_back(output.second->dcout);
++            mir::log_info("DEBUG wayland: reporting output id %d, type %d, scale %.2f",
++                output.second->dcout.id.as_value(), static_cast<int>(output.second->dcout.type),
++                output.second->dcout.scale);
+         }
+     }
+ 

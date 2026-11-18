@@ -1,0 +1,89 @@
+diff --git a/src/platforms/wayland/displayclient.cpp b/src/platforms/wayland/displayclient.cpp
+index bef09d0..d78277b 100644
+--- a/src/platforms/wayland/displayclient.cpp
++++ b/src/platforms/wayland/displayclient.cpp
+@@ -39,6 +39,14 @@
+ namespace mgw = mir::graphics::wayland;
+ namespace geom = mir::geometry;
+ 
++static float internal_scale_override()
++{
++    auto const val = getenv("MIR_WAYLAND_OUTPUT_SCALE_OVERRIDE");
++    if (!val)
++        return 1.0f;
++    return std::stof(std::string(val));
++}
++
+ class mgw::DisplayClient::Output  :
+     public DisplaySyncGroup,
+     public DisplaySink
+@@ -46,7 +54,10 @@ class mgw::DisplayClient::Output  :
+ public:
+     Output(
+         wl_output* output,
+-        DisplayClient* owner);
++        DisplayClient* owner,
++        DisplayConfigurationOutputType type,
++        float scale,
++        MirFormFactor form_factor);
+ 
+     ~Output();
+ 
+@@ -107,7 +118,10 @@ private:
+ 
+ mgw::DisplayClient::Output::Output(
+     wl_output* output,
+-    DisplayClient* owner) :
++    DisplayClient* owner,
++    DisplayConfigurationOutputType type,
++    float scale,
++    MirFormFactor form_factor) :
+     output{output},
+     owner_{owner},
+     surface{wl_compositor_create_surface(owner->compositor)}
+@@ -126,15 +140,15 @@ mgw::DisplayClient::Output::Output(
+ 
+     dcout.id = (DisplayConfigurationOutputId)owner->bound_outputs.size();
+     dcout.card_id = DisplayConfigurationCardId{1};
+-    dcout.type = DisplayConfigurationOutputType::unknown;
++    dcout.type = type;
+     dcout.pixel_formats = {mir_pixel_format_argb_8888,mir_pixel_format_xrgb_8888};
+     dcout.current_format = mir_pixel_format_xrgb_8888;
+     dcout.connected = true;
+     dcout.used = true;
+     dcout.power_mode = mir_power_mode_on;
+     dcout.orientation = MirOrientation::mir_orientation_normal;
+-    dcout.scale = 1.0;
+-    dcout.form_factor = MirFormFactor::mir_form_factor_monitor;
++    dcout.scale = scale;
++    dcout.form_factor = form_factor;
+     dcout.gamma_supported = MirOutputGammaSupported::mir_output_gamma_unsupported;
+ }
+ 
+@@ -557,12 +571,25 @@ void mgw::DisplayClient::new_global(
+         auto output =
+             static_cast<wl_output*>(wl_registry_bind(registry, id, &wl_output_interface, std::min(version, 2u)));
+         std::lock_guard lock{self->outputs_mutex};
++        auto const is_initial = self->bound_outputs.size() == 0;
++        DisplayConfigurationOutputType const type = is_initial ?
++            DisplayConfigurationOutputType::lvds :
++            DisplayConfigurationOutputType::displayport;
++        auto const scale = is_initial ?
++            internal_scale_override() :
++            1.0f;
++        auto const form_factor = is_initial ?
++            MirFormFactor::mir_form_factor_phone :
++            MirFormFactor::mir_form_factor_monitor;
+         self->bound_outputs.insert(
+             std::make_pair(
+                 id,
+                 std::make_unique<Output>(
+                     output,
+-                    self)));
++                    self,
++                    type,
++                    scale,
++                    form_factor)));
+     }
+     else if (strcmp(interface, xdg_wm_base_interface.name) == 0)
+     {
