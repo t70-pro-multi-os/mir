@@ -10,9 +10,9 @@ the Mir 1 nested platform used the relative axes.
 ---
 --- a/src/platforms/wayland/displayclient.cpp	2026-11-13 20:48:21.090838130 +0200
 +++ b/src/platforms/wayland/displayclient.cpp	2026-11-13 20:48:21.115117675 +0200
-@@ -625,6 +625,12 @@
-         mir::log_info("DEBUG wayland: bound wl_output global %u as output id %d, type %d, scale %.2f",
-             id, self->bound_outputs[id]->dcout.id.as_value(), static_cast<int>(type), scale);
+@@ -617,6 +617,12 @@
+                     scale,
+                     form_factor)));
      }
 +    else if (strcmp(interface, zwp_relative_pointer_manager_v1_interface.name) == 0)
 +    {
@@ -23,7 +23,7 @@ the Mir 1 nested platform used the relative axes.
      else if (strcmp(interface, xdg_wm_base_interface.name) == 0)
      {
          static xdg_wm_base_listener const shell_listener{
-@@ -861,8 +867,9 @@
+@@ -851,8 +857,9 @@
                  [](void* self, auto... args) { static_cast<DisplayClient*>(self)->pointer_axis_discrete(args...); },
              };
  
@@ -34,7 +34,7 @@ the Mir 1 nested platform used the relative axes.
      }
  
      if (capabilities & WL_SEAT_CAPABILITY_KEYBOARD)
-@@ -902,6 +909,32 @@
+@@ -892,6 +899,32 @@
  #pragma GCC diagnostic pop
  }
  
