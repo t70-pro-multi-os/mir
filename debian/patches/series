@@ -10,5 +10,4 @@
 2008_poll_EINTR_resilience.patch
 2009_wayland_apply_output_scale.patch
 2010_wayland_stable_output_order.patch
-2011_wayland_debug_output_logging.patch
-2012_wayland_relative_pointer.patch
+2011_wayland_relative_pointer.patch
