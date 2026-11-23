@@ -46,7 +46,6 @@
 #include "screensmodel.h"
 #include "screenplatformwindow.h"
 #include "services.h"
-#include "ubuntutheme.h"
 #include "logging.h"
 
 namespace mg = mir::graphics;
@@ -185,15 +184,8 @@ QPlatformFontDatabase *MirServerIntegration::fontDatabase() const
 
 QStringList MirServerIntegration::themeNames() const
 {
-    return QStringList(QLatin1String(UbuntuTheme::name));
-}
-
-QPlatformTheme *MirServerIntegration::createPlatformTheme(const QString& name) const
-{
-    if (name == QLatin1String(UbuntuTheme::name))
-        return new UbuntuTheme;
-
-    return QGenericUnixTheme::createUnixTheme(name);
+    // Prefer the lomiri-platformtheme
+    return QStringList() << QStringLiteral("lomiri");
 }
 
 QPlatformServices *MirServerIntegration::services() const

@@ -58,6 +58,7 @@ Architecture: linux-any
 Multi-Arch: same
 Depends: ${misc:Depends},
          ${shlibs:Depends},
+Recommends: lomiri-platformtheme,
 Description: Qt platform abstraction (QPA) plugin for a Mir server
  QtMir is a set of Qt5 components to enable one to write a Mir server with Qt.
  It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
@@ -123,6 +124,7 @@ Architecture: linux-any
 Multi-Arch: same
 Depends: ${misc:Depends},
          ${shlibs:Depends},
+Recommends: lomiri-platformtheme,
 Description: Qt platform abstraction (QPA) plugin for a Mir server
  QtMir is a set of Qt5 components to enable one to write a Mir server with Qt.
  It contains a QPA (Qt Platform Abstraction) plugin which creates and manages
