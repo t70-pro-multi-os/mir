@@ -58,6 +58,7 @@ SurfaceObserver::~SurfaceObserver()
 
 void SurfaceObserver::notifySurfaceModifications(const miral::WindowSpecification &modifications)
 {
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     if (modifications.min_width().is_set()) {
         Q_EMIT minimumWidthChanged(modifications.min_width().value().as_int());
     }
@@ -94,6 +95,40 @@ void SurfaceObserver::notifySurfaceModifications(const miral::WindowSpecificatio
     if (modifications.name().is_set()) {
         Q_EMIT nameChanged(QString::fromStdString(modifications.name().value()));
     }
+#else
+    if (modifications.min_width().has_value()) {
+        Q_EMIT minimumWidthChanged(modifications.min_width().value().as_int());
+    }
+    if (modifications.min_height().has_value()) {
+        Q_EMIT minimumHeightChanged(modifications.min_height().value().as_int());
+    }
+    if (modifications.max_width().has_value()) {
+        Q_EMIT maximumWidthChanged(modifications.max_width().value().as_int());
+    }
+    if (modifications.max_height().has_value()) {
+        Q_EMIT maximumHeightChanged(modifications.max_height().value().as_int());
+    }
+    if (modifications.width_inc().has_value()) {
+        Q_EMIT widthIncrementChanged(modifications.width_inc().value().as_int());
+    }
+    if (modifications.height_inc().has_value()) {
+        Q_EMIT heightIncrementChanged(modifications.height_inc().value().as_int());
+    }
+    if (modifications.shell_chrome().has_value()) {
+        Q_EMIT shellChromeChanged(modifications.shell_chrome().value());
+    }
+    if (modifications.input_shape().has_value()) {
+        QRect qRect = calculateBoundingRect(modifications.input_shape().value());
+        Q_EMIT inputBoundsChanged(qRect);
+    }
+    if (modifications.confine_pointer().has_value()) {
+        Q_EMIT confinesMousePointerChanged((modifications.confine_pointer().value() == mir_pointer_confined_oneshot) ||
+                                           (modifications.confine_pointer().value() == mir_pointer_confined_persistent));
+    }
+    if (modifications.name().has_value()) {
+        Q_EMIT nameChanged(QString::fromStdString(modifications.name().value()));
+    }
+#endif
 }
 
 SurfaceObserver *SurfaceObserver::observerForSurface(const mir::scene::Surface *surface)

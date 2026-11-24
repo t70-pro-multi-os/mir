@@ -51,7 +51,11 @@ public:
     void handle_modify_window(
             miral::WindowInfo &windowInfo,
             const miral::WindowSpecification &modifications) override;
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     void handle_raise_window(miral::WindowInfo &windowInfo) override;
+#else
+    void handle_activate_window(miral::WindowInfo &windowInfo) override;
+#endif
 
     auto confirm_placement_on_display(
         const miral::WindowInfo &window_info,
@@ -75,7 +79,11 @@ public:
     void advise_move_to(const miral::WindowInfo &windowInfo, Point topLeft) override;
     void advise_resize(const miral::WindowInfo &info, const Size &newSize) override;
     void advise_delete_window(const miral::WindowInfo &windowInfo) override;
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     void advise_raise(const std::vector<miral::Window> &windows) override;
+#else
+    void advise_raise(std::span<miral::Window const> windows) override;
+#endif
 
 #if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 15, 0)
     void handle_request_drag_and_drop(miral::WindowInfo &window_info) override;
@@ -86,9 +94,17 @@ public:
     Rectangle confirm_inherited_move(const miral::WindowInfo &windowInfo, Displacement movement) override;
 
     void advise_adding_to_workspace(const std::shared_ptr<miral::Workspace> &workspace,
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                                     const std::vector<miral::Window> &windows) override;
+#else
+                                    std::span<miral::Window const> windows) override;
+#endif
     void advise_removing_from_workspace(const std::shared_ptr<miral::Workspace> &workspace,
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                                         const std::vector<miral::Window> &windows) override;
+#else
+                                        std::span<miral::Window const> windows) override;
+#endif
 
     void advise_output_create(miral::Output const& output) override;
     void advise_output_update(miral::Output const& updated, miral::Output const& original) override;

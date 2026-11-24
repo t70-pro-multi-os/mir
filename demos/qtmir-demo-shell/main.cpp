@@ -85,6 +85,7 @@ struct DemoDisplayConfigurationStorage : miroil::DisplayConfigurationStorage
         qDebug() << "OVERRIDE miroil::DisplayConfigurationStorage::save" << f.fileName();
 
         QJsonObject json;
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
         if (options.used.is_set()) json.insert("used", options.used.value());
         if (options.clone_output_index.is_set()) json.insert("clone_output_index", static_cast<int>(options.clone_output_index.value()));
         if (options.mode.is_set()) {
@@ -100,6 +101,23 @@ struct DemoDisplayConfigurationStorage : miroil::DisplayConfigurationStorage
         if (options.orientation.is_set()) json.insert("orientation", static_cast<int>(options.orientation.value()));
         if (options.form_factor.is_set()) json.insert("form_factor", static_cast<int>(options.form_factor.value()));
         if (options.scale.is_set()) json.insert("scale", options.scale.value());
+#else
+        if (options.used.has_value()) json.insert("used", options.used.value());
+        if (options.clone_output_index.has_value()) json.insert("clone_output_index", static_cast<int>(options.clone_output_index.value()));
+        if (options.mode.has_value()) {
+            auto const& mode = options.mode.value();
+
+            QString sz(QString("%1x%2").arg(mode.size.width.as_int()).arg(mode.size.height.as_int()));
+            QJsonObject jsonMode({
+                {"size", sz},
+                {"refresh_rate", mode.refresh_rate }
+            });
+            json.insert("mode", jsonMode);
+        }
+        if (options.orientation.has_value()) json.insert("orientation", static_cast<int>(options.orientation.value()));
+        if (options.form_factor.has_value()) json.insert("form_factor", static_cast<int>(options.form_factor.value()));
+        if (options.scale.has_value()) json.insert("scale", options.scale.value());
+#endif
 
         if (f.open(QIODevice::WriteOnly)) {
             QJsonDocument saveDoc(json);

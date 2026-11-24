@@ -46,7 +46,9 @@
 #include <miral/decorations.h>
 #endif
 #include <miral/application.h>
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
 #include <miral/set_terminator.h>
+#endif
 #include <miral/wayland_extensions.h>
 #include <miral/x11_support.h>
 
@@ -207,11 +209,13 @@ void QMirServerPrivate::run(const std::function<void()> &startCallback)
         qCDebug(QTMIR_MIR_MESSAGES) << "Command line arguments passed to Qt:" << QCoreApplication::arguments();
     }};
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     miral::SetTerminator setTerminator{[](int)
     {
         qDebug() << "Signal caught by Mir, stopping Mir server..";
         QCoreApplication::quit();
     }};
+#endif
 
     miral::WaylandExtensions waylandExtensions{};
     waylandExtensions.add_extension(qtmir::qtWindowmanagerExtension());
@@ -251,6 +255,10 @@ void QMirServerPrivate::run(const std::function<void()> &startCallback)
     {
         screensModel->terminate();
         screensController.clear();
+
+#if MIR_SERVER_VERSION >= MIR_VERSION_NUMBER(2, 29, 0)
+        QCoreApplication::quit();
+#endif
     });
 
     auto displayStorageBuilder = m_displayConfigurationStorage.builder();
@@ -298,7 +306,9 @@ void QMirServerPrivate::run(const std::function<void()> &startCallback)
 #endif
                 }
             ),
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
             setTerminator,
+#endif
             miroil::PersistDisplayConfig{displayStorageBuilder(),
                                          m_displayConfigurationPolicy},
             waylandExtensions,

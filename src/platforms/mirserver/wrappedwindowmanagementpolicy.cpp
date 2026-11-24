@@ -110,10 +110,17 @@ namespace qtmir
         const miral::ApplicationInfo &appInfo,
         const miral::WindowSpecification &requestParameters)
     {
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
         int surfaceType = requestParameters.type().is_set() ? requestParameters.type().value() : -1;
         pid_t appPid = miral::pid_of(appInfo.application());
         auto parameters = CanonicalWindowManagerPolicy::place_new_window(appInfo, requestParameters);
         auto surfaceName = requestParameters.name().is_set() ? requestParameters.name().value() : "";
+#else
+        int surfaceType = requestParameters.type().has_value() ? requestParameters.type().value() : -1;
+        pid_t appPid = miral::pid_of(appInfo.application());
+        auto parameters = CanonicalWindowManagerPolicy::place_new_window(appInfo, requestParameters);
+        auto surfaceName = requestParameters.name().has_value() ? requestParameters.name().value() : "";
+#endif
 
         if (surfaceType == mir_window_type_inputmethod || surfaceName == "maliit-server" || surfaceName == "maliit6-server") {
             // make sure only maliit-server can be an input method
@@ -130,7 +137,11 @@ namespace qtmir
         }
 
         bool hasInitialSize = false;
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
         if (!requestParameters.parent().is_set() || requestParameters.parent().value().lock().get() == nullptr) {
+#else
+        if (!requestParameters.parent().has_value() || requestParameters.parent().value().lock().get() == nullptr) {
+#endif
             QSize initialSize = InitialSurfaceSizes::get(appPid);
 
             if (initialSize.isValid() && surfaceType == mir_window_type_normal) {
@@ -140,7 +151,11 @@ namespace qtmir
         }
 
         if (!hasInitialSize &&
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                 requestParameters.state().is_set() &&
+#else
+                requestParameters.state().has_value() &&
+#endif
                 d->m_confinementRegions.size() >= 1)
         {
             // Set size of windows in certain state immediately so that apps
@@ -163,7 +178,11 @@ namespace qtmir
                 // Set height to full area. Retain width if set, or
                 // set it to half the area's width.
                 parameters.size() = Size {
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                     requestParameters.size().is_set()
+#else
+                    requestParameters.size().has_value()
+#endif
                         ? requestParameters.size().value().width
                         : Width { confinementRegion.width() / 2 },
                     Height { confinementRegion.height() },
@@ -175,7 +194,11 @@ namespace qtmir
                 // set it to half the area's height.
                 parameters.size() = Size {
                     Width { confinementRegion.width() },
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                     requestParameters.size().is_set()
+#else
+                    requestParameters.size().has_value()
+#endif
                         ? requestParameters.size().value().height
                         : Height { confinementRegion.height() / 2 }
                 };
@@ -205,17 +228,29 @@ namespace qtmir
     {
         miral::WindowSpecification modifications(modificationsClient);
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
         if (modifications.size().is_set()) {
+#else
+        if (modifications.size().has_value()) {
+#endif
             auto extraWindowInfo = qtmir::getExtraInfo(windowInfo);
             QMutexLocker locker(&extraWindowInfo->mutex);
             if (!extraWindowInfo->allowClientResize) {
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                 modifications.size().consume();
+#else
+                modifications.size().reset();
+#endif
             }
         }
 
         CanonicalWindowManagerPolicy::handle_modify_window(windowInfo, modifications);
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
         int surfaceType = modificationsClient.type().is_set() ? modificationsClient.type().value() : -1;
+#else
+        int surfaceType = modificationsClient.type().has_value() ? modificationsClient.type().value() : -1;
+#endif
 
         if (surfaceType == mir_window_type_inputmethod) {
             // don't allow changing the window type to mir_window_type_inputmethod
@@ -229,9 +264,15 @@ namespace qtmir
         }
     }
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     void WindowManagementPolicy::handle_raise_window(miral::WindowInfo &windowInfo)
     {
         CanonicalWindowManagerPolicy::handle_raise_window(windowInfo);
+#else
+    void WindowManagementPolicy::handle_activate_window(miral::WindowInfo &windowInfo)
+    {
+        CanonicalWindowManagerPolicy::handle_activate_window(windowInfo);
+#endif
 
         Q_EMIT d->m_windowModel.windowRequestedRaise(windowInfo);
     }
@@ -351,25 +392,47 @@ namespace qtmir
         Q_EMIT d->m_windowModel.windowRemoved(windowInfo);
     }
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     void WindowManagementPolicy::advise_raise(const std::vector<miral::Window> &windows)
     {
         Q_EMIT d->m_windowModel.windowsRaised(windows);
+#else
+    void WindowManagementPolicy::advise_raise(std::span<miral::Window const> windows)
+    {
+        Q_EMIT d->m_windowModel.windowsRaised(std::vector<miral::Window>{windows.cbegin(), windows.cend()});
+#endif
     }
 
     void WindowManagementPolicy::advise_adding_to_workspace(std::shared_ptr<miral::Workspace> const& workspace,
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                                                             std::vector<miral::Window> const& windows)
+#else
+                                                            std::span<miral::Window const> windows)
+#endif
     {
         miral::CanonicalWindowManagerPolicy::advise_adding_to_workspace(workspace, windows);
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
         Q_EMIT d->m_windowModel.windowsAddedToWorkspace(workspace, windows);
+#else
+        Q_EMIT d->m_windowModel.windowsAddedToWorkspace(workspace, std::vector<miral::Window>{windows.cbegin(), windows.cend()});
+#endif
     }
 
     void WindowManagementPolicy::advise_removing_from_workspace(std::shared_ptr<miral::Workspace> const& workspace,
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                                                                 std::vector<miral::Window> const& windows)
+#else
+                                                                std::span<miral::Window const> windows)
+#endif
     {
         miral::CanonicalWindowManagerPolicy::advise_removing_from_workspace(workspace, windows);
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
         Q_EMIT d->m_windowModel.windowsAboutToBeRemovedFromWorkspace(workspace, windows);
+#else
+        Q_EMIT d->m_windowModel.windowsAboutToBeRemovedFromWorkspace(workspace, std::vector<miral::Window>{windows.cbegin(), windows.cend()});
+#endif
     }
 
     void WindowManagementPolicy::advise_output_create(miral::Output const& output)
@@ -505,10 +568,17 @@ void WrappedWindowManagementPolicy::handle_modify_window(
     m_wrapper->handle_modify_window(windowInfo, modificationsClient);
 }
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
 void WrappedWindowManagementPolicy::handle_raise_window(miral::WindowInfo &windowInfo)
 {
     m_wrapper->handle_raise_window(windowInfo);
 }
+#else
+void WrappedWindowManagementPolicy::handle_activate_window(miral::WindowInfo &windowInfo)
+{
+    m_wrapper->handle_activate_window(windowInfo);
+}
+#endif
 
 Rectangle WrappedWindowManagementPolicy::confirm_placement_on_display(const miral::WindowInfo &window_info,
                                                                 MirWindowState new_state,
@@ -553,7 +623,11 @@ void WrappedWindowManagementPolicy::advise_delete_window(const miral::WindowInfo
     m_wrapper->advise_delete_window(windowInfo);
 }
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
 void WrappedWindowManagementPolicy::advise_raise(const std::vector<miral::Window> &windows)
+#else
+void WrappedWindowManagementPolicy::advise_raise(std::span<miral::Window const> windows)
+#endif
 {
     m_wrapper->advise_raise(windows);
 }
@@ -643,13 +717,21 @@ void WrappedWindowManagementPolicy::deliver_pointer_event(const MirPointerEvent 
 }
 
 void WrappedWindowManagementPolicy::advise_adding_to_workspace(const std::shared_ptr<miral::Workspace> &workspace,
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                                                                const std::vector<miral::Window> &windows)
+#else
+                                                               std::span<miral::Window const> windows)
+#endif
 {
     m_wrapper->advise_adding_to_workspace(workspace, windows);
 }
 
 void WrappedWindowManagementPolicy::advise_removing_from_workspace(const std::shared_ptr<miral::Workspace> &workspace,
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
                                                                    const std::vector<miral::Window> &windows)
+#else
+                                                                   std::span<miral::Window const> windows)
+#endif
 {
     m_wrapper->advise_removing_from_workspace(workspace, windows);
 }

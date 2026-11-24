@@ -63,6 +63,7 @@ namespace qtmir {
         return authorized;
     }
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
     bool SessionAuthorizer::configureDisplayIsAllowed(miral::ApplicationCredentials const& creds)
     {
         qCDebug(QTMIR_MIR_MESSAGES) << "SessionAuthorizer::configure_display_is_allowed - this=" << this << "pid=" << creds.pid();
@@ -90,7 +91,6 @@ namespace qtmir {
         return true;
     }
 
-#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 0, 0)
     bool SessionAuthorizer::promptSessionIsAllowed(miral::ApplicationCredentials const& creds)
     {
         qCDebug(QTMIR_MIR_MESSAGES) << "SessionAuthorizer::prompt_session_is_allowed - this="
@@ -100,7 +100,6 @@ namespace qtmir {
         Q_UNUSED(creds)
         return true;
     }
-#endif
 
     bool SessionAuthorizer::configureInputIsAllowed(miral::ApplicationCredentials const& creds)
     {
@@ -119,6 +118,7 @@ namespace qtmir {
         Q_UNUSED(creds)
         return true;
     }
+#endif
 
     struct BasicSetSessionAuthorizer::Private
     {
@@ -154,6 +154,7 @@ bool WrappedSessionAuthorizer::connection_is_allowed(const miral::ApplicationCre
     return impl->connectionIsAllowed(creds);
 }
 
+#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
 bool WrappedSessionAuthorizer::configure_display_is_allowed(const miral::ApplicationCredentials &creds)
 {
     return impl->configureDisplayIsAllowed(creds);
@@ -169,17 +170,10 @@ bool WrappedSessionAuthorizer::screencast_is_allowed(const miral::ApplicationCre
     return impl->screencastIsAllowed(creds);
 }
 
-#if MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 0, 0)
 bool WrappedSessionAuthorizer::prompt_session_is_allowed(const miral::ApplicationCredentials &creds)
 {
     return impl->promptSessionIsAllowed(creds);
 }
-#elif MIR_SERVER_VERSION < MIR_VERSION_NUMBER(2, 29, 0)
-bool WrappedSessionAuthorizer::prompt_session_is_allowed(const miral::ApplicationCredentials &)
-{
-    return false;
-}
-#endif
 
 bool WrappedSessionAuthorizer::configure_input_is_allowed(const miral::ApplicationCredentials &creds)
 {
@@ -190,3 +184,4 @@ bool WrappedSessionAuthorizer::set_base_input_configuration_is_allowed(const mir
 {
     return impl->setBaseInputConfigurationIsAllowed(creds);
 }
+#endif
