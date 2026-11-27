@@ -11,3 +11,4 @@
 2009_wayland_apply_output_scale.patch
 2010_wayland_stable_output_order.patch
 2011_wayland_relative_pointer.patch
+2012_wayland_pause_resume_logging.patch
