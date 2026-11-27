@@ -26,10 +26,15 @@ target_link_libraries(qpa-mirserver PRIVATE
     Qt::Quick
     Qt::QuickPrivate
     Qt::Sensors
-    Qt::EventDispatcherSupportPrivate
-    Qt::FontDatabaseSupportPrivate
-    Qt::ServiceSupportPrivate
 )
+
+if(QT_VERSION_MAJOR EQUAL 5)
+    target_link_libraries(qpa-mirserver PRIVATE
+        Qt::EventDispatcherSupportPrivate
+        Qt::FontDatabaseSupportPrivate
+        Qt::ServiceSupportPrivate
+    )
+endif()
 
 if(NOT WITH_MIR2)
     target_link_libraries(qpa-mirserver PRIVATE PkgConfig::MIRRENDERERGLDEV)

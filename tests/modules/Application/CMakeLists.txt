@@ -1,7 +1,7 @@
 add_executable(application_test application_test.cpp)
 
 target_link_libraries(application_test PRIVATE
-    qtmirapplicationplugin
+    qtmirapplication
     qtmir-test-framework-static
     Qt::Test
     GTest::gmock_main

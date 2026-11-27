@@ -23,6 +23,10 @@ struct MirEvent {}; // otherwise won't compile otherwise due to incomplete type
 #include <QLoggingCategory>
 #include <QTest>
 #include <private/qquickitem_p.h>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEventPoint>
+#include <private/qeventpoint_p.h>
+#endif
 
 // the test subject
 #include <QtMir/Application/mirsurfaceitem.h>
@@ -76,6 +80,24 @@ TEST_F(MirSurfaceItemTest, MissingTouchEnd)
     surfaceItem->setConsumesInput(true);
 
     ulong timestamp = 1234;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QList<QEventPoint> touchPoints;
+    touchPoints.append(QEventPoint(0));
+    QMutableEventPoint::setState(touchPoints[0], QEventPoint::State::Pressed);
+    surfaceItem->processTouchEvent(QEvent::TouchBegin,
+            timestamp, Qt::NoModifier, touchPoints, Qt::TouchPointStates(Qt::TouchPointPressed));
+
+    QMutableEventPoint::setState(touchPoints[0], QEventPoint::State::Updated);
+    surfaceItem->processTouchEvent(QEvent::TouchUpdate,
+            timestamp + 10, Qt::NoModifier, touchPoints, Qt::TouchPointStates(Qt::TouchPointMoved));
+
+    // Starting a new touch sequence (with touch 1) without ending the current one
+    // (wich has touch 0).
+    touchPoints[0] = QEventPoint(1);
+    QMutableEventPoint::setState(touchPoints[0], QEventPoint::State::Pressed);
+    surfaceItem->processTouchEvent(QEvent::TouchBegin,
+            timestamp + 20, Qt::NoModifier, touchPoints, Qt::TouchPointStates(Qt::TouchPointPressed));
+#else
     QList<QTouchEvent::TouchPoint> touchPoints;
     touchPoints.append(QTouchEvent::TouchPoint());
 
@@ -94,6 +116,7 @@ TEST_F(MirSurfaceItemTest, MissingTouchEnd)
     touchPoints[0].setState(Qt::TouchPointPressed);
     surfaceItem->processTouchEvent(QEvent::TouchBegin,
             timestamp + 20, Qt::NoModifier, touchPoints, touchPoints[0].state());
+#endif
 
 
     auto touchesReceived = fakeSurface->touchesReceived();
@@ -105,6 +128,19 @@ TEST_F(MirSurfaceItemTest, MissingTouchEnd)
     // 4 - (id=1,down)
     ASSERT_EQ(4, touchesReceived.count());
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    ASSERT_EQ(0, touchesReceived[0].touchPoints[0].id());
+    ASSERT_EQ(QEventPoint::State::Pressed, touchesReceived[0].touchPoints[0].state());
+
+    ASSERT_EQ(0, touchesReceived[1].touchPoints[0].id());
+    ASSERT_EQ(QEventPoint::State::Updated, touchesReceived[1].touchPoints[0].state());
+
+    ASSERT_EQ(0, touchesReceived[2].touchPoints[0].id());
+    ASSERT_EQ(QEventPoint::State::Released, touchesReceived[2].touchPoints[0].state());
+
+    ASSERT_EQ(1, touchesReceived[3].touchPoints[0].id());
+    ASSERT_EQ(QEventPoint::State::Pressed, touchesReceived[3].touchPoints[0].state());
+#else
     ASSERT_EQ(0, touchesReceived[0].touchPoints[0].id());
     ASSERT_EQ(Qt::TouchPointPressed, touchesReceived[0].touchPoints[0].state());
 
@@ -116,6 +152,7 @@ TEST_F(MirSurfaceItemTest, MissingTouchEnd)
 
     ASSERT_EQ(1, touchesReceived[3].touchPoints[0].id());
     ASSERT_EQ(Qt::TouchPointPressed, touchesReceived[3].touchPoints[0].state());
+#endif
 
     delete surfaceItem;
     delete fakeSurface;

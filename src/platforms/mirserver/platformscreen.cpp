@@ -216,7 +216,8 @@ PlatformScreen::~PlatformScreen()
 void PlatformScreen::destroyWindows()
 {
     //if a ScreenWindow associated with this screen, kill it
-    Q_FOREACH (ScreenPlatformWindow* window, m_screenWindows) {
+    const auto windows = m_screenWindows;
+    for (ScreenPlatformWindow* window : windows) {
         if (!window->window())
             continue;
 
@@ -237,7 +238,7 @@ void PlatformScreen::setActive(bool active)
         return;
 
     if (active) {
-        Q_FOREACH(auto screen, QGuiApplication::screens()) {
+        for (auto screen : QGuiApplication::screens()) {
             const auto platformScreen = static_cast<PlatformScreen *>(screen->handle());
             if (platformScreen->isActive() && platformScreen != this) {
                 platformScreen->setActive(false);
@@ -296,7 +297,7 @@ void PlatformScreen::setMirDisplayConfiguration(const mir::graphics::DisplayConf
 
     // available modes
     QList<PlatformScreen::Mode> availableModes;
-    Q_FOREACH(auto mode, screen.modes) {
+    for (auto mode : screen.modes) {
         availableModes.append(PlatformScreen::Mode{mode.vrefresh_hz,  QSize{mode.size.width.as_int(), mode.size.height.as_int()}});
     }
     if (m_availableModes != availableModes) {
@@ -348,7 +349,7 @@ void PlatformScreen::setMirDisplayConfiguration(const mir::graphics::DisplayConf
             QWindowSystemInterface::handleScreenGeometryChange(this->screen(), m_geometry, m_geometry);
         }
 
-        Q_FOREACH (ScreenPlatformWindow* window, m_screenWindows) {
+        for (ScreenPlatformWindow* window : m_screenWindows) {
             window->setGeometry(m_geometry);
         }
         if (oldGeometry.topLeft() != m_geometry.topLeft()) {

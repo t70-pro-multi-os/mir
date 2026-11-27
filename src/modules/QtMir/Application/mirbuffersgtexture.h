@@ -59,13 +59,17 @@ public:
     virtual void freeBuffer();
     virtual bool hasBuffer() const;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    qint64 comparisonKey() const override;
+    QRhiTexture *rhiTexture() const override;
+    void commitTextureOperations(QRhi *rhi, QRhiResourceUpdateBatch *resourceUpdates) override;
+#else
     int textureId() const override;
+    void bind() override;
+#endif
     QSize textureSize() const override;
     bool hasAlphaChannel() const override;
     bool hasMipmaps() const override { return false; }
-
-    void bind() override;
-
     void setTextureSize(const QSize& size);
 
 private:
@@ -74,6 +78,9 @@ private:
 #else
     std::shared_ptr<mir::graphics::Buffer> m_mirBuffer;
     std::shared_ptr<mir::graphics::gl::Texture> m_mirTexture;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    std::unique_ptr<QRhiTexture> m_rhiTexture;
+#endif
 #endif
     QSize m_textureSize;
 };

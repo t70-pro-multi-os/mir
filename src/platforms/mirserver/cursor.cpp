@@ -186,7 +186,11 @@ void Cursor::pointerEvent(const QMouseEvent &event)
 {
     QMutexLocker locker(&d->m_mutex);
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    auto pos = event.globalPosition().toPoint();
+#else
     auto pos = event.globalPos();
+#endif
     qCDebug(QTMIR_MIR_INPUT) << "Cursor::pointerEvent(x=" << pos.x() << ", y=" << pos.y() << ")";
 
     d->setScreenPosition(pos);

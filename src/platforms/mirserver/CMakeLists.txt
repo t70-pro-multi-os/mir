@@ -51,8 +51,11 @@ target_link_libraries(qtmirserver
         Qt::Quick
         Qt::QuickPrivate
         Qt::Sensors
-        Qt::EglSupportPrivate
 )
+
+if(QT_VERSION_MAJOR EQUAL 5)
+    target_link_libraries(qtmirserver PRIVATE Qt::EglSupportPrivate)
+endif()
 
 if(WITH_MIR2)
     target_link_libraries(qtmirserver PUBLIC PkgConfig::MIROIL)

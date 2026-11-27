@@ -152,7 +152,11 @@ void ScreenPlatformWindow::updateExpose()
         requestActivateWindow();
     } else {
         // set to non-persistent so we re-create when exposed. // NICK - why?
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        quickWindow->setPersistentGraphics(false);
+#else
         quickWindow->setPersistentOpenGLContext(false);
+#endif
         quickWindow->setPersistentSceneGraph(false);
         renderer->hide(quickWindow); // ExposeEvent will arrive too late, need to stop compositor immediately
     }

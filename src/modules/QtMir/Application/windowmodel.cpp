@@ -214,7 +214,7 @@ QVariant WindowModel::data(const QModelIndex &index, int role) const
 MirSurface *WindowModel::find(const miral::WindowInfo &needle) const
 {
     auto window = needle.window();
-    Q_FOREACH(const auto mirSurface, m_windowModel) {
+    for (const auto mirSurface : m_windowModel) {
         if (mirSurface->window() == window) {
             return mirSurface;
         }

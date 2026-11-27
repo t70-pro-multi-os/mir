@@ -37,7 +37,7 @@ Screens::Screens(QObject *parent)
     connect(m_wrapped.data(), &qtmir::Screens::screenAdded, this, &Screens::onScreenAdded);
     connect(m_wrapped.data(), &qtmir::Screens::screenRemoved, this, &Screens::onScreenRemoved);
 
-    Q_FOREACH(qtmir::Screen* screen, m_wrapped->screens()) {
+    for (qtmir::Screen* screen : m_wrapped->screens()) {
         m_screenList.push_back(screen);
     }
 }
@@ -70,7 +70,7 @@ int Screens::rowCount(const QModelIndex &) const
 
 void Screens::onScreenAdded(qtmir::Screen *screen)
 {
-    Q_FOREACH(auto screenWrapper, m_screenList) {
+    for (auto screenWrapper : m_screenList) {
         if (screenWrapper == screen) return;
     }
 

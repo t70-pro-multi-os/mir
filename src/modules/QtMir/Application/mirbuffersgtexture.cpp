@@ -282,10 +282,17 @@ bool MirBufferSGTexture::hasBuffer() const
     return m_mirBuffer->hasBuffer();
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+qint64 MirBufferSGTexture::comparisonKey() const
+{
+    return static_cast<qint64>(m_mirBuffer->textureId());
+}
+#else
 int MirBufferSGTexture::textureId() const
 {
     return m_mirBuffer->textureId();
 }
+#endif
 
 QSize MirBufferSGTexture::textureSize() const
 {
@@ -304,11 +311,13 @@ bool MirBufferSGTexture::hasAlphaChannel() const
     return m_mirBuffer->hasAlphaChannel();
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 void MirBufferSGTexture::bind()
 {
     m_mirBuffer->bind();
     updateBindOptions(true/* force */);
 }
+#endif
 
 #else
 
@@ -336,6 +345,10 @@ void MirBufferSGTexture::bind()
 #include <mir/graphics/platform.h>
 #include <mir/graphics/texture.h>
 #include <mir/graphics/drm_formats.h>
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <rhi/qrhi.h>
+#endif
 
 MirBufferSGTexture::MirBufferSGTexture()
     : QSGTexture()
@@ -372,10 +385,42 @@ std::shared_ptr<mir::graphics::Buffer> MirBufferSGTexture::buffer() const
     return m_mirBuffer;
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+qint64 MirBufferSGTexture::comparisonKey() const
+{
+    return static_cast<qint64>(m_mirTexture->tex_id());
+}
+
+QRhiTexture *MirBufferSGTexture::rhiTexture() const
+{
+    return m_rhiTexture.get();
+}
+
+void MirBufferSGTexture::commitTextureOperations(QRhi *rhi, QRhiResourceUpdateBatch *)
+{
+    if (!hasBuffer())
+        return;
+
+    m_mirTexture->bind();
+
+    // Create the QRhiTexture if not reusable (this runs every frame)
+    const GLuint textureId = m_mirTexture->tex_id();
+    const QSize size = textureSize();
+    if (m_rhiTexture
+            && m_rhiTexture->rhi() == rhi
+            && m_rhiTexture->nativeTexture().object == textureId
+            && m_rhiTexture->pixelSize() == size) {
+        return;
+    }
+    m_rhiTexture.reset(rhi->newTexture(QRhiTexture::RGBA8, size));
+    m_rhiTexture->createFrom({textureId, 0});
+}
+#else
 int MirBufferSGTexture::textureId() const
 {
     return m_mirTexture->tex_id();
 }
+#endif
 
 QSize MirBufferSGTexture::textureSize() const
 {
@@ -406,10 +451,12 @@ bool MirBufferSGTexture::hasAlphaChannel() const
     return false;
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 void MirBufferSGTexture::bind()
 {
     m_mirTexture->bind();
     updateBindOptions(true/* force */);
 }
+#endif
 
 #endif

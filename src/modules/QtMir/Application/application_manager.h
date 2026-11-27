@@ -21,8 +21,11 @@
 #include <memory>
 
 // Qt
+#include <QHash>
+#include <QMultiHash>
 #include <QObject>
 #include <QStringList>
+#include <QMutex>
 
 // local
 #include "application.h"
@@ -141,7 +144,8 @@ private:
     QMultiHash<pid_t, QString> m_authorizedPids;
     QHash<pid_t, pid_t> m_promptPids;
 
-    mutable QMutex m_mutex;
+    // Needs to be recursive since e.g. beginInsertRows will call rowCount
+    mutable QRecursiveMutex m_mutex;
 };
 
 } // namespace qtmir

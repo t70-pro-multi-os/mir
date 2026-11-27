@@ -88,11 +88,9 @@ WindowNotifierObserver::WindowNotifierObserver(const miral::Window &window)
 WindowNotifierObserver::~WindowNotifierObserver()
 {
     QMutexLocker locker(&mutex);
-    QMutableHashIterator<const miral::Window, WindowNotifierObserver*> i(windowToObserverMap);
-    while (i.hasNext()) {
-        i.next();
-        if (i.value() == this) {
-            i.remove();
+    for (auto it = windowToObserverMap.begin(); it != windowToObserverMap.end(); ++it) {
+        if (it.value() == this) {
+            windowToObserverMap.erase(it);
             return;
         }
     }
@@ -103,7 +101,7 @@ void WindowNotifierObserver::foreachObserverForWindow(const miral::Window &windo
 {
     QMutexLocker locker(&mutex);
     auto observers = windowToObserverMap.values(window);
-    Q_FOREACH(auto observer, observers) {
+    for (auto observer : observers) {
         fn(observer);
     }
 }

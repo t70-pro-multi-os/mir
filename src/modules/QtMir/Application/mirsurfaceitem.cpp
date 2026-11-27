@@ -32,11 +32,19 @@
 #include <QQmlEngine>
 #include <QQuickWindow>
 #include <QScreen>
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEventPoint>
+#include <private/qeventpoint_p.h>
 #include <private/qquickwindow_p.h>
 #include <private/qsgdefaultrendercontext_p.h>
-#endif
 #include <private/qsgdefaultinternalimagenode_p.h>
+#elif QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+#include <private/qquickwindow_p.h>
+#include <private/qsgdefaultrendercontext_p.h>
+#include <private/qsgdefaultinternalimagenode_p.h>
+#else
+#include <private/qsgdefaultinternalimagenode_p.h>
+#endif
 #include <QTimer>
 #include <QSGTexture>
 #include <QRunnable>
@@ -326,7 +334,11 @@ QSGNode *MirSurfaceItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *
 
 void MirSurfaceItem::mousePressEvent(QMouseEvent *event)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    auto mousePos = event->position().toPoint();
+#else
     auto mousePos = event->localPos().toPoint();
+#endif
     if (m_consumesInput && m_surface && m_surface->live() && m_surface->inputAreaContains(mousePos)) {
         m_surface->mousePressEvent(event);
     } else {
@@ -430,7 +442,12 @@ void MirSurfaceItem::endCurrentTouchSequence(ulong timestamp)
     // Remove all already released touch points
     int i = 0;
     while (i < touchEvent.touchPoints.count()) {
-        if (touchEvent.touchPoints[i].state() == Qt::TouchPointReleased) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        const bool released = (touchEvent.touchPoints[i].state() == QEventPoint::State::Released);
+#else
+        const bool released = (touchEvent.touchPoints[i].state() == Qt::TouchPointReleased);
+#endif
+        if (released) {
             touchEvent.touchPoints.removeAt(i);
         } else {
             ++i;
@@ -439,12 +456,23 @@ void MirSurfaceItem::endCurrentTouchSequence(ulong timestamp)
 
     // And release the others one by one as Mir expects one press/release per event
     while (touchEvent.touchPoints.count() > 0) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        // Private api in Qt6, copy the point before modifying
+        QMutableEventPoint::detach(touchEvent.touchPoints[0]);
+        QMutableEventPoint::setState(touchEvent.touchPoints[0], QEventPoint::State::Released);
+#else
         touchEvent.touchPoints[0].setState(Qt::TouchPointReleased);
+#endif
 
         touchEvent.updateTouchPointStatesAndType();
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        m_surface->touchEvent(touchEvent.modifiers, touchEvent.touchPoints,
+                               Qt::TouchPointStates(touchEvent.touchPointStates.toInt()), touchEvent.timestamp);
+#else
         m_surface->touchEvent(touchEvent.modifiers, touchEvent.touchPoints,
                                touchEvent.touchPointStates, touchEvent.timestamp);
+#endif
 
         *m_lastTouchEvent = touchEvent;
 
@@ -452,11 +480,19 @@ void MirSurfaceItem::endCurrentTouchSequence(ulong timestamp)
     }
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+void MirSurfaceItem::validateAndDeliverTouchEvent(int eventType,
+            ulong timestamp,
+            Qt::KeyboardModifiers mods,
+            const QList<QEventPoint> &touchPoints,
+            QEventPoint::States touchPointStates)
+#else
 void MirSurfaceItem::validateAndDeliverTouchEvent(int eventType,
             ulong timestamp,
             Qt::KeyboardModifiers mods,
             const QList<QTouchEvent::TouchPoint> &touchPoints,
             Qt::TouchPointStates touchPointStates)
+#endif
 {
     if (eventType == QEvent::TouchBegin && m_lastTouchEvent && m_lastTouchEvent->type != QEvent::TouchEnd) {
         qCWarning(QTMIR_SURFACES) << qPrintable(QStringLiteral("MirSurfaceItem(%1) - Got a QEvent::TouchBegin while "
@@ -465,7 +501,11 @@ void MirSurfaceItem::validateAndDeliverTouchEvent(int eventType,
         endCurrentTouchSequence(timestamp);
     }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    m_surface->touchEvent(mods, touchPoints, Qt::TouchPointStates(touchPointStates.toInt()), timestamp);
+#else
     m_surface->touchEvent(mods, touchPoints, touchPointStates, timestamp);
+#endif
 
     if (!m_lastTouchEvent) {
         m_lastTouchEvent = new TouchEvent;
@@ -482,20 +522,37 @@ void MirSurfaceItem::touchEvent(QTouchEvent *event)
 {
     tracepoint(qtmir, touchEventConsume_start, uncompressTimestamp<ulong>(event->timestamp()).count());
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    bool accepted = processTouchEvent(event->type(),
+            event->timestamp(),
+            event->modifiers(),
+            event->points(),
+            event->touchPointStates());
+#else
     bool accepted = processTouchEvent(event->type(),
             event->timestamp(),
             event->modifiers(),
             event->touchPoints(),
             event->touchPointStates());
+#endif
     event->setAccepted(accepted);
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+bool MirSurfaceItem::processTouchEvent(
+        int eventType,
+        ulong timestamp,
+        Qt::KeyboardModifiers mods,
+        const QList<QEventPoint> &touchPoints,
+        QEventPoint::States touchPointStates)
+#else
 bool MirSurfaceItem::processTouchEvent(
         int eventType,
         ulong timestamp,
         Qt::KeyboardModifiers mods,
         const QList<QTouchEvent::TouchPoint> &touchPoints,
         Qt::TouchPointStates touchPointStates)
+#endif
 {
     if (!m_consumesInput || !m_surface || !m_surface->live()) {
         return false;
@@ -510,6 +567,17 @@ bool MirSurfaceItem::processTouchEvent(
     return true;
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+bool MirSurfaceItem::hasTouchInsideInputRegion(const QList<QEventPoint> &touchPoints)
+{
+    for (const QEventPoint &tp : touchPoints) {
+        if (m_surface->inputAreaContains(tp.position().toPoint())) {
+            return true;
+        }
+    }
+    return false;
+}
+#else
 bool MirSurfaceItem::hasTouchInsideInputRegion(const QList<QTouchEvent::TouchPoint> &touchPoints)
 {
     for (int i = 0; i < touchPoints.count(); ++i) {
@@ -520,6 +588,7 @@ bool MirSurfaceItem::hasTouchInsideInputRegion(const QList<QTouchEvent::TouchPoi
     }
     return false;
 }
+#endif
 
 Mir::State MirSurfaceItem::surfaceState() const
 {
@@ -578,11 +647,23 @@ void MirSurfaceItem::invalidateSceneGraph()
 
 void MirSurfaceItem::TouchEvent::updateTouchPointStatesAndType()
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    touchPointStates = QEventPoint::States();
+    for (int i = 0; i < touchPoints.count(); ++i) {
+        touchPointStates |= touchPoints.at(i).state();
+    }
+    if (touchPointStates == QEventPoint::State::Released) {
+        type = QEvent::TouchEnd;
+    } else if (touchPointStates == QEventPoint::State::Pressed) {
+        type = QEvent::TouchBegin;
+    } else {
+        type = QEvent::TouchUpdate;
+    }
+#else
     touchPointStates = Qt::TouchPointStates();
     for (int i = 0; i < touchPoints.count(); ++i) {
         touchPointStates |= touchPoints.at(i).state();
     }
-
     if (touchPointStates == Qt::TouchPointReleased) {
         type = QEvent::TouchEnd;
     } else if (touchPointStates == Qt::TouchPointPressed) {
@@ -590,6 +671,7 @@ void MirSurfaceItem::TouchEvent::updateTouchPointStatesAndType()
     } else {
         type = QEvent::TouchUpdate;
     }
+#endif
 }
 
 bool MirSurfaceItem::consumesInput() const

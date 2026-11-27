@@ -1,6 +1,7 @@
-add_library(qtmir-test-framework-static STATIC
+add_library(qtmir-test-framework-static OBJECT
     fake_application_info.cpp
     fake_mirsurface.cpp
+    fake_orientation_sensor.cpp
     fake_session.cpp
     mock_application_info.cpp
     mock_main_loop.cpp
@@ -24,8 +25,9 @@ add_library(qtmir-test-framework-static STATIC
 target_include_directories(qtmir-test-framework-static PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(qtmir-test-framework-static PUBLIC
-    qtmirapplicationplugin
+    qtmirapplication
     PkgConfig::MIRRENDERERGLDEV
     PkgConfig::MIRTEST
+    Qt::Sensors
     GTest::gmock
 )

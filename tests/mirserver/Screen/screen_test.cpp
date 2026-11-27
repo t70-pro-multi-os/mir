@@ -20,11 +20,10 @@
 #include "mir/graphics/display_configuration.h"
 #include <mir/version.h>
 #include "fake_displayconfigurationoutput.h"
+#include "fake_orientation_sensor.h"
 
 #include <platformscreen.h>
 #include <orientationsensor.h>
-
-#include <QSensorManager>
 
 using namespace ::testing;
 
@@ -34,21 +33,12 @@ namespace geom = mir::geometry;
 class ScreenTest : public ::testing::Test {
 protected:
     void SetUp() override;
+
+    FakeOrientationSensor fakeOrientationSensor;
 };
 
 void ScreenTest::SetUp()
 {
-    if (!qEnvironmentVariableIsSet("QT_ACCEL_FILEPATH")) {
-        // Trick Qt >= 5.4.1 to load the generic sensors
-        qputenv("QT_ACCEL_FILEPATH", "dummy");
-        // Tell Qt >= 5.7 to use the generic orientation sensor
-        // since the proper linux one is not always running
-        // in test environments making the test fail
-        if (QSensorManager::isBackendRegistered("QOrientationSensor", "iio-sensor-proxy.orientationsensor")) {
-            QSensorManager::unregisterBackend("QOrientationSensor", "iio-sensor-proxy.orientationsensor");
-        }
-    }
-
     OrientationSensor::skipDBusRegistration = true;
 }
 

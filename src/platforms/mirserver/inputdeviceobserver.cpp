@@ -21,6 +21,9 @@
 #include "mirsingleton.h"
 #include "logging.h"
 
+#include <algorithm>
+#include <utility>
+
 using namespace qtmir;
 namespace mi = mir::input;
 
@@ -46,7 +49,7 @@ void MirInputDeviceObserver::setKeymap(const QString &keymap)
 
 void MirInputDeviceObserver::applyKeymap()
 {
-    Q_FOREACH(auto &device, m_devices) {
+    for (auto &device : m_devices) {
         applyKeymap(device);
     }
 }
@@ -92,9 +95,10 @@ void MirInputDeviceObserver::device_removed(miroil::InputDevice device)
 {
     QMutexLocker locker(&m_mutex);  // lock so that Qt and Mir don't apply the keymap at the same time
 
-    auto i = m_devices.indexOf(device);
-    if (i >= 0) {
+    auto it = std::find_if(m_devices.begin(), m_devices.end(),
+                           [&device](miroil::InputDevice& d) { return d == std::as_const(device); });
+    if (it != m_devices.end()) {
         qCDebug(QTMIR_MIR_KEYMAP) << "Device removed" << device.get_device_id();
-        m_devices.remove(i);
+        m_devices.erase(it);
     }
 }

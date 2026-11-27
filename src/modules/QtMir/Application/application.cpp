@@ -183,7 +183,11 @@ QColor Application::colorFromString(const QString &colorString, const char *colo
     if (colorString.isEmpty()) {
         color.setRgba(qRgba(0, 0, 0, 0));
     } else {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        color = QColor::fromString(colorString);
+#else
         color.setNamedColor(colorString);
+#endif
 
         if (color.isValid()) {
             // Force a fully opaque color.

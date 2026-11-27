@@ -23,6 +23,7 @@
 //Qt
 #include <QtCore/QtCore>
 #include <QImage>
+#include <QQmlEngine>
 #include <QSharedPointer>
 #include <QVector>
 
@@ -44,6 +45,8 @@ class AbstractTimer;
 class Application : public lomiri::shell::application::ApplicationInfoInterface
 {
     Q_OBJECT
+    QML_NAMED_ELEMENT(ApplicationInfo)
+    QML_UNCREATABLE("Application can't be instantiated")
 
     Q_PROPERTY(bool fullscreen READ fullscreen NOTIFY fullscreenChanged)
 

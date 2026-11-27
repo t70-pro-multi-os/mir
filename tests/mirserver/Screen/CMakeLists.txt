@@ -4,6 +4,7 @@ target_include_directories(ScreenTest PRIVATE ${CMAKE_SOURCE_DIR}/tests/framewor
 
 target_link_libraries(ScreenTest PRIVATE
     qtmirserver
+    qtmir-test-framework-static
     Qt::GuiPrivate
     Qt::Sensors
     GTest::gmock_main

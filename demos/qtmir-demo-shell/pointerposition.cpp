@@ -32,12 +32,19 @@ bool PointerPosition::eventFilter(QObject */*object*/, QEvent *event)
 {
     if (event->type() == QEvent::MouseMove) {
         auto mouseEvent = static_cast<QMouseEvent*>(event);
-        if (m_x != mouseEvent->globalX()) {
-            m_x = mouseEvent->globalX();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        const int gx = (int)mouseEvent->globalPosition().x();
+        const int gy = (int)mouseEvent->globalPosition().y();
+#else
+        const int gx = mouseEvent->globalX();
+        const int gy = mouseEvent->globalY();
+#endif
+        if (m_x != gx) {
+            m_x = gx;
             Q_EMIT xChanged();
         }
-        if (m_y != mouseEvent->globalY()) {
-            m_y = mouseEvent->globalY();
+        if (m_y != gy) {
+            m_y = gy;
             Q_EMIT yChanged();
         }
     }

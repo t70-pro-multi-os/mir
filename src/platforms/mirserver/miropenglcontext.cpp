@@ -25,7 +25,11 @@
 #include <QOpenGLFramebufferObject>
 #include <QSurfaceFormat>
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QtGui/private/qeglconvenience_p.h>
+#else
 #include <QtEglSupport/private/qeglconvenience_p.h>
+#endif
 
 #include <QtGui/private/qopenglcontext_p.h>
 
