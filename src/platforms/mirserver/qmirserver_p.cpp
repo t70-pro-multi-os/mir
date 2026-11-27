@@ -223,6 +223,9 @@ void QMirServerPrivate::run(const std::function<void()> &startCallback)
     waylandExtensions.conditionally_enable(miral::WaylandExtensions::zwp_input_method_v1, onlyTrustedInputMethod);
     waylandExtensions.conditionally_enable(miral::WaylandExtensions::zwp_input_panel_v1, onlyTrustedInputMethod);
 #endif
+#if MIR_SERVER_VERSION >= MIR_VERSION_NUMBER(2, 28, 0)
+    waylandExtensions.enable(miral::WaylandExtensions::ext_data_control_manager_v1);
+#endif     
     waylandExtensions.enable(miral::WaylandExtensions::zxdg_output_manager_v1);
 
     runner.set_exception_handler([this]
