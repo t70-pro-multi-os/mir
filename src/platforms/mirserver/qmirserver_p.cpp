@@ -225,7 +225,7 @@ void QMirServerPrivate::run(const std::function<void()> &startCallback)
 #endif
 #if MIR_SERVER_VERSION >= MIR_VERSION_NUMBER(2, 28, 0)
     waylandExtensions.enable(miral::WaylandExtensions::ext_data_control_manager_v1);
-#endif     
+#endif
     waylandExtensions.enable(miral::WaylandExtensions::zxdg_output_manager_v1);
 
     runner.set_exception_handler([this]
