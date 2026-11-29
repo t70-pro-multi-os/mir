@@ -13,3 +13,4 @@
 2011_wayland_relative_pointer.patch
 2012_wayland_pause_resume_logging.patch
 3001_input-method-v1-context-lifetime.patch
+3002_input-method-v2-grab-own-virtual-keyboard.patch

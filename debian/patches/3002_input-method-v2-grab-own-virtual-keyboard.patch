@@ -1,0 +1,202 @@
+From 60204fff45da9936b327f7d0bd08a118cf28fc46 Mon Sep 17 00:00:00 2001
+From: lexia lim <limlexia@gmail.com>
+Date: Sun, 29 Nov 2026 13:55:58 +0900
+Subject: [PATCH] input_method_v2 keyboard grab: not the input method's own
+ virtual keyboard, not the system keys
+
+An input method that grabs the keyboard (fcitx5's Wayland frontend: a
+Hangul or other IME for hardware keyboards) forwards the keys it does not
+handle through a zwp_virtual_keyboard_v1. The grab filter took every key
+event, those too, so they went back to the input method and never reached
+the client. The grab now leaves out events of virtual keyboards the input
+method's own client created, as wlroots does.
+
+It also leaves out the power, volume, mute, sleep, wake-up and screen
+lock keys: they stay with the shell even when the input method does not
+answer.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../input_method_grab_keyboard_v2.cpp         | 41 +++++++++++++++++--
+ .../frontend_wayland/virtual_keyboard_v1.cpp  | 31 ++++++++++++++
+ .../frontend_wayland/virtual_keyboard_v1.h    |  6 +++
+ 3 files changed, 75 insertions(+), 3 deletions(-)
+
+diff --git a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
+index 409589ecb7..eb26cad8f8 100644
+--- a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
++++ b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
+@@ -16,6 +16,9 @@
+ 
+ #include "input_method_grab_keyboard_v2.h"
+ #include "wl_seat.h"
++#include "virtual_keyboard_v1.h"
++
++#include <linux/input-event-codes.h>
+ 
+ #include <mir/input/composite_event_filter.h>
+ #include <mir/input/event_filter.h>
+@@ -33,10 +36,30 @@ class mf::InputMethodGrabKeyboardV2::Handler
+     : public input::EventFilter
+ {
+ public:
+-    Handler(InputMethodGrabKeyboardV2* keyboard, std::shared_ptr<Executor> const& wayland_executor)
++    Handler(InputMethodGrabKeyboardV2* keyboard, std::shared_ptr<Executor> const& wayland_executor, wl_client* im_client)
+         : keyboard{keyboard},
+-          wayland_executor{wayland_executor}
++          wayland_executor{wayland_executor},
++          im_client{im_client}
++    {
++    }
++
++    /// Keys that work the same with any input method: the power, volume and sleep keys stay with the shell even
++    /// when the input method does not answer.
++    static bool is_system_key(int scan_code)
+     {
++        switch (scan_code)
++        {
++        case KEY_MUTE:
++        case KEY_VOLUMEDOWN:
++        case KEY_VOLUMEUP:
++        case KEY_POWER:
++        case KEY_SLEEP:
++        case KEY_WAKEUP:
++        case KEY_SCREENLOCK:
++            return true;
++        default:
++            return false;
++        }
+     }
+ 
+     // \return true indicates the event was consumed by the filter
+@@ -48,6 +71,17 @@ public:
+             auto const ev_type = mir_input_event_get_type(input_ev);
+             if (ev_type == mir_input_event_type_key || ev_type == mir_input_event_type_keyboard_resync)
+             {
++                // The keys the input method forwards through its own virtual keyboard go to the client, not back to
++                // the input method (as wlroots does), or they would loop between the two.
++                if (is_virtual_keyboard_of(mir_input_event_get_device_id(input_ev), im_client))
++                {
++                    return false;
++                }
++                if (ev_type == mir_input_event_type_key &&
++                    is_system_key(mir_keyboard_event_scan_code(mir_input_event_get_keyboard_event(input_ev))))
++                {
++                    return false;
++                }
+                 std::shared_ptr<MirEvent> owned_event = mev::clone_event(event);
+                 wayland_executor->spawn([owned_event, keyboard=keyboard]()
+                     {
+@@ -65,6 +99,7 @@ public:
+ private:
+     wayland::Weak<InputMethodGrabKeyboardV2> const keyboard;
+     std::shared_ptr<Executor> const wayland_executor;
++    wl_client* const im_client;
+ };
+ 
+ mf::InputMethodGrabKeyboardV2::InputMethodGrabKeyboardV2(
+@@ -73,7 +108,7 @@ mf::InputMethodGrabKeyboardV2::InputMethodGrabKeyboardV2(
+     std::shared_ptr<Executor> const& wayland_executor,
+     input::CompositeEventFilter& event_filter)
+     : wayland::InputMethodKeyboardGrabV2{resource, Version<1>()},
+-      handler{std::make_shared<Handler>(this, wayland_executor)},
++      handler{std::make_shared<Handler>(this, wayland_executor, wl_resource_get_client(resource))},
+       helper{seat.make_keyboard_helper(this)}
+ {
+     event_filter.prepend(handler);
+diff --git a/src/server/frontend_wayland/virtual_keyboard_v1.cpp b/src/server/frontend_wayland/virtual_keyboard_v1.cpp
+index 4a052cc185..7966f7a5e8 100644
+--- a/src/server/frontend_wayland/virtual_keyboard_v1.cpp
++++ b/src/server/frontend_wayland/virtual_keyboard_v1.cpp
+@@ -28,6 +28,9 @@
+ #include <mir/events/event.h>
+ #include <mir/events/input_event.h>
+ #include <mir/events/keyboard_event.h>
++
++#include <map>
++#include <mutex>
+ #include <mir/log.h>
+ 
+ #include <cstring>
+@@ -35,6 +38,21 @@
+ #include <boost/throw_exception.hpp>
+ 
+ namespace mf = mir::frontend;
++
++namespace
++{
++/// The virtual keyboards' input devices and the clients that created them. Written on the Wayland thread, read on
++/// the input thread by input method keyboard grabs.
++std::mutex virtual_keyboards_mutex;
++std::map<MirInputDeviceId, wl_client*> virtual_keyboards;
++}
++
++auto mf::is_virtual_keyboard_of(MirInputDeviceId device_id, wl_client* client) -> bool
++{
++    std::lock_guard lock{virtual_keyboards_mutex};
++    auto const found = virtual_keyboards.find(device_id);
++    return found != virtual_keyboards.end() && found->second == client;
++}
+ namespace mw = mir::wayland;
+ namespace mi = mir::input;
+ 
+@@ -129,6 +147,8 @@ private:
+ 
+     std::shared_ptr<VirtualKeyboardV1Ctx> const ctx;
+     std::shared_ptr<input::VirtualInputDevice> const keyboard_device;
++    wl_client* const owner;
++    MirInputDeviceId registered_id{-1};
+     std::weak_ptr<input::Device> const device_handle;
+     std::optional<MirXkbModifiers> xkb_modifiers;
+ };
+@@ -177,12 +197,23 @@ mf::VirtualKeyboardV1::VirtualKeyboardV1(
+     : wayland::VirtualKeyboardV1{resource, Version<1>()},
+       ctx{ctx},
+       keyboard_device{std::make_shared<mi::VirtualInputDevice>("virtual-keyboard", mi::DeviceCapability::keyboard)},
++      owner{wl_resource_get_client(resource)},
+       device_handle{ctx->device_registry->add_device(keyboard_device)}
+ {
++    if (auto const device = device_handle.lock())
++    {
++        registered_id = device->id();
++        std::lock_guard lock{virtual_keyboards_mutex};
++        virtual_keyboards.emplace(registered_id, owner);
++    }
+ }
+ 
+ mf::VirtualKeyboardV1::~VirtualKeyboardV1()
+ {
++    {
++        std::lock_guard lock{virtual_keyboards_mutex};
++        virtual_keyboards.erase(registered_id);
++    }
+     ctx->device_registry->remove_device(keyboard_device);
+ }
+ 
+diff --git a/src/server/frontend_wayland/virtual_keyboard_v1.h b/src/server/frontend_wayland/virtual_keyboard_v1.h
+index 48d66b2510..8556ebe964 100644
+--- a/src/server/frontend_wayland/virtual_keyboard_v1.h
++++ b/src/server/frontend_wayland/virtual_keyboard_v1.h
+@@ -19,6 +19,8 @@
+ 
+ #include "virtual-keyboard-unstable-v1_wrapper.h"
+ 
++#include <mir_toolkit/mir_input_device_types.h>
++
+ #include <memory>
+ 
+ namespace mir
+@@ -33,6 +35,10 @@ auto create_virtual_keyboard_manager_v1(
+     wl_display* display,
+     std::shared_ptr<input::InputDeviceRegistry> const& device_registry)
+ -> std::shared_ptr<wayland::VirtualKeyboardManagerV1::Global>;
++
++/// Whether events of input device \p device_id come from a zwp_virtual_keyboard_v1 that \p client created.
++/// An input method's keyboard grab leaves those out: they are the keys it forwards itself.
++auto is_virtual_keyboard_of(MirInputDeviceId device_id, wl_client* client) -> bool;
+ }
+ }
+ 
+-- 
+2.53.0
+
