@@ -1,8 +1,5 @@
-From 60204fff45da9936b327f7d0bd08a118cf28fc46 Mon Sep 17 00:00:00 2001
 From: lexia lim <limlexia@gmail.com>
-Date: Sun, 29 Nov 2026 13:55:58 +0900
-Subject: [PATCH] input_method_v2 keyboard grab: not the input method's own
- virtual keyboard, not the system keys
+Subject: [PATCH] input_method_v2 keyboard grab: not the input method's own virtual keyboard, not the system keys
 
 An input method that grabs the keyboard (fcitx5's Wayland frontend: a
 Hangul or other IME for hardware keyboards) forwards the keys it does not
@@ -16,14 +13,15 @@ lock keys: they stay with the shell even when the input method does not
 answer.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 ---
- .../input_method_grab_keyboard_v2.cpp         | 41 +++++++++++++++++--
- .../frontend_wayland/virtual_keyboard_v1.cpp  | 31 ++++++++++++++
- .../frontend_wayland/virtual_keyboard_v1.h    |  6 +++
+ .../input_method_grab_keyboard_v2.cpp              | 41 ++++++++++++++++++++--
+ .../frontend_wayland/virtual_keyboard_v1.cpp       | 31 ++++++++++++++++
+ src/server/frontend_wayland/virtual_keyboard_v1.h  |  6 ++++
  3 files changed, 75 insertions(+), 3 deletions(-)
 
 diff --git a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
-index 409589ecb7..eb26cad8f8 100644
+index 409589ecb7..0d5e3c6622 100644
 --- a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
 +++ b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
 @@ -16,6 +16,9 @@
@@ -41,7 +39,7 @@ index 409589ecb7..eb26cad8f8 100644
  {
  public:
 -    Handler(InputMethodGrabKeyboardV2* keyboard, std::shared_ptr<Executor> const& wayland_executor)
-+    Handler(InputMethodGrabKeyboardV2* keyboard, std::shared_ptr<Executor> const& wayland_executor, wl_client* im_client)
++    Handler(InputMethodGrabKeyboardV2* keyboard, std::shared_ptr<Executor> const& wayland_executor, struct wl_client* im_client)
          : keyboard{keyboard},
 -          wayland_executor{wayland_executor}
 +          wayland_executor{wayland_executor},
@@ -91,7 +89,7 @@ index 409589ecb7..eb26cad8f8 100644
  private:
      wayland::Weak<InputMethodGrabKeyboardV2> const keyboard;
      std::shared_ptr<Executor> const wayland_executor;
-+    wl_client* const im_client;
++    struct wl_client* const im_client;
  };
  
  mf::InputMethodGrabKeyboardV2::InputMethodGrabKeyboardV2(
@@ -197,6 +195,3 @@ index 48d66b2510..8556ebe964 100644
  }
  }
  
--- 
-2.53.0
-
