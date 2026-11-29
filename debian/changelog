@@ -1,8 +1,8 @@
 mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro2) resolute; urgency=medium
 
-  * debian/patches: the input method v2 keyboard grab leaves out the
-    input method's own virtual keyboard (its forwarded keys looped back to
-    it) and the power, volume and sleep keys.
+  * debian/patches: the input method v2 keyboard grab sends the keys (it
+    sent none), leaves out the input method's own virtual keyboard (its
+    forwarded keys looped back to it) and the power, volume and sleep keys.
 
  -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 13:55:58 +0900
 

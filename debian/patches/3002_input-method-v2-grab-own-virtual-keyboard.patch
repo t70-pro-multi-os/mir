@@ -1,27 +1,27 @@
 From: lexia lim <limlexia@gmail.com>
-Subject: [PATCH] input_method_v2 keyboard grab: not the input method's own virtual keyboard, not the system keys
+Subject: [PATCH] input_method_v2 keyboard grab: send the keys, not to the IME's own virtual keyboard, not the system keys
 
-An input method that grabs the keyboard (fcitx5's Wayland frontend: a
-Hangul or other IME for hardware keyboards) forwards the keys it does not
-handle through a zwp_virtual_keyboard_v1. The grab filter took every key
-event, those too, so they went back to the input method and never reached
-the client. The grab now leaves out events of virtual keyboards the input
-method's own client created, as wlroots does.
+Three fixes so that an input method grabbing the keyboard (fcitx5's Wayland
+frontend: Hangul and other IMEs for hardware keyboards) works on Mir:
 
-It also leaves out the power, volume, mute, sleep, wake-up and screen
-lock keys: they stay with the shell even when the input method does not
-answer.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+- send_key returned unless a wl_client Weak was set, and nothing set it:
+  the grab never sent a key. It takes the serial from the resource's
+  client, as send_modifiers does.
+- The input method forwards the keys it does not handle through a
+  zwp_virtual_keyboard_v1; the grab took those back to it. It now leaves
+  out virtual keyboards of the input method's own client, as wlroots does.
+- The power, volume, mute, sleep, wake-up and screen lock keys stay with
+  the shell even when the input method does not answer.
 
 ---
- .../input_method_grab_keyboard_v2.cpp              | 41 ++++++++++++++++++++--
- .../frontend_wayland/virtual_keyboard_v1.cpp       | 31 ++++++++++++++++
- src/server/frontend_wayland/virtual_keyboard_v1.h  |  6 ++++
- 3 files changed, 75 insertions(+), 3 deletions(-)
+ .../input_method_grab_keyboard_v2.cpp              | 47 ++++++++++++++++++----
+ .../input_method_grab_keyboard_v2.h                |  1 -
+ .../frontend_wayland/virtual_keyboard_v1.cpp       | 31 ++++++++++++++
+ src/server/frontend_wayland/virtual_keyboard_v1.h  |  6 +++
+ 4 files changed, 76 insertions(+), 9 deletions(-)
 
 diff --git a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
-index 409589ecb7..0d5e3c6622 100644
+index 409589ecb7..398fe88490 100644
 --- a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
 +++ b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
 @@ -16,6 +16,9 @@
@@ -102,6 +102,31 @@ index 409589ecb7..0d5e3c6622 100644
        helper{seat.make_keyboard_helper(this)}
  {
      event_filter.prepend(handler);
+@@ -92,11 +127,7 @@ void mf::InputMethodGrabKeyboardV2::send_keymap_xkb_v1(mir::Fd const& fd, size_t
+ 
+ void mf::InputMethodGrabKeyboardV2::send_key(std::shared_ptr<MirKeyboardEvent const> const& event)
+ {
+-    if (!wl_client)
+-    {
+-        return;
+-    }
+-    auto const serial = wl_client.value().next_serial(event);
++    auto const serial = client->next_serial(event);
+     auto const timestamp = mir_input_event_get_wayland_timestamp(event.get());
+     int const scancode = event->scan_code();
+     auto const state = (event->action() == mir_keyboard_action_down) ?
+diff --git a/src/server/frontend_wayland/input_method_grab_keyboard_v2.h b/src/server/frontend_wayland/input_method_grab_keyboard_v2.h
+index c1cd1c537b..b429fe9f12 100644
+--- a/src/server/frontend_wayland/input_method_grab_keyboard_v2.h
++++ b/src/server/frontend_wayland/input_method_grab_keyboard_v2.h
+@@ -55,7 +55,6 @@ private:
+ 
+     std::shared_ptr<Handler> const handler;
+     std::shared_ptr<KeyboardHelper> const helper;
+-    wayland::Weak<wayland::Client> wl_client;
+ 
+     /// KeyboardImpl overrides
+     /// @{
 diff --git a/src/server/frontend_wayland/virtual_keyboard_v1.cpp b/src/server/frontend_wayland/virtual_keyboard_v1.cpp
 index 4a052cc185..7966f7a5e8 100644
 --- a/src/server/frontend_wayland/virtual_keyboard_v1.cpp
