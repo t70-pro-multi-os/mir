@@ -1,7 +1,7 @@
 From: lexia lim <limlexia@gmail.com>
 Subject: [PATCH] input_method_v2 keyboard grab: send the keys, not to the IME's own virtual keyboard, not the system keys
 
-Three fixes so that an input method grabbing the keyboard (fcitx5's Wayland
+Fixes so that an input method grabbing the keyboard (fcitx5's Wayland
 frontend: Hangul and other IMEs for hardware keyboards) works on Mir:
 
 - send_key returned unless a wl_client Weak was set, and nothing set it:
@@ -9,19 +9,22 @@ frontend: Hangul and other IMEs for hardware keyboards) works on Mir:
   client, as send_modifiers does.
 - The input method forwards the keys it does not handle through a
   zwp_virtual_keyboard_v1; the grab took those back to it. It now leaves
-  out virtual keyboards of the input method's own client, as wlroots does.
+  out virtual keyboards of the input method's own client, as wlroots does,
+  and sends the input method the seat's modifiers when they pass: Mir
+  merges the modifier state of all keyboards, the forwarded modifier keys
+  included.
 - The power, volume, mute, sleep, wake-up and screen lock keys stay with
   the shell even when the input method does not answer.
 
 ---
- .../input_method_grab_keyboard_v2.cpp              | 47 ++++++++++++++++++----
+ .../input_method_grab_keyboard_v2.cpp              | 57 +++++++++++++++++++---
  .../input_method_grab_keyboard_v2.h                |  1 -
- .../frontend_wayland/virtual_keyboard_v1.cpp       | 31 ++++++++++++++
+ .../frontend_wayland/virtual_keyboard_v1.cpp       | 31 ++++++++++++
  src/server/frontend_wayland/virtual_keyboard_v1.h  |  6 +++
- 4 files changed, 76 insertions(+), 9 deletions(-)
+ 4 files changed, 86 insertions(+), 9 deletions(-)
 
 diff --git a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
-index 409589ecb7..398fe88490 100644
+index 409589ecb7..c5521225ff 100644
 --- a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
 +++ b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
 @@ -16,6 +16,9 @@
@@ -34,7 +37,7 @@ index 409589ecb7..398fe88490 100644
  
  #include <mir/input/composite_event_filter.h>
  #include <mir/input/event_filter.h>
-@@ -33,10 +36,30 @@ class mf::InputMethodGrabKeyboardV2::Handler
+@@ -33,12 +36,32 @@ class mf::InputMethodGrabKeyboardV2::Handler
      : public input::EventFilter
  {
  public:
@@ -44,13 +47,13 @@ index 409589ecb7..398fe88490 100644
 -          wayland_executor{wayland_executor}
 +          wayland_executor{wayland_executor},
 +          im_client{im_client}
-+    {
-+    }
-+
+     {
+     }
+ 
 +    /// Keys that work the same with any input method: the power, volume and sleep keys stay with the shell even
 +    /// when the input method does not answer.
 +    static bool is_system_key(int scan_code)
-     {
++    {
 +        switch (scan_code)
 +        {
 +        case KEY_MUTE:
@@ -64,17 +67,29 @@ index 409589ecb7..398fe88490 100644
 +        default:
 +            return false;
 +        }
-     }
- 
++    }
++
      // \return true indicates the event was consumed by the filter
-@@ -48,6 +71,17 @@ public:
+     bool handle(MirEvent const& event) override
+     {
+@@ -48,6 +71,27 @@ public:
              auto const ev_type = mir_input_event_get_type(input_ev);
              if (ev_type == mir_input_event_type_key || ev_type == mir_input_event_type_keyboard_resync)
              {
 +                // The keys the input method forwards through its own virtual keyboard go to the client, not back to
-+                // the input method (as wlroots does), or they would loop between the two.
++                // the input method (as wlroots does), or they would loop between the two. Mir merges the modifier
++                // state of every keyboard, the forwarded modifier keys included: when they pass, the input method
++                // gets the seat's modifiers, or a modifier released on the hardware keyboard would still count as
++                // held for the next key (Shift+r, then r read as Shift+r).
 +                if (is_virtual_keyboard_of(mir_input_event_get_device_id(input_ev), im_client))
 +                {
++                    wayland_executor->spawn([keyboard=keyboard]()
++                        {
++                            if (keyboard)
++                            {
++                                keyboard.value().helper->refresh_modifiers();
++                            }
++                        });
 +                    return false;
 +                }
 +                if (ev_type == mir_input_event_type_key &&
@@ -85,7 +100,7 @@ index 409589ecb7..398fe88490 100644
                  std::shared_ptr<MirEvent> owned_event = mev::clone_event(event);
                  wayland_executor->spawn([owned_event, keyboard=keyboard]()
                      {
-@@ -65,6 +99,7 @@ public:
+@@ -65,6 +109,7 @@ public:
  private:
      wayland::Weak<InputMethodGrabKeyboardV2> const keyboard;
      std::shared_ptr<Executor> const wayland_executor;
@@ -93,7 +108,7 @@ index 409589ecb7..398fe88490 100644
  };
  
  mf::InputMethodGrabKeyboardV2::InputMethodGrabKeyboardV2(
-@@ -73,7 +108,7 @@ mf::InputMethodGrabKeyboardV2::InputMethodGrabKeyboardV2(
+@@ -73,7 +118,7 @@ mf::InputMethodGrabKeyboardV2::InputMethodGrabKeyboardV2(
      std::shared_ptr<Executor> const& wayland_executor,
      input::CompositeEventFilter& event_filter)
      : wayland::InputMethodKeyboardGrabV2{resource, Version<1>()},
@@ -102,7 +117,7 @@ index 409589ecb7..398fe88490 100644
        helper{seat.make_keyboard_helper(this)}
  {
      event_filter.prepend(handler);
-@@ -92,11 +127,7 @@ void mf::InputMethodGrabKeyboardV2::send_keymap_xkb_v1(mir::Fd const& fd, size_t
+@@ -92,11 +137,7 @@ void mf::InputMethodGrabKeyboardV2::send_keymap_xkb_v1(mir::Fd const& fd, size_t
  
  void mf::InputMethodGrabKeyboardV2::send_key(std::shared_ptr<MirKeyboardEvent const> const& event)
  {
