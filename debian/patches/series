@@ -12,3 +12,4 @@
 2010_wayland_stable_output_order.patch
 2011_wayland_relative_pointer.patch
 2012_wayland_pause_resume_logging.patch
+3001_input-method-v1-context-lifetime.patch

@@ -1,3 +1,10 @@
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro1) resolute; urgency=medium
+
+  * debian/patches: input method v1 contexts live as long as their
+    resources; Lomiri aborted on a request to a freed context.
+
+ -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 12:17:25 +0900
+
 mir (2.28.0-2ubports1) resolute; urgency=medium
 
   [ Alexandre Hamamdjian ]
