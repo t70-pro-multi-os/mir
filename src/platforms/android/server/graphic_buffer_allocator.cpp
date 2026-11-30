@@ -479,7 +479,7 @@ void mga::GraphicBufferAllocator::bind_display(wl_display* display, std::shared_
 
     this->wayland_executor = std::move(wayland_executor);
 
-    if (mga::hwc2_device_composition_requested())
+    if (mga::hwc2_device_composition_requested().on)
     {
         char const* const extensions = eglQueryString(dpy, EGL_EXTENSIONS);
         auto const acquire = reinterpret_cast<mga::HybrisWaylandBuffers::Acquire>(

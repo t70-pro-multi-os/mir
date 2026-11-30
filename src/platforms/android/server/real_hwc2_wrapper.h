@@ -108,13 +108,20 @@ private:
     };
     std::unordered_map<void const*, Callbacks> callback_map;
     std::atomic<bool> is_plugged[HWC_NUM_DISPLAY_TYPES];
+    std::unordered_map<int, std::vector<hwc2_compat_layer_t*>> display_contents;
     std::unordered_map<int, int> last_present_fence;
     std::unordered_map<int, bool> active_displays;
+    std::unordered_map<int, std::shared_ptr<graphics::Buffer>> onscreen_client_target_buffers;
     bool avoid_backpressure;
     bool flip_width_and_height;
 
-    std::shared_ptr<Hwc2DeviceApi> const device_api;
+    /* With device composition off, prepare() and set() are these, the
+     * composition of before: one full-screen client layer per display. */
+    void legacy_prepare(std::list<DisplayContents> const& contents) const;
+    void legacy_set(std::list<DisplayContents> const& contents) const;
+
     bool const device_composition;
+    std::shared_ptr<Hwc2DeviceApi> const device_api;
     /* The composition of each connected display; the compositor uses them,
      * hotplug replaces them. */
     mutable std::mutex composition_lock;

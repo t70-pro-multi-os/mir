@@ -1,3 +1,18 @@
+mir-android2-platform (1.8.0~20261015095305.1~72f96d2+ubports26.04.1+t70pro2) unstable; urgency=medium
+
+  * HWC2 device composition is off by default. It is turned on by the file
+    /var/lib/lomiri-system-compositor/hwc2-device-composition (there = on),
+    so it can be tried and taken back without touching the read-only
+    system; the deviceinfo property MirAndroidPlatformHwc2DeviceComposition
+    overrides the file, and MIR_ANDROID_HWC2_DEVICE_COMPOSITION overrides
+    both. The chosen mode and what chose it go to the log at start.
+  * Off, the HWC2 wrapper runs the composition code of before unchanged
+    (one full-screen client layer, the same validate and present calls),
+    does not look into libhwc2_compat_layer, and Wayland clients' buffers
+    are imported as before.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 21:22:15 +0900
+
 mir-android2-platform (1.8.0~20261015095305.1~72f96d2+ubports26.04.1+t70pro1) unstable; urgency=medium
 
   * HWC2: hand layers to the device (overlay planes) instead of composing

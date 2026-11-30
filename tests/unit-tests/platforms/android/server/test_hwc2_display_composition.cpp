@@ -886,24 +886,67 @@ TEST_F(Hwc2DisplayComposition, a_failure_to_create_layers_falls_back_to_the_clie
     EXPECT_THAT(device->client_target, Eq(fb.native->anwb()));
 }
 
-TEST_F(Hwc2DisplayComposition, the_switch_reads_the_environment)
+TEST(Hwc2DeviceCompositionChoice, is_off_by_default)
 {
-    auto const restore = getenv("MIR_ANDROID_HWC2_DEVICE_COMPOSITION");
-    std::string const saved = restore ? restore : "";
+    auto const choice = mga::choose_hwc2_device_composition(nullptr, nullptr, "/toggle", false);
+    EXPECT_FALSE(choice.on);
+    EXPECT_THAT(choice.reason, HasSubstr("default"));
+}
 
-    setenv("MIR_ANDROID_HWC2_DEVICE_COMPOSITION", "0", 1);
-    EXPECT_FALSE(mga::hwc2_device_composition_requested());
-    setenv("MIR_ANDROID_HWC2_DEVICE_COMPOSITION", "Off", 1);
-    EXPECT_FALSE(mga::hwc2_device_composition_requested());
-    setenv("MIR_ANDROID_HWC2_DEVICE_COMPOSITION", "false", 1);
-    EXPECT_FALSE(mga::hwc2_device_composition_requested());
-    setenv("MIR_ANDROID_HWC2_DEVICE_COMPOSITION", "1", 1);
-    EXPECT_TRUE(mga::hwc2_device_composition_requested());
+TEST(Hwc2DeviceCompositionChoice, the_toggle_file_turns_it_on)
+{
+    auto const choice = mga::choose_hwc2_device_composition(nullptr, nullptr, "/toggle", true);
+    EXPECT_TRUE(choice.on);
+    EXPECT_THAT(choice.reason, HasSubstr("/toggle"));
+}
 
-    if (restore)
-        setenv("MIR_ANDROID_HWC2_DEVICE_COMPOSITION", saved.c_str(), 1);
+TEST(Hwc2DeviceCompositionChoice, deviceinfo_overrides_the_toggle_file)
+{
+    EXPECT_FALSE(mga::choose_hwc2_device_composition(nullptr, "false", "/toggle", true).on);
+    EXPECT_FALSE(mga::choose_hwc2_device_composition(nullptr, "0", "/toggle", true).on);
+    EXPECT_TRUE(mga::choose_hwc2_device_composition(nullptr, "true", "/toggle", false).on);
+    EXPECT_THAT(mga::choose_hwc2_device_composition(nullptr, "true", "/toggle", false).reason,
+        HasSubstr("deviceinfo"));
+}
+
+TEST(Hwc2DeviceCompositionChoice, the_environment_overrides_everything)
+{
+    EXPECT_FALSE(mga::choose_hwc2_device_composition("0", "true", "/toggle", true).on);
+    EXPECT_FALSE(mga::choose_hwc2_device_composition("Off", nullptr, "/toggle", true).on);
+    EXPECT_FALSE(mga::choose_hwc2_device_composition("no", nullptr, "/toggle", true).on);
+    EXPECT_TRUE(mga::choose_hwc2_device_composition("1", "false", "/toggle", false).on);
+    EXPECT_THAT(mga::choose_hwc2_device_composition("1", "false", "/toggle", false).reason,
+        HasSubstr("MIR_ANDROID_HWC2_DEVICE_COMPOSITION=1"));
+}
+
+TEST(Hwc2DeviceCompositionChoice, reads_the_toggle_file_and_the_environment)
+{
+    char const* const name = "MIR_ANDROID_HWC2_DEVICE_COMPOSITION";
+    auto const old = getenv(name);
+    std::string const saved = old ? old : "";
+    unsetenv(name);
+
+    char dir_template[] = "/tmp/hwc2-toggle-XXXXXX";
+    ASSERT_THAT(mkdtemp(dir_template), NotNull());
+    std::string const toggle = std::string{dir_template} + "/hwc2-device-composition";
+
+    /* (no deviceinfo property on a build machine) */
+    EXPECT_FALSE(mga::hwc2_device_composition_requested(toggle).on);
+    int const fd = open(toggle.c_str(), O_CREAT | O_WRONLY | O_CLOEXEC, 0644);
+    ASSERT_THAT(fd, Ge(0));
+    close(fd);
+    EXPECT_TRUE(mga::hwc2_device_composition_requested(toggle).on);
+    setenv(name, "0", 1);
+    EXPECT_FALSE(mga::hwc2_device_composition_requested(toggle).on);
+    unlink(toggle.c_str());
+    setenv(name, "1", 1);
+    EXPECT_TRUE(mga::hwc2_device_composition_requested(toggle).on);
+    rmdir(dir_template);
+
+    if (old)
+        setenv(name, saved.c_str(), 1);
     else
-        unsetenv("MIR_ANDROID_HWC2_DEVICE_COMPOSITION");
+        unsetenv(name);
 }
 
 TEST_F(Hwc2DisplayComposition, a_wayland_clients_buffer_on_the_display_lets_the_client_draw_on)

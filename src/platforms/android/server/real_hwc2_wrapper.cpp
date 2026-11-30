@@ -144,6 +144,21 @@ static bool flip_width_and_height_enabled()
     auto const flip_val = device_info.get("MirAndroidPlatformServerFlipWidthAndHeight", "false");
     return (flip_val == "true" || flip_val == "1" || flip_val == "yes");
 }
+
+static bool device_composition_chosen(bool flip_width_and_height)
+{
+    auto const choice = mga::hwc2_device_composition_requested();
+    if (choice.on && flip_width_and_height)
+    {
+        /* Mir's positions are not in the device's coordinates when flipped. */
+        mir::log_info("HWC2 device composition (overlay planes): off "
+            "(MirAndroidPlatformServerFlipWidthAndHeight is set; %s)", choice.reason.c_str());
+        return false;
+    }
+    mir::log_info("HWC2 device composition (overlay planes): %s (%s)",
+        choice.on ? "on" : "off, composing every frame with GL as before", choice.reason.c_str());
+    return choice.on;
+}
 }
 
 int mga::RealHwc2Wrapper::composerSequenceId = 0;
@@ -153,11 +168,9 @@ mga::RealHwc2Wrapper::RealHwc2Wrapper(
     report(report),
     avoid_backpressure(!has_backpressure_property_enabled()),
     flip_width_and_height(flip_width_and_height_enabled()),
-    device_api(mga::make_hybris_hwc2_device_api()),
-    /* Mir's positions are not in the device's coordinates when they are flipped. */
-    device_composition(mga::hwc2_device_composition_requested() && !flip_width_and_height)
+    device_composition(device_composition_chosen(flip_width_and_height)),
+    device_api(device_composition ? mga::make_hybris_hwc2_device_api() : nullptr)
 {
-    mir::log_info("HWC2 device composition (overlay planes): %s", device_composition ? "on" : "off");
 
     std::unique_lock<std::mutex> lk(callback_lock);
 
@@ -187,6 +200,12 @@ mga::RealHwc2Wrapper::~RealHwc2Wrapper()
 void mga::RealHwc2Wrapper::prepare(
     std::list<DisplayContents> const& contents) const
 {
+    if (!device_composition)
+    {
+        legacy_prepare(contents);
+        return;
+    }
+
     std::lock_guard<std::mutex> lock{composition_lock};
     for (auto const& content : contents)
     {
@@ -210,6 +229,12 @@ void mga::RealHwc2Wrapper::prepare(
 void mga::RealHwc2Wrapper::set(
     std::list<DisplayContents> const& contents) const
 {
+    if (!device_composition)
+    {
+        legacy_set(contents);
+        return;
+    }
+
     std::lock_guard<std::mutex> lock{composition_lock};
     for (auto const& content : contents)
     {
@@ -243,6 +268,177 @@ void mga::RealHwc2Wrapper::set(
         if (present_fence >= 0)
             previous_present_fence = present_fence;
     }
+}
+
+// With device composition off: the composition of before, unchanged.
+void mga::RealHwc2Wrapper::legacy_prepare(
+    std::list<DisplayContents> const& contents) const
+{
+    //report->report_list_submitted_to_prepare(hwc1_displays);
+    for (auto content : contents) {
+        auto display_id = as_hwc_display(content.name);
+        if (!active_displays[display_id])
+            continue;
+
+        if (display_id == HWC_DISPLAY_PRIMARY || display_id == HWC_DISPLAY_EXTERNAL) { // only primary and external for now
+            auto it = display_contents.find(display_id);
+
+            if (it == display_contents.end()) {
+                it = display_contents.emplace(display_id, std::vector<hwc2_compat_layer_t*>{}).first;
+            }
+
+            auto hwc2_display = hwc2_displays[display_id].get();
+            auto& layers = it->second;
+            auto native_list = content.list.native_list();
+
+            if (native_list->numHwLayers && layers.size() < 1) {
+                auto buffer_size = content.context.last_rendered_buffer()->size();
+                auto layer = hwc2_compat_display_create_layer(hwc2_display);
+                layers.push_back(layer);
+
+                // FIXME: use actual layer dimensions here, but make sure they are populated before prepare is called
+                // https://gitlab.com/ubports/development/core/hybris-support/mir-android2-platform/-/merge_requests/11
+                /*
+                auto left = native_list->hwLayers[0].displayFrame.left;
+                auto top = native_list->hwLayers[0].displayFrame.top;
+                auto width = native_list->hwLayers[0].displayFrame.right;
+                auto height = native_list->hwLayers[0].displayFrame.bottom;
+                */
+
+                int left = 0;
+                int top = 0;
+                int width = buffer_size.width.as_int();
+                int height = buffer_size.height.as_int();
+
+                hwc2_compat_layer_set_composition_type(layer, HWC2_COMPOSITION_CLIENT);
+                hwc2_compat_layer_set_blend_mode(layer, HWC2_BLEND_MODE_NONE);
+                hwc2_compat_layer_set_source_crop(layer, left, top, width, height);
+                hwc2_compat_layer_set_display_frame(layer, left, top, width, height);
+                hwc2_compat_layer_set_visible_region(layer, left, top, width, height);
+            }
+
+            uint32_t num_requests = 0;
+            uint32_t num_types = 0;
+
+            auto error = hwc2_compat_display_validate(hwc2_display, &num_types, &num_requests);
+
+            if (error != HWC2_ERROR_NONE && error != HWC2_ERROR_HAS_CHANGES) {
+                std::stringstream ss;
+                ss << "prepare: validate failed for display with id" << display_id << ": " << ::getErrorName(error);
+                BOOST_THROW_EXCEPTION(std::runtime_error(ss.str()));
+                return;
+            }
+
+            if (num_types || num_requests) {
+                std::stringstream ss;
+                ss << "prepare: validate required changes for display with id " << display_id << ": " << ::getErrorName(error);
+                BOOST_THROW_EXCEPTION(std::runtime_error(ss.str()));
+                return;
+            }
+
+            error = hwc2_compat_display_accept_changes(hwc2_display);
+            if (error != HWC2_ERROR_NONE) {
+                std::stringstream ss;
+                ss << "prepare: acceptChanges failed: " << ::getErrorName(error);
+                BOOST_THROW_EXCEPTION(std::runtime_error(ss.str()));
+                return;
+            }
+        }
+    }
+   // report->report_prepare_done(hwc1_displays);
+}
+
+void mga::RealHwc2Wrapper::legacy_set(
+    std::list<DisplayContents> const& contents) const
+{
+   // report->report_set_list(hwc1_displays);
+    std::unordered_map<int, std::shared_ptr<mg::Buffer>> next_client_target_buffers;
+
+    for (auto content : contents) {
+        auto display_id = as_hwc_display(content.name);
+        if (!active_displays[display_id])
+            continue;
+
+        if (display_id == HWC_DISPLAY_PRIMARY || display_id == HWC_DISPLAY_EXTERNAL) { // only primary and external for now
+            auto hwc2_display = hwc2_displays[display_id].get();
+            auto& fblayer = content.list.native_list()->hwLayers[1];
+            bool sync_before_set = true;
+
+            std::shared_ptr<mg::Buffer> buffer = nullptr;
+            for (auto& content : contents)
+            {
+                if (content.name == display_name(display_id)) {
+                    for (auto& it : content.list) {
+                        //assert(buffer == nullptr); // There should be only a single layer with buffer
+                        if (it.layer.type() == mga::LayerType::gl_rendered ||
+                            it.layer.type() == mga::LayerType::framebuffer_target)
+                            buffer = it.layer.buffer();
+                    }
+                }
+            }
+
+            if (buffer == nullptr) {
+                mir::log_warning("Found no buffers for display %i", display_id, " continuing without");
+                continue;
+            }
+
+            auto acquire_fence_fd = fblayer.acquireFenceFd;
+            auto native_buffer = mga::to_native_buffer_checked(buffer->native_buffer_handle());
+
+            hwc2_compat_display_set_client_target(hwc2_display, /* slot */0, native_buffer->anwb(),
+                                                acquire_fence_fd,
+                                                HAL_DATASPACE_UNKNOWN);
+
+            int presentFence = -1;
+
+            // FIXME: find a propper fix
+            // Validate here too as sometimes a display may not be validated at this point
+            uint32_t num_requests = 0;
+            uint32_t num_types = 0;
+            hwc2_compat_display_validate(hwc2_display, &num_types, &num_requests);
+
+            if (auto rc = hwc2_compat_display_present(hwc2_display, &presentFence)) {
+                // Do not throw an exception in this case as it occasionaly fails on
+                // some devices (found on lavender) but next try will likely succeed.
+                mir::log_warning("set: error during hwc display present. rc = %s", getErrorName(rc));
+            }
+            next_client_target_buffers[display_id] = buffer;
+
+            // HWC2 present fences signal when the frame n is displayed on screen
+            // and the buffer for the previous frame n-1 is no longer needed.
+
+            // See https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/
+            // android11-gsi/graphics/composer/2.1/utils/hwc2on1adapter/include/hwc2on1adapter/HWC2On1Adapter.h#137
+            // and https://source.android.com/docs/core/graphics/sync#hardware_composer_integration
+
+            // Wait for the previously submitted frame to be displayed to ensure we're not rendering too fast
+            // FIXME: is needed at all?
+            auto _last_present_fence = last_present_fence[display_id];
+            if (_last_present_fence != -1) {
+                sync_wait(_last_present_fence, -1);
+                close(_last_present_fence);
+                last_present_fence[display_id] = -1;
+            }
+
+            if (presentFence == -1) {
+                continue;
+            }
+            last_present_fence[display_id] = dup(presentFence);
+
+            // Assign the present fence obtained from the HWC2 present call to guard access to the previous frame buffer
+            if (onscreen_client_target_buffers.find(display_id) != onscreen_client_target_buffers.end()) {
+                auto& previous_buffer = onscreen_client_target_buffers[display_id];
+                auto previous_native_buffer = mga::to_native_buffer_checked(previous_buffer->native_buffer_handle());
+                previous_native_buffer->update_usage(presentFence, mga::BufferAccess::read);
+            } else {
+                close(presentFence);
+            }
+        }
+    }
+
+    onscreen_client_target_buffers = std::move(next_client_target_buffers);
+
+   // report->report_set_done(hwc1_displays);
 }
 
 void mga::RealHwc2Wrapper::vsync_signal_on(DisplayName display_name) const
@@ -340,6 +536,13 @@ void mga::RealHwc2Wrapper::hotplug(hwc2_display_t disp, bool connected, bool pri
             mir::log_warning("hotplug: Could not find display to remove, ignoring");
         } else {
             mir::log_info("hotplug: Removing display %i", display_id);
+            auto it = display_contents.find(display_id);
+            if (it != display_contents.end()) {
+                for (auto content : (*it).second) {
+                    hwc2_compat_display_destroy_layer(hwc2_displays[display_id].get(), content);
+                }
+                display_contents.erase(it);
+            }
             {
                 std::lock_guard<std::mutex> lock{composition_lock};
                 compositions.erase(display_id);

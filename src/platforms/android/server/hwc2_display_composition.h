@@ -20,6 +20,7 @@
 #include "hwc2_device_api.h"
 #include "mir/geometry/size.h"
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace mir
@@ -34,11 +35,30 @@ class LayerList;
 
 /*
  * Whether HWC2 displays may hand layers to the device (overlay planes)
- * instead of composing everything into the client target with GL.
- * On unless MIR_ANDROID_HWC2_DEVICE_COMPOSITION, or else the deviceinfo
- * property MirAndroidPlatformHwc2DeviceComposition, is 0/false/no/off.
+ * instead of composing everything into the client target with GL. Off by
+ * default. The first of these that is set decides:
+ *   - the environment variable MIR_ANDROID_HWC2_DEVICE_COMPOSITION,
+ *   - the deviceinfo property MirAndroidPlatformHwc2DeviceComposition,
+ *     (each 0/false/no/off or anything else for on),
+ *   - the toggle file hwc2_device_composition_toggle: there = on.
+ * The toggle sits in a writable place, so that device composition can be
+ * tried, and taken back, without touching the read-only system.
  */
-bool hwc2_device_composition_requested();
+extern char const* const hwc2_device_composition_toggle;
+
+struct Hwc2DeviceCompositionChoice
+{
+    bool on;
+    std::string reason;   /* what decided, for the log */
+};
+
+/* The precedence alone; null where a setting is absent. */
+Hwc2DeviceCompositionChoice choose_hwc2_device_composition(
+    char const* environment, char const* deviceinfo,
+    std::string const& toggle, bool toggle_present);
+
+Hwc2DeviceCompositionChoice hwc2_device_composition_requested(
+    std::string const& toggle = hwc2_device_composition_toggle);
 
 /*
  * The HWC2 composition of one display, frame by frame.

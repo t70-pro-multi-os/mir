@@ -125,12 +125,36 @@ unsigned const max_refused_frames{3};
 unsigned const refused_backoff_frames{60};
 }
 
-bool mga::hwc2_device_composition_requested()
+char const* const mga::hwc2_device_composition_toggle{
+    "/var/lib/lomiri-system-compositor/hwc2-device-composition"};
+
+mga::Hwc2DeviceCompositionChoice mga::choose_hwc2_device_composition(
+    char const* environment, char const* deviceinfo,
+    std::string const& toggle, bool toggle_present)
 {
-    if (auto const value = getenv("MIR_ANDROID_HWC2_DEVICE_COMPOSITION"))
-        return switch_on(value);
-    DeviceInfo device_info;
-    return switch_on(device_info.get("MirAndroidPlatformHwc2DeviceComposition", "true"));
+    if (environment)
+        return {switch_on(environment),
+            std::string{"MIR_ANDROID_HWC2_DEVICE_COMPOSITION="} + environment};
+    if (deviceinfo)
+        return {switch_on(deviceinfo),
+            std::string{"deviceinfo MirAndroidPlatformHwc2DeviceComposition: "} + deviceinfo};
+    if (toggle_present)
+        return {true, toggle + " is there"};
+    return {false, "the default; " + toggle + " turns it on"};
+}
+
+mga::Hwc2DeviceCompositionChoice mga::hwc2_device_composition_requested(std::string const& toggle)
+{
+    char const* const property = "MirAndroidPlatformHwc2DeviceComposition";
+    DeviceInfo device_info{DeviceInfo::PrintMode::Error};
+    bool const has_deviceinfo = device_info.contains(property);
+    std::string const deviceinfo = has_deviceinfo ? device_info.get(property, "") : "";
+
+    return choose_hwc2_device_composition(
+        getenv("MIR_ANDROID_HWC2_DEVICE_COMPOSITION"),
+        has_deviceinfo ? deviceinfo.c_str() : nullptr,
+        toggle,
+        access(toggle.c_str(), F_OK) == 0);
 }
 
 bool mga::Hwc2DisplayComposition::Geometry::operator==(Geometry const& other) const
