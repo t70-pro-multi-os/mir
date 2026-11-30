@@ -16,3 +16,4 @@
 3002_input-method-v2-grab-own-virtual-keyboard.patch
 4001_client-buffer-passthrough-wayland-buffers.patch
 4002_wayland-pass-client-buffers-through-as-subsurfaces.patch
+4003_wayland-scale-passed-client-buffers-with-wp_viewporter.patch

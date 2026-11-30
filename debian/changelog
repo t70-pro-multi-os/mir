@@ -1,3 +1,12 @@
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro4) resolute; urgency=medium
+
+  * debian/patches/4003: the nested Wayland output binds the host's
+    wp_viewporter (with the pass-through switch) and scales passed client
+    buffers to their elements' size on the host; without the host's
+    viewporter such elements are still refused.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 22:37:23 +0900
+
 mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro3) resolute; urgency=medium
 
   * debian/patches/4001, 4002: client buffer pass-through, off unless
