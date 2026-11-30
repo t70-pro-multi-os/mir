@@ -1,3 +1,18 @@
+mir1 (1.8.3-0ubports1+t70pro1) noble; urgency=medium
+
+  * debian/patches/t70pro/1001: wl_subsurface.place_above/place_below,
+    double-buffered with the parent's commit, so a subsurface can sit below
+    its parent (scene streams and input follow).
+  * debian/patches/t70pro/1002: wp_viewporter: a viewport's destination is
+    the surface's size on screen, its buffer scaled to it (on HWC2 by the
+    display hardware); the source rectangle is not applied.
+  * Both only with the overlay switch
+    (/var/lib/lomiri-system-compositor/hwc2-device-composition or
+    MIR_CLIENT_BUFFER_PASSTHROUGH): for Lomiri passing scaled protected
+    video through below itself. Without it, as before.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 22:36:06 +0900
+
 mir1 (1.8.3-0ubports1) noble; urgency=medium
 
   * New upstream version 1.8.3.

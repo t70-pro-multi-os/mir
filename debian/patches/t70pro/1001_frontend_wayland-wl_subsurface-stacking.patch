@@ -1,0 +1,293 @@
+Description: frontend_wayland: wl_subsurface.place_above and place_below
+ With the overlay switch on (off unless
+ /var/lib/lomiri-system-compositor/hwc2-device-composition exists or
+ MIR_CLIENT_BUFFER_PASSTHROUGH says so), a surface keeps its children and
+ itself in a stacking order that place_above/place_below change relative
+ to the parent or a sibling, double-buffered and applied with the parent's
+ next commit, as the protocol says. The scene's streams and input follow
+ it, so a subsurface can sit below its parent: the nested shell passes
+ protected video through that way, under its own surface. Without the
+ switch both requests stay no-ops with the warning as before, and children
+ are above their parent in the order they came.
+Author: lexia lim <limlexia@gmail.com>
+Forwarded: no
+Last-Update: 2026-11-30
+--- /dev/null
++++ b/src/server/frontend_wayland/overlay_switch.h
+@@ -0,0 +1,56 @@
++/*
++ * Copyright © 2026 lexia lim
++ *
++ * This program is free software: you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License version 2 or 3,
++ * as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef MIR_FRONTEND_OVERLAY_SWITCH_H_
++#define MIR_FRONTEND_OVERLAY_SWITCH_H_
++
++#include <algorithm>
++#include <cctype>
++#include <cstdlib>
++#include <string>
++#include <unistd.h>
++
++namespace mir
++{
++namespace frontend
++{
++/*
++ * The system compositor's overlay switch (lomiri-system-compositor on
++ * HWC2): off unless /var/lib/lomiri-system-compositor/hwc2-device-composition
++ * exists or MIR_CLIENT_BUFFER_PASSTHROUGH says so (0/false/no/off, else on).
++ * With it, the nested shell passes protected video through as subsurfaces
++ * below its own surface, scaled with wp_viewporter, which this frontend
++ * then supports (wl_subsurface stacking, wp_viewporter); without it both
++ * stay as before.
++ */
++inline auto overlay_switch_on() -> bool
++{
++    static bool const on = []
++        {
++            if (auto const value = getenv("MIR_CLIENT_BUFFER_PASSTHROUGH"))
++            {
++                std::string v{value};
++                std::transform(v.begin(), v.end(), v.begin(), [](unsigned char c) { return std::tolower(c); });
++                return !(v == "0" || v == "false" || v == "no" || v == "off");
++            }
++            return access("/var/lib/lomiri-system-compositor/hwc2-device-composition", F_OK) == 0;
++        }();
++    return on;
++}
++}
++}
++
++#endif // MIR_FRONTEND_OVERLAY_SWITCH_H_
+--- a/src/server/frontend_wayland/wl_subcompositor.cpp
++++ b/src/server/frontend_wayland/wl_subcompositor.cpp
+@@ -128,14 +128,21 @@ void mf::WlSubsurface::set_position(int3
+ 
+ void mf::WlSubsurface::place_above(struct wl_resource* sibling)
+ {
+-    (void)sibling;
+-    log_warning("TODO: wl_subsurface.place_above not implemented");
++    if (!parent->restack(this, sibling, true))
++        wl_resource_post_error(resource, wayland::Subsurface::Error::bad_surface,
++                               "wl_subsurface.place_above: not a sibling or the parent");
+ }
+ 
+ void mf::WlSubsurface::place_below(struct wl_resource* sibling)
+ {
+-    (void)sibling;
+-    log_warning("TODO: wl_subsurface.place_below not implemented");
++    if (!parent->restack(this, sibling, false))
++        wl_resource_post_error(resource, wayland::Subsurface::Error::bad_surface,
++                               "wl_subsurface.place_below: not a sibling or the parent");
++}
++
++auto mf::WlSubsurface::wraps(WlSurface const* s) const -> bool
++{
++    return surface == s;
+ }
+ 
+ void mf::WlSubsurface::set_sync()
+--- a/src/server/frontend_wayland/wl_subcompositor.h
++++ b/src/server/frontend_wayland/wl_subcompositor.h
+@@ -66,6 +66,9 @@ public:
+ 
+     WlSurface::Position transform_point(geometry::Point point);
+ 
++    /// Whether this subsurface's surface is s
++    auto wraps(WlSurface const* s) const -> bool;
++
+ private:
+     void set_position(int32_t x, int32_t y) override;
+     void place_above(struct wl_resource* sibling) override;
+--- a/src/server/frontend_wayland/wl_surface.cpp
++++ b/src/server/frontend_wayland/wl_surface.cpp
+@@ -40,6 +40,7 @@
+ 
+ #include <algorithm>
+ #include <boost/throw_exception.hpp>
++#include "overlay_switch.h"
+ 
+ namespace mf = mir::frontend;
+ namespace geom = mir::geometry;
+@@ -123,8 +124,10 @@ mf::WlSurface::Position mf::WlSurface::t
+ {
+     point = point - offset_;
+     // loop backwards so the first subsurface we find that accepts the input is the topmost one
+-    for (auto child_it = children.rbegin(); child_it != children.rend(); ++child_it)
++    for (auto child_it = stacking.rbegin(); child_it != stacking.rend(); ++child_it)
+     {
++        if (!*child_it)
++            break;  // this surface: children below it come after it
+         auto result = (*child_it)->transform_point(point);
+         if (result.is_in_input_region)
+             return result;
+@@ -135,6 +138,20 @@ mf::WlSurface::Position mf::WlSurface::t
+         if (rect.intersection_with(surface_rect).contains(point))
+             return {point, this, true};
+     }
++    // children placed below this surface
++    for (auto child_it = stacking.rbegin(); child_it != stacking.rend(); ++child_it)
++    {
++        if (!*child_it)
++        {
++            for (auto below = std::next(child_it); below != stacking.rend(); ++below)
++            {
++                auto result = (*below)->transform_point(point);
++                if (result.is_in_input_region)
++                    return result;
++            }
++            break;
++        }
++    }
+     return {point, this, false};
+ }
+ 
+@@ -163,6 +180,9 @@ void mf::WlSurface::set_pending_offset(s
+ std::unique_ptr<mf::WlSurface, std::function<void(mf::WlSurface*)>> mf::WlSurface::add_child(WlSubsurface* child)
+ {
+     children.push_back(child);
++    stacking.push_back(child);
++    if (pending_stacking)
++        pending_stacking->push_back(child);
+ 
+     return std::unique_ptr<WlSurface, std::function<void(WlSurface*)>>(
+         this,
+@@ -175,6 +195,12 @@ std::unique_ptr<mf::WlSurface, std::func
+                                              self->children.end(),
+                                              child),
+                                  self->children.end());
++            self->stacking.erase(std::remove(self->stacking.begin(), self->stacking.end(), child),
++                                 self->stacking.end());
++            if (self->pending_stacking)
++                self->pending_stacking->erase(
++                    std::remove(self->pending_stacking->begin(), self->pending_stacking->end(), child),
++                    self->pending_stacking->end());
+         });
+ }
+ 
+@@ -189,26 +215,61 @@ void mf::WlSurface::populate_surface_dat
+ {
+     geometry::Displacement offset = parent_offset + offset_;
+ 
+-    buffer_streams.push_back(msh::StreamSpecification{stream, offset, {}});
+-    geom::Rectangle surface_rect = {geom::Point{} + offset, buffer_size_.value_or(geom::Size{})};
+-    if (input_shape)
++    for (WlSubsurface* subsurface : stacking)
+     {
+-        for (auto rect : input_shape.value())
++        if (subsurface)
++        {
++            subsurface->populate_surface_data(buffer_streams, input_shape_accumulator, offset);
++            continue;
++        }
++
++        // this surface itself
++        buffer_streams.push_back(msh::StreamSpecification{stream, offset, {}});
++        geom::Rectangle surface_rect = {geom::Point{} + offset, buffer_size_.value_or(geom::Size{})};
++        if (input_shape)
++        {
++            for (auto rect : input_shape.value())
++            {
++                rect.top_left = rect.top_left + offset;
++                rect = rect.intersection_with(surface_rect); // clip to surface
++                input_shape_accumulator.push_back(rect);
++            }
++        }
++        else
+         {
+-            rect.top_left = rect.top_left + offset;
+-            rect = rect.intersection_with(surface_rect); // clip to surface
+-            input_shape_accumulator.push_back(rect);
++            input_shape_accumulator.push_back(surface_rect);
+         }
+     }
+-    else
++}
++
++auto mf::WlSurface::restack(WlSubsurface* child, wl_resource* sibling, bool above) -> bool
++{
++    if (!overlay_switch_on())
+     {
+-        input_shape_accumulator.push_back(surface_rect);
++        log_warning("TODO: wl_subsurface.%s not implemented", above ? "place_above" : "place_below");
++        return true;
+     }
+ 
+-    for (WlSubsurface* subsurface : children)
++    WlSubsurface* reference{nullptr};   // nullptr: this surface
++    auto const sibling_surface = WlSurface::from(sibling);
++    if (sibling_surface != this)
+     {
+-        subsurface->populate_surface_data(buffer_streams, input_shape_accumulator, offset);
++        auto const it = std::find_if(children.begin(), children.end(),
++            [sibling_surface](WlSubsurface* c) { return c->wraps(sibling_surface); });
++        if (it == children.end() || *it == child)
++            return false;
++        reference = *it;
+     }
++
++    if (!pending_stacking)
++        pending_stacking = stacking;
++    auto& order = pending_stacking.value();
++    order.erase(std::remove(order.begin(), order.end(), child), order.end());
++    auto at = std::find(order.begin(), order.end(), reference);
++    if (above && at != order.end())
++        ++at;
++    order.insert(at, child);
++    return true;
+ }
+ 
+ void mf::WlSurface::add_destroy_listener(void const* key, std::function<void()> listener)
+@@ -310,6 +371,14 @@ void mf::WlSurface::commit(WlSurfaceStat
+     // callbacks should be sent at once.
+     frame_callbacks.insert(end(frame_callbacks), begin(state.frame_callbacks), end(state.frame_callbacks));
+ 
++    // The children's z-order is double-buffered state of this surface
++    if (pending_stacking)
++    {
++        stacking = std::move(pending_stacking.value());
++        pending_stacking = std::experimental::nullopt;
++        state.invalidate_surface_data();
++    }
++
+     if (state.offset)
+         offset_ = state.offset.value();
+ 
+--- a/src/server/frontend_wayland/wl_surface.h
++++ b/src/server/frontend_wayland/wl_surface.h
+@@ -150,6 +150,11 @@ public:
+ 
+     static WlSurface* from(wl_resource* resource);
+ 
++    /// wl_subsurface.place_above/place_below for a child: next to sibling
++    /// (this surface or another child), applied with this surface's next commit
++    /// Returns false if sibling is neither a child nor this surface.
++    auto restack(WlSubsurface* child, wl_resource* sibling, bool above) -> bool;
++
+ private:
+     std::shared_ptr<mir::graphics::WaylandAllocator> const allocator;
+     std::shared_ptr<mir::Executor> const executor;
+@@ -157,6 +162,11 @@ private:
+     NullWlSurfaceRole null_role;
+     WlSurfaceRole* role;
+     std::vector<WlSubsurface*> children; // ordering is from bottom to top
++    /* With the overlay switch on: children and this surface (nullptr), bottom
++     * to top, as wl_subsurface.place_above/place_below arrange them. Without,
++     * the children are above this surface in the order they came. */
++    std::vector<WlSubsurface*> stacking{nullptr};
++    std::experimental::optional<std::vector<WlSubsurface*>> pending_stacking;
+ 
+     WlSurfaceState pending;
+     geometry::Displacement offset_;
