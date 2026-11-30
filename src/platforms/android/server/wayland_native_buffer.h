@@ -88,6 +88,10 @@ private:
     SyncFence release_fence;
 };
 
+/* Whether the buffer holds protected content (GRALLOC_USAGE_PROTECTED, as
+ * its producer declared it): the GPU must not read it. */
+bool is_protected(NativeBuffer const& buffer);
+
 /* Runs each callback once its fence has signalled (or after a timeout),
  * in turn, on a thread of its own. */
 class FenceWaiter

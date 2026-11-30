@@ -1,3 +1,16 @@
+mir-android2-platform (1.8.0~20261015095305.1~72f96d2+ubports26.04.1+t70pro3) unstable; urgency=medium
+
+  * With device composition on: protected Wayland buffers (the client
+    declared GRALLOC_USAGE_PROTECTED, a secure video decoder's output) get
+    no EGL image; GL composition draws them black, so their content reaches
+    the screen only on an overlay plane.
+  * With device composition on: client-allocated android_wlegl buffers too
+    (a nested compositor passing on its clients' buffers), when libhybris
+    has eglHybrisAcquireImportedNativeBufferWL (libhybris packaging 0026);
+    else the server-allocated ones as before.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 21:37:14 +0900
+
 mir-android2-platform (1.8.0~20261015095305.1~72f96d2+ubports26.04.1+t70pro2) unstable; urgency=medium
 
   * HWC2 device composition is off by default. It is turned on by the file

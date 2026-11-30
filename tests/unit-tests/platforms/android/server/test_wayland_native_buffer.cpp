@@ -15,6 +15,7 @@
  */
 
 #include "src/platforms/android/server/wayland_native_buffer.h"
+#include <hardware/gralloc.h>
 
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
@@ -208,4 +209,13 @@ TEST(FenceWaiter, runs_what_is_left_when_destroyed)
         second.signal();
     }
     EXPECT_THAT(ran.load(), Eq(2));
+}
+
+TEST_F(WaylandNativeBuffer, knows_protected_content_by_its_usage)
+{
+    auto buffer = make();
+    anwb.usage = GRALLOC_USAGE_HW_RENDER | GRALLOC_USAGE_HW_TEXTURE;
+    EXPECT_FALSE(mga::is_protected(*buffer));
+    anwb.usage |= GRALLOC_USAGE_PROTECTED;
+    EXPECT_TRUE(mga::is_protected(*buffer));
 }

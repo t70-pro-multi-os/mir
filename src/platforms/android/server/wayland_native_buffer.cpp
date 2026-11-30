@@ -17,6 +17,7 @@
 #include "wayland_native_buffer.h"
 
 #include <sync/sync.h>
+#include <hardware/gralloc.h>
 
 #define MIR_LOG_COMPONENT "android/server"
 #include "mir/log.h"
@@ -106,6 +107,12 @@ mir::Fd mga::WaylandNativeBuffer::take_release_fence()
     auto const fence = release_fence.copy_native_handle();
     release_fence.reset_fence();
     return Fd{fence};
+}
+
+bool mga::is_protected(NativeBuffer const& buffer)
+{
+    auto const anwb = buffer.anwb();
+    return anwb && (anwb->usage & GRALLOC_USAGE_PROTECTED);
 }
 
 mga::FenceWaiter::FenceWaiter(std::chrono::milliseconds timeout) :
