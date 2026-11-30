@@ -62,3 +62,8 @@ ubports/1012_frontend_wayland-Add-relative-pointer-unstable-v1.patch
 # /var/lib/lomiri-system-compositor/hwc2-device-composition exists)
 t70pro/1001_frontend_wayland-wl_subsurface-stacking.patch
 t70pro/1002_frontend_wayland-wp_viewporter.patch
+
+# Teclast T70 Pro: tablet tools (pens) with pressure, tilt, hover, eraser and
+# buttons, to clients through the Wayland tablet protocol
+t70pro/0001-input-tablet-tools.patch
+t70pro/0002-frontend_wayland-tablet-unstable-v2.patch

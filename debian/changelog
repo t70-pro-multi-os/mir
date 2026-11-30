@@ -1,3 +1,14 @@
+mir1 (1.8.3-0ubports1+t70pro2) noble; urgency=medium
+
+  * debian/patches/t70pro/0001, 0002: tablet tools (pens). libinput's
+    tablet tool events become pointer events with the tool's state (type,
+    proximity, tip, pressure, distance, tilt, rotation, slider, buttons)
+    instead of being dropped, and the Wayland frontend serves
+    tablet-unstable-v2 (zwp_tablet_manager_v2), with a touch for the tip to
+    clients that do not use it.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 22:45:00 +0900
+
 mir1 (1.8.3-0ubports1+t70pro1) noble; urgency=medium
 
   * debian/patches/t70pro/1001: wl_subsurface.place_above/place_below,
