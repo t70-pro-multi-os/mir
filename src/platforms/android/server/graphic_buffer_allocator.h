@@ -56,6 +56,7 @@ class Gralloc;
 class DeviceQuirks;
 class CommandStreamSyncFactory;
 class HybrisRegistarDevice;
+struct HybrisWaylandBuffers;
 
 class GraphicBufferAllocator:
   public graphics::GraphicBufferAllocator,
@@ -94,6 +95,8 @@ private:
     // WaylandTexBuffer
     std::shared_ptr<renderer::gl::Context> ctx;
     std::shared_ptr<Executor> wayland_executor;
+    /* Set when Wayland clients' buffers may go to HWC2 overlay planes. */
+    std::shared_ptr<HybrisWaylandBuffers> hybris_wayland_buffers;
 };
 
 }

@@ -60,6 +60,8 @@ public:
     std::list<HwcLayerEntry>::iterator end();
 
     RenderableList rejected_renderables();
+    /* The renderables lead the list, each in its own entry. */
+    size_t renderable_count() const;
     void setup_fb(std::shared_ptr<Buffer> const& fb_target);
     bool needs_swapbuffers();
     void swap_occurred();

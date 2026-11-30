@@ -26,6 +26,9 @@ add_library(mirplatformgraphicsandroidobjects OBJECT
   device_quirks.cpp
   real_hwc_wrapper.cpp
   real_hwc2_wrapper.cpp
+  hwc2_device_api.cpp
+  hwc2_display_composition.cpp
+  wayland_native_buffer.cpp
   hwc_fallback_gl_renderer.cpp
   ipc_operations.cpp
   hwc_blanking_control.cpp

@@ -174,6 +174,11 @@ bool mga::LayerList::needs_swapbuffers()
     return any_rendered;
 }
 
+size_t mga::LayerList::renderable_count() const
+{
+    return renderable_list.size();
+}
+
 mg::RenderableList mga::LayerList::rejected_renderables()
 {
     mg::RenderableList rejected_renderables;

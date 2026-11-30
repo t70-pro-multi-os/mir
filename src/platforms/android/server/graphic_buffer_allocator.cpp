@@ -37,7 +37,10 @@
 #include "sync_fence.h"
 #include "android_native_buffer.h"
 #include "graphic_buffer_allocator.h"
+#include "hwc2_display_composition.h"
+#include "wayland_native_buffer.h"
 #include "gralloc_module.h"
+#include <cstring>
 #include "buffer.h"
 #include "device_quirks.h"
 #include "egl_sync_fence.h"
@@ -223,6 +226,26 @@ EGLint get_wl_egl_format(wl_resource* resource, mg::EGLExtensions::WaylandExtens
     return format;
 }
 
+}
+
+/*
+ * libhybris' EGL_HYBRIS_WL_acquire_native_buffer: the Android buffer of a
+ * Wayland client's android_wlegl buffer (one libhybris allocated in this
+ * process), for scanning it out with HWC2.
+ */
+struct mga::HybrisWaylandBuffers
+{
+    typedef EGLBoolean (*Acquire)(EGLDisplay, wl_resource*, EGLClientBuffer*);
+    typedef EGLBoolean (*Release)(EGLClientBuffer);
+
+    Acquire const acquire;
+    Release const release;
+    /* releases wl_buffers to their clients once the display let go of them */
+    std::shared_ptr<mga::FenceWaiter> const fence_waiter;
+};
+
+namespace
+{
 class WaylandTexBuffer :
     public mg::BufferBasic,
     public mg::NativeBufferBase,
@@ -236,7 +259,8 @@ public:
         mg::EGLExtensions const& extensions,
         std::function<void()>&& on_consumed,
         std::function<void()>&& on_release,
-        std::shared_ptr<mir::Executor> wayland_executor)
+        std::shared_ptr<mir::Executor> wayland_executor,
+        std::shared_ptr<mga::HybrisWaylandBuffers> const& hybris)
         : ctx{std::move(ctx)},
           tex{get_tex_id()},
           on_consumed{std::move(on_consumed)},
@@ -274,6 +298,20 @@ public:
         // tex is now an EGLImage sibling, so we can free the EGLImage without
         // freeing the backing data.
         extensions.eglDestroyImageKHR(eglGetCurrentDisplay(), egl_image);
+
+        EGLClientBuffer client_buffer{nullptr};
+        if (hybris &&
+            hybris->acquire(eglGetCurrentDisplay(), buffer, &client_buffer) == EGL_TRUE &&
+            client_buffer)
+        {
+            auto const release = hybris->release;
+            native = std::make_shared<mga::WaylandNativeBuffer>(
+                static_cast<ANativeWindowBuffer*>(client_buffer),
+                [release](ANativeWindowBuffer* anwb) { release(static_cast<EGLClientBuffer>(anwb)); },
+                std::move(this->on_consumed));
+            this->on_consumed = [](){};
+            fence_waiter = hybris->fence_waiter;
+        }
     }
 
     ~WaylandTexBuffer()
@@ -288,12 +326,26 @@ public:
                 context->release_current();
             });
 
+        if (native)
+        {
+            auto release_fence = native->take_release_fence();
+            if (release_fence >= 0 && fence_waiter)
+            {
+                /* The display scans it out until the fence signals: the
+                 * client must not draw into it before. */
+                fence_waiter->after(
+                    std::move(release_fence),
+                    [on_release = on_release, native = native]() { on_release(); });
+                return;
+            }
+        }
         on_release();
     }
 
+    /* The Android buffer for HWC2 when libhybris gave it, else none. */
     std::shared_ptr<mir::graphics::NativeBuffer> native_buffer_handle() const override
     {
-        return {nullptr};
+        return native;
     }
 
     mir::geometry::Size size() const override
@@ -372,6 +424,8 @@ public:
     void bind() override
     {
         glBindTexture(GL_TEXTURE_2D, tex);
+        if (native)
+            native->consumed();
         on_consumed();
         on_consumed = [](){};
     }
@@ -392,6 +446,9 @@ private:
 
     std::shared_ptr<mir::Executor> const wayland_executor;
     std::mutex mutable content_lock;
+
+    std::shared_ptr<mga::WaylandNativeBuffer> native;
+    std::shared_ptr<mga::FenceWaiter> fence_waiter;
 };
 }
 
@@ -421,6 +478,25 @@ void mga::GraphicBufferAllocator::bind_display(wl_display* display, std::shared_
     }
 
     this->wayland_executor = std::move(wayland_executor);
+
+    if (mga::hwc2_device_composition_requested())
+    {
+        char const* const extensions = eglQueryString(dpy, EGL_EXTENSIONS);
+        auto const acquire = reinterpret_cast<mga::HybrisWaylandBuffers::Acquire>(
+            eglGetProcAddress("eglHybrisAcquireNativeBufferWL"));
+        auto const release = reinterpret_cast<mga::HybrisWaylandBuffers::Release>(
+            eglGetProcAddress("eglHybrisReleaseNativeBuffer"));
+        if (extensions && strstr(extensions, "EGL_HYBRIS_WL_acquire_native_buffer") && acquire && release)
+        {
+            hybris_wayland_buffers = std::make_shared<mga::HybrisWaylandBuffers>(
+                mga::HybrisWaylandBuffers{acquire, release, std::make_shared<mga::FenceWaiter>()});
+            mir::log_info("Wayland clients' buffers can go to overlay planes (EGL_HYBRIS_WL_acquire_native_buffer)");
+        }
+        else
+        {
+            mir::log_info("No EGL_HYBRIS_WL_acquire_native_buffer: Wayland clients' buffers are composed with GL");
+        }
+    }
 }
 
 std::shared_ptr<mg::Buffer> mga::GraphicBufferAllocator::buffer_from_resource(
@@ -438,5 +514,6 @@ std::shared_ptr<mg::Buffer> mga::GraphicBufferAllocator::buffer_from_resource(
       *egl_extensions,
       std::move(on_consumed),
       std::move(on_release),
-      wayland_executor);
+      wayland_executor,
+      hybris_wayland_buffers);
 }

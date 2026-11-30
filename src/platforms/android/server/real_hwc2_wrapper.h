@@ -21,6 +21,7 @@
 
 #include "hwc_wrapper.h"
 #include "display_device.h"
+#include "hwc2_display_composition.h"
 #include <memory>
 #include <hardware/hwcomposer.h>
 #include <hybris/hwc2/hwc2_compatibility_layer.h>
@@ -107,12 +108,17 @@ private:
     };
     std::unordered_map<void const*, Callbacks> callback_map;
     std::atomic<bool> is_plugged[HWC_NUM_DISPLAY_TYPES];
-    std::unordered_map<int, std::vector<hwc2_compat_layer_t*>> display_contents;
     std::unordered_map<int, int> last_present_fence;
     std::unordered_map<int, bool> active_displays;
-    std::unordered_map<int, std::shared_ptr<graphics::Buffer>> onscreen_client_target_buffers;
     bool avoid_backpressure;
     bool flip_width_and_height;
+
+    std::shared_ptr<Hwc2DeviceApi> const device_api;
+    bool const device_composition;
+    /* The composition of each connected display; the compositor uses them,
+     * hotplug replaces them. */
+    mutable std::mutex composition_lock;
+    mutable std::unordered_map<int, std::unique_ptr<Hwc2DisplayComposition>> compositions;
 };
 
 }
