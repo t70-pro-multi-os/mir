@@ -44,6 +44,11 @@ public:
     DBusAsyncReplyVoid request_set_touchpad_tap_to_click(bool enabled);
     DBusAsyncReplyVoid request_set_touchpad_disable_with_mouse(bool enabled);
     DBusAsyncReplyVoid request_set_touchpad_disable_while_typing(bool enabled);
+    DBusAsyncReplyVoid request_set_mouse_natural_scroll(bool enabled);
+    DBusAsyncReplyVoid request_set_mouse_acceleration(bool enabled);
+    DBusAsyncReplyVoid request_set_touchpad_natural_scroll(bool enabled);
+    DBusAsyncReplyVoid request_set_touchpad_edge_scroll(bool enabled);
+    DBusAsyncReplyVoid request_set_touchpad_secondary_click(int32_t method);
     char const* const lsc_input_interface = "com.lomiri.SystemCompositor.Input";
 };
 

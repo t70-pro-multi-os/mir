@@ -41,6 +41,11 @@ public:
     MOCK_METHOD1(set_tap_to_click, void(bool));
     MOCK_METHOD1(set_disable_touchpad_with_mouse, void(bool));
     MOCK_METHOD1(set_disable_touchpad_while_typing, void(bool));
+    MOCK_METHOD1(set_mouse_natural_scroll, void(bool));
+    MOCK_METHOD1(set_mouse_acceleration, void(bool));
+    MOCK_METHOD1(set_touchpad_natural_scroll, void(bool));
+    MOCK_METHOD1(set_edge_scroll, void(bool));
+    MOCK_METHOD1(set_touchpad_secondary_click, void(int32_t));
 };
 }
 }

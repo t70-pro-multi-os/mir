@@ -31,5 +31,20 @@
     <method name='setTouchpadDisableWithMouse'>
       <arg name='enable' type='b' direction='in'/>
     </method>
+    <method name='setMouseNaturalScroll'>
+      <arg name='enable' type='b' direction='in'/>
+    </method>
+    <method name='setMouseAcceleration'>
+      <arg name='enable' type='b' direction='in'/>
+    </method>
+    <method name='setTouchpadNaturalScroll'>
+      <arg name='enable' type='b' direction='in'/>
+    </method>
+    <method name='setTouchpadEdgeScroll'>
+      <arg name='enable' type='b' direction='in'/>
+    </method>
+    <method name='setTouchpadSecondaryClick'>
+      <arg name='method' type='i' direction='in'/>
+    </method>
   </interface>
 </node>

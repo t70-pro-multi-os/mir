@@ -135,6 +135,36 @@ TEST_F(ALscInputService, forwards_set_disable_touchpad_with_mouse)
     client.request_set_touchpad_disable_with_mouse(enable_it);
 }
 
+TEST_F(ALscInputService, forwards_set_mouse_natural_scroll)
+{
+    EXPECT_CALL(*mock_input_configuration, set_mouse_natural_scroll(true));
+    client.request_set_mouse_natural_scroll(true);
+}
+
+TEST_F(ALscInputService, forwards_set_mouse_acceleration)
+{
+    EXPECT_CALL(*mock_input_configuration, set_mouse_acceleration(false));
+    client.request_set_mouse_acceleration(false);
+}
+
+TEST_F(ALscInputService, forwards_set_touchpad_natural_scroll)
+{
+    EXPECT_CALL(*mock_input_configuration, set_touchpad_natural_scroll(true));
+    client.request_set_touchpad_natural_scroll(true);
+}
+
+TEST_F(ALscInputService, forwards_set_touchpad_edge_scroll)
+{
+    EXPECT_CALL(*mock_input_configuration, set_edge_scroll(true));
+    client.request_set_touchpad_edge_scroll(true);
+}
+
+TEST_F(ALscInputService, forwards_set_touchpad_secondary_click)
+{
+    EXPECT_CALL(*mock_input_configuration, set_touchpad_secondary_click(1));
+    client.request_set_touchpad_secondary_click(1);
+}
+
 TEST_F(ALscInputService, forwards_set_two_finger_scroll)
 {
     bool const enable_it = true;

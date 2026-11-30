@@ -132,6 +132,16 @@ DBusHandlerResult lsc::LscInputService::handle_dbus_message(
         handle_message(message, &InputConfiguration::set_two_finger_scroll);
     else if (dbus_message_is_method_call(message, dbus_input_interface, "setTouchpadDisableWithMouse"))
         handle_message(message, &InputConfiguration::set_disable_touchpad_with_mouse);
+    else if (dbus_message_is_method_call(message, dbus_input_interface, "setMouseNaturalScroll"))
+        handle_message(message, &InputConfiguration::set_mouse_natural_scroll);
+    else if (dbus_message_is_method_call(message, dbus_input_interface, "setMouseAcceleration"))
+        handle_message(message, &InputConfiguration::set_mouse_acceleration);
+    else if (dbus_message_is_method_call(message, dbus_input_interface, "setTouchpadNaturalScroll"))
+        handle_message(message, &InputConfiguration::set_touchpad_natural_scroll);
+    else if (dbus_message_is_method_call(message, dbus_input_interface, "setTouchpadEdgeScroll"))
+        handle_message(message, &InputConfiguration::set_edge_scroll);
+    else if (dbus_message_is_method_call(message, dbus_input_interface, "setTouchpadSecondaryClick"))
+        handle_message(message, &InputConfiguration::set_touchpad_secondary_click);
     else if (dbus_message_get_type(message) == DBUS_MESSAGE_TYPE_METHOD_CALL)
     {
          DBusMessageHandle reply{

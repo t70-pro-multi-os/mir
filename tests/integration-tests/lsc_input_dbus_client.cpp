@@ -110,4 +110,29 @@ lt::DBusAsyncReplyVoid lt::LscInputDBusClient::request_set_touchpad_disable_whil
     return request("setTouchpadDisableWhileTyping", enabled);
 }
 
+lt::DBusAsyncReplyVoid lt::LscInputDBusClient::request_set_mouse_natural_scroll(bool enabled)
+{
+    return request("setMouseNaturalScroll", enabled);
+}
+
+lt::DBusAsyncReplyVoid lt::LscInputDBusClient::request_set_mouse_acceleration(bool enabled)
+{
+    return request("setMouseAcceleration", enabled);
+}
+
+lt::DBusAsyncReplyVoid lt::LscInputDBusClient::request_set_touchpad_natural_scroll(bool enabled)
+{
+    return request("setTouchpadNaturalScroll", enabled);
+}
+
+lt::DBusAsyncReplyVoid lt::LscInputDBusClient::request_set_touchpad_edge_scroll(bool enabled)
+{
+    return request("setTouchpadEdgeScroll", enabled);
+}
+
+lt::DBusAsyncReplyVoid lt::LscInputDBusClient::request_set_touchpad_secondary_click(int32_t method)
+{
+    return request("setTouchpadSecondaryClick", method);
+}
+
 

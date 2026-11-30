@@ -129,3 +129,101 @@ TEST_F(MirInputConfiguration, ignores_keyboard_when_added)
     obs->device_added(mock_keyboard);
 }
 
+
+
+TEST_F(MirInputConfiguration, mouse_natural_scroll_flips_the_scroll_scale_and_keeps_the_speed)
+{
+    lsc::MirInputConfiguration config(mock_hub);
+    obs->device_added(mock_mouse);
+    obs->device_added(mock_touchpad);
+    config.set_mouse_scroll_speed(1.5);
+
+    EXPECT_CALL(*mock_mouse, apply_pointer_configuration(AllOf(
+        Property(&MirPointerConfig::vertical_scroll_scale, DoubleEq(-1.5)),
+        Property(&MirPointerConfig::horizontal_scroll_scale, DoubleEq(-1.5)))));
+    EXPECT_CALL(*mock_touchpad, apply_pointer_configuration(_)).Times(0);
+    config.set_mouse_natural_scroll(true);
+    Mock::VerifyAndClearExpectations(mock_mouse.get());
+
+    EXPECT_CALL(*mock_mouse, apply_pointer_configuration(
+        Property(&MirPointerConfig::vertical_scroll_scale, DoubleEq(-0.5))));
+    config.set_mouse_scroll_speed(0.5);
+    Mock::VerifyAndClearExpectations(mock_mouse.get());
+
+    EXPECT_CALL(*mock_mouse, apply_pointer_configuration(
+        Property(&MirPointerConfig::vertical_scroll_scale, DoubleEq(0.5))));
+    config.set_mouse_natural_scroll(false);
+}
+
+TEST_F(MirInputConfiguration, touchpad_natural_scroll_flips_only_the_touchpad)
+{
+    lsc::MirInputConfiguration config(mock_hub);
+    obs->device_added(mock_mouse);
+    obs->device_added(mock_touchpad);
+
+    EXPECT_CALL(*mock_touchpad, apply_pointer_configuration(AllOf(
+        Property(&MirPointerConfig::vertical_scroll_scale, DoubleEq(-1.0)),
+        Property(&MirPointerConfig::horizontal_scroll_scale, DoubleEq(-1.0)))));
+    EXPECT_CALL(*mock_mouse, apply_pointer_configuration(_)).Times(0);
+    config.set_touchpad_natural_scroll(true);
+}
+
+TEST_F(MirInputConfiguration, natural_scroll_applies_to_mice_added_later)
+{
+    lsc::MirInputConfiguration config(mock_hub);
+    config.set_mouse_natural_scroll(true);
+
+    EXPECT_CALL(*mock_mouse, apply_pointer_configuration(
+        Property(&MirPointerConfig::vertical_scroll_scale, DoubleEq(-1.0))));
+    obs->device_added(mock_mouse);
+}
+
+TEST_F(MirInputConfiguration, mouse_acceleration_off_means_a_flat_profile)
+{
+    lsc::MirInputConfiguration config(mock_hub);
+    obs->device_added(mock_mouse);
+
+    EXPECT_CALL(*mock_mouse, apply_pointer_configuration(
+        Property(&MirPointerConfig::acceleration, Eq(mir_pointer_acceleration_none))));
+    config.set_mouse_acceleration(false);
+    Mock::VerifyAndClearExpectations(mock_mouse.get());
+
+    EXPECT_CALL(*mock_mouse, apply_pointer_configuration(
+        Property(&MirPointerConfig::acceleration, Eq(mir_pointer_acceleration_adaptive))));
+    config.set_mouse_acceleration(true);
+}
+
+TEST_F(MirInputConfiguration, edge_scroll_adds_to_two_finger_scroll)
+{
+    lsc::MirInputConfiguration config(mock_hub);
+    obs->device_added(mock_touchpad);
+
+    EXPECT_CALL(*mock_touchpad, apply_touchpad_configuration(
+        Property(&MirTouchpadConfig::scroll_mode,
+                 Eq(MirTouchpadScrollModes{mir_touchpad_scroll_mode_two_finger_scroll |
+                                           mir_touchpad_scroll_mode_edge_scroll}))));
+    config.set_edge_scroll(true);
+    Mock::VerifyAndClearExpectations(mock_touchpad.get());
+
+    EXPECT_CALL(*mock_touchpad, apply_touchpad_configuration(
+        Property(&MirTouchpadConfig::scroll_mode,
+                 Eq(MirTouchpadScrollModes{mir_touchpad_scroll_mode_two_finger_scroll}))));
+    config.set_edge_scroll(false);
+}
+
+TEST_F(MirInputConfiguration, secondary_click_in_the_corner_uses_button_areas)
+{
+    lsc::MirInputConfiguration config(mock_hub);
+    obs->device_added(mock_touchpad);
+
+    EXPECT_CALL(*mock_touchpad, apply_touchpad_configuration(
+        Property(&MirTouchpadConfig::click_mode,
+                 Eq(MirTouchpadClickModes{mir_touchpad_click_mode_area_to_click}))));
+    config.set_touchpad_secondary_click(1);
+    Mock::VerifyAndClearExpectations(mock_touchpad.get());
+
+    EXPECT_CALL(*mock_touchpad, apply_touchpad_configuration(
+        Property(&MirTouchpadConfig::click_mode,
+                 Eq(MirTouchpadClickModes{mir_touchpad_click_mode_finger_count}))));
+    config.set_touchpad_secondary_click(0);
+}

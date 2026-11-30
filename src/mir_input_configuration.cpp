@@ -123,10 +123,39 @@ void lsc::MirInputConfiguration::set_mouse_cursor_speed(double speed)
     update_mice();
 }
 
+void lsc::MirInputConfiguration::apply_mouse_scroll_scale()
+{
+    double const scale = mouse_natural_scroll ? -mouse_scroll_speed : mouse_scroll_speed;
+    mouse_pointer_config.horizontal_scroll_scale(scale);
+    mouse_pointer_config.vertical_scroll_scale(scale);
+}
+
+void lsc::MirInputConfiguration::apply_touchpad_scroll_scale()
+{
+    double const scale = touchpad_natural_scroll ? -touchpad_scroll_speed : touchpad_scroll_speed;
+    touchpad_pointer_config.horizontal_scroll_scale(scale);
+    touchpad_pointer_config.vertical_scroll_scale(scale);
+}
+
 void lsc::MirInputConfiguration::set_mouse_scroll_speed(double speed)
 {
-    mouse_pointer_config.horizontal_scroll_scale(speed);
-    mouse_pointer_config.vertical_scroll_scale(speed);
+    mouse_scroll_speed = speed;
+    apply_mouse_scroll_scale();
+    update_mice();
+}
+
+void lsc::MirInputConfiguration::set_mouse_natural_scroll(bool enable)
+{
+    mouse_natural_scroll = enable;
+    apply_mouse_scroll_scale();
+    update_mice();
+}
+
+void lsc::MirInputConfiguration::set_mouse_acceleration(bool enable)
+{
+    mouse_pointer_config.acceleration(enable ?
+        mir_pointer_acceleration_adaptive :
+        mir_pointer_acceleration_none);
     update_mice();
 }
 
@@ -151,8 +180,34 @@ void lsc::MirInputConfiguration::set_touchpad_cursor_speed(double speed)
 
 void lsc::MirInputConfiguration::set_touchpad_scroll_speed(double speed)
 {
-    touchpad_pointer_config.horizontal_scroll_scale(speed);
-    touchpad_pointer_config.vertical_scroll_scale(speed);
+    touchpad_scroll_speed = speed;
+    apply_touchpad_scroll_scale();
+    update_touchpads();
+}
+
+void lsc::MirInputConfiguration::set_touchpad_natural_scroll(bool enable)
+{
+    touchpad_natural_scroll = enable;
+    apply_touchpad_scroll_scale();
+    update_touchpads();
+}
+
+void lsc::MirInputConfiguration::set_edge_scroll(bool enable)
+{
+    MirTouchpadScrollModes current = touchpad_config.scroll_mode();
+    if (enable)
+        current |= mir_touchpad_scroll_mode_edge_scroll;
+    else
+        current &= ~mir_touchpad_scroll_mode_edge_scroll;
+    touchpad_config.scroll_mode(current);
+    update_touchpads();
+}
+
+void lsc::MirInputConfiguration::set_touchpad_secondary_click(int32_t method)
+{
+    touchpad_config.click_mode(method == 1 ?
+        mir_touchpad_click_mode_area_to_click :
+        mir_touchpad_click_mode_finger_count);
     update_touchpads();
 }
 

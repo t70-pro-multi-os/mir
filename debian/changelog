@@ -1,3 +1,15 @@
+lomiri-system-compositor (1.0.0+0~20261020185007.14+ubports26.04.1~1.gbp1df5a6+t70pro1) unstable; urgency=medium
+
+  * Input: reverse (natural) scrolling for mice and for touchpads, as Android
+    and GNOME have it (the scroll scale with its sign flipped, kept apart from
+    the scroll speed); mouse acceleration on/off (adaptive or flat); touchpad
+    edge scrolling; the touchpad secondary click by two fingers or in the
+    bottom-right corner. D-Bus methods setMouseNaturalScroll,
+    setMouseAcceleration, setTouchpadNaturalScroll, setTouchpadEdgeScroll
+    and setTouchpadSecondaryClick, allowed to everyone like the others.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 09:06:54 +0900
+
 lomiri-system-compositor (1.0.0) unstable; urgency=medium
 
 

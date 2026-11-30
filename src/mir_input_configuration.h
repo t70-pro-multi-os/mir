@@ -54,6 +54,11 @@ public:
     void set_tap_to_click(bool enable) override;
     void set_disable_touchpad_while_typing(bool enable) override;
     void set_disable_touchpad_with_mouse(bool enable) override;
+    void set_mouse_natural_scroll(bool enable) override;
+    void set_mouse_acceleration(bool enable) override;
+    void set_touchpad_natural_scroll(bool enable) override;
+    void set_edge_scroll(bool enable) override;
+    void set_touchpad_secondary_click(int32_t method) override;
 
     void device_added(std::shared_ptr<mir::input::Device> const& device);
     void device_removed(std::shared_ptr<mir::input::Device> const& device);
@@ -62,6 +67,8 @@ private:
     void configure_touchpad(mir::input::Device& dev);
     void update_touchpads();
     void update_mice();
+    void apply_mouse_scroll_scale();
+    void apply_touchpad_scroll_scale();
 
     std::shared_ptr<mir::input::InputDeviceObserver> const observer;
     std::mutex devices_lock;
@@ -70,6 +77,12 @@ private:
     MirPointerConfig mouse_pointer_config;
     MirPointerConfig touchpad_pointer_config;
     MirTouchpadConfig touchpad_config;
+    // Reverse ("natural") scrolling is the scroll scale with its sign flipped:
+    // Mir multiplies each wheel or finger scroll by the scale.
+    double mouse_scroll_speed{1.0};
+    double touchpad_scroll_speed{1.0};
+    bool mouse_natural_scroll{false};
+    bool touchpad_natural_scroll{false};
 };
 
 }

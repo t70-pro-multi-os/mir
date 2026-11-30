@@ -36,6 +36,13 @@ public:
     virtual void set_tap_to_click(bool enable) = 0;
     virtual void set_disable_touchpad_while_typing(bool enable) = 0;
     virtual void set_disable_touchpad_with_mouse(bool enable) = 0;
+    virtual void set_mouse_natural_scroll(bool enable) = 0;
+    virtual void set_mouse_acceleration(bool enable) = 0;
+    virtual void set_touchpad_natural_scroll(bool enable) = 0;
+    virtual void set_edge_scroll(bool enable) = 0;
+    // 0: click with two fingers for the secondary button (finger count),
+    // 1: click in the bottom-right corner (button areas)
+    virtual void set_touchpad_secondary_click(int32_t method) = 0;
 
 protected:
     InputConfiguration() = default;
