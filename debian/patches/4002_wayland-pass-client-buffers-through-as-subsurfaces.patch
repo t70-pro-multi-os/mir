@@ -1,0 +1,773 @@
+Description: Wayland platform: pass client buffers through as subsurfaces
+ With client buffer pass-through on (patch 4001), the nested Wayland
+ output binds the host's wl_subcompositor and android_wlegl and offers
+ ClientBufferPassthroughSink: pass_below() shows the given client buffers
+ on subsurfaces just below the output's surface (lowest first), each
+ handed to the host as a new android_wlegl buffer made from its gralloc
+ handle. The subsurfaces are synchronised, so they change together with
+ the frame the shell renders; they take no input. The client buffer is
+ kept until the host releases the passed buffer, and the client hears its
+ frame was shown after the commit. Surfaces with nothing to pass show
+ nothing from the next frame on.
+Author: lexia lim <limlexia@gmail.com>
+Forwarded: no
+Last-Update: 2026-11-30
+--- a/src/platforms/wayland/displayclient.cpp
++++ b/src/platforms/wayland/displayclient.cpp
+@@ -20,6 +20,9 @@
+ #include "wl_egl_display_provider.h"
+ #include <mir/graphics/platform.h>
+ #include <mir/graphics/pixel_format_utils.h>
++#include <mir/graphics/buffer.h>
++#include <mir/graphics/client_buffer_passthrough.h>
++#include <mir/log.h>
+ 
+ #include <wayland-client.h>
+ #include <wayland-egl.h>
+@@ -49,7 +52,8 @@ static float internal_scale_override()
+ 
+ class mgw::DisplayClient::Output  :
+     public DisplaySyncGroup,
+-    public DisplaySink
++    public DisplaySink,
++    public ClientBufferPassthroughSink
+ {
+ public:
+     Output(
+@@ -110,7 +114,26 @@ public:
+     auto maybe_create_allocator(DisplayAllocator::Tag const& type_tag) -> DisplayAllocator* override;
+     void set_next_image(std::unique_ptr<Framebuffer> content) override;
+ 
++    // ClientBufferPassthroughSink implementation
++    auto pass_below(std::vector<Element> const& elements) -> bool override;
++
+ private:
++    /* A subsurface below this output's surface showing a client's buffer,
++     * handed to the host as a new android_wlegl buffer with its handle. */
++    struct PassedSurface
++    {
++        wl_surface* surface{nullptr};
++        wl_subsurface* subsurface{nullptr};
++        Buffer* shown{nullptr};
++        geometry::Point position;
++    };
++    /* Called before the frame's swap, which commits them with it. */
++    auto apply_passthrough() -> std::vector<std::shared_ptr<Buffer>>;
++
++    std::mutex passthrough_mutex;
++    std::vector<Element> pending_passthrough;
++    std::vector<PassedSurface> passed;
++
+     std::mutex mutex;
+     std::unique_ptr<WlDisplayAllocator::Framebuffer> next_frame;
+     std::shared_ptr<WlDisplayAllocator> provider;
+@@ -154,6 +177,12 @@ mgw::DisplayClient::Output::Output(
+ 
+ mgw::DisplayClient::Output::~Output()
+ {
++    for (auto const& p : passed)
++    {
++        wl_subsurface_destroy(p.subsurface);
++        wl_surface_destroy(p.surface);
++    }
++
+     if (output)
+     {
+         wl_output_destroy(output);
+@@ -401,11 +430,21 @@ void mgw::DisplayClient::Output::post()
+                       frame_sync->init();
+                   });
+ 
++    // Client buffers passed through ride on this frame's commit.
++    auto const passed_buffers = apply_passthrough();
++
+     // The Framebuffer ensures that this swap_buffers call doesn't block...
+     {
+         std::lock_guard lock{mutex};
+         next_frame->swap_buffers();
+     }
++
++    // As GL composition does when it samples them: the clients may draw on.
++    for (auto const& buffer : passed_buffers)
++    {
++        if (auto const passthrough = dynamic_cast<ClientBufferPassthrough*>(buffer->native_buffer_base()))
++            passthrough->consumed();
++    }
+     // ...so we need external synchronisation to throttle rendering.
+     // Wait for the host compositor to tell us to render.
+     frame_sync->wait_for_done();
+@@ -433,6 +472,12 @@ auto mgw::DisplayClient::Output::transfo
+ 
+ auto mgw::DisplayClient::Output::maybe_create_allocator(DisplayAllocator::Tag const& type_tag) -> DisplayAllocator*
+ {
++    if (dynamic_cast<ClientBufferPassthroughSink::Tag const*>(&type_tag))
++    {
++        if (client_buffer_passthrough_enabled() && owner_->subcompositor && owner_->android_wlegl)
++            return static_cast<ClientBufferPassthroughSink*>(this);
++        return nullptr;
++    }
+     if (dynamic_cast<GenericEGLDisplayAllocator::Tag const*>(&type_tag))
+     {
+         if (!has_initialized)
+@@ -448,6 +493,136 @@ auto mgw::DisplayClient::Output::maybe_c
+ 
+ namespace
+ {
++/* A buffer handed to the host, until the host releases it. */
++struct PassedBuffer
++{
++    wl_buffer* buffer;
++    std::shared_ptr<mir::graphics::Buffer> client_buffer;
++
++    static void release(void* data, wl_buffer*)
++    {
++        auto const self = static_cast<PassedBuffer*>(data);
++        wl_buffer_destroy(self->buffer);
++        delete self;
++    }
++};
++
++auto pass_to_host(android_wlegl* wlegl, std::shared_ptr<mir::graphics::Buffer> const& client_buffer) -> wl_buffer*
++{
++    auto const passthrough = dynamic_cast<mir::graphics::ClientBufferPassthrough*>(client_buffer->native_buffer_base());
++    auto const& d = passthrough->description();
++
++    wl_array ints;
++    wl_array_init(&ints);
++    auto const data = static_cast<int*>(wl_array_add(&ints, d.ints.size() * sizeof(int)));
++    if (!d.ints.empty() && !data)
++    {
++        wl_array_release(&ints);
++        return nullptr;
++    }
++    std::copy(d.ints.begin(), d.ints.end(), data);
++    auto const handle = android_wlegl_create_handle(wlegl, d.fds.size(), &ints);
++    wl_array_release(&ints);
++    for (auto const fd : d.fds)
++        android_wlegl_handle_add_fd(handle, fd);    // libwayland dups it
++    auto const buffer = android_wlegl_create_buffer(
++        wlegl, d.width, d.height, d.stride, d.format, static_cast<int32_t>(d.usage), handle);
++    android_wlegl_handle_destroy(handle);
++    if (!buffer)
++        return nullptr;
++
++    static wl_buffer_listener const listener{&PassedBuffer::release};
++    wl_buffer_add_listener(buffer, &listener, new PassedBuffer{buffer, client_buffer});
++    return buffer;
++}
++}
++
++auto mgw::DisplayClient::Output::pass_below(std::vector<Element> const& elements) -> bool
++{
++    for (auto const& e : elements)
++    {
++        auto const passthrough = e.buffer
++            ? dynamic_cast<ClientBufferPassthrough*>(e.buffer->native_buffer_base())
++            : nullptr;
++        if (!passthrough || !passthrough->can_pass_through())
++            return false;
++        // Shown as it is: no scaling without the host's wp_viewporter (not used yet).
++        if (e.position.size != e.buffer->size())
++            return false;
++    }
++    std::lock_guard lock{passthrough_mutex};
++    pending_passthrough = elements;
++    return true;
++}
++
++auto mgw::DisplayClient::Output::apply_passthrough() -> std::vector<std::shared_ptr<Buffer>>
++{
++    std::vector<Element> elements;
++    {
++        std::lock_guard lock{passthrough_mutex};
++        elements.swap(pending_passthrough);
++    }
++    if (elements.empty() && passed.empty())
++        return {};
++
++    std::vector<std::shared_ptr<Buffer>> shown;
++    int const scale = host_scale > 0 ? host_scale : 1;
++    for (size_t i = 0; i < elements.size(); i++)
++    {
++        auto const& e = elements[i];
++        if (i == passed.size())
++        {
++            PassedSurface p;
++            p.surface = wl_compositor_create_surface(owner_->compositor);
++            p.subsurface = wl_subcompositor_get_subsurface(owner_->subcompositor, p.surface, surface);
++            // Input goes to the output's own surface.
++            auto const region = wl_compositor_create_region(owner_->compositor);
++            wl_surface_set_input_region(p.surface, region);
++            wl_region_destroy(region);
++            wl_surface_set_buffer_scale(p.surface, scale);
++            passed.push_back(p);
++        }
++        auto& p = passed[i];
++        // Lowest first: each next one goes just below the output's surface.
++        wl_subsurface_place_below(p.subsurface, surface);
++        if (p.position != e.position.top_left)
++        {
++            p.position = e.position.top_left;
++            wl_subsurface_set_position(p.subsurface,
++                e.position.top_left.x.as_int() / scale, e.position.top_left.y.as_int() / scale);
++        }
++        if (p.shown != e.buffer.get())
++        {
++            auto const buffer = pass_to_host(owner_->android_wlegl, e.buffer);
++            if (!buffer)
++            {
++                mir::log_warning("Passing a client buffer to the host failed");
++                continue;
++            }
++            wl_surface_attach(p.surface, buffer, 0, 0);
++            wl_surface_damage(p.surface, 0, 0, INT32_MAX, INT32_MAX);
++            p.shown = e.buffer.get();
++            shown.push_back(e.buffer);
++        }
++        // Synchronised subsurface: applied with the output surface's commit.
++        wl_surface_commit(p.surface);
++    }
++    // The rest show nothing from this frame on.
++    for (size_t i = elements.size(); i < passed.size(); i++)
++    {
++        auto& p = passed[i];
++        if (p.shown)
++        {
++            wl_surface_attach(p.surface, nullptr, 0, 0);
++            wl_surface_commit(p.surface);
++            p.shown = nullptr;
++        }
++    }
++    return shown;
++}
++
++namespace
++{
+ template<typename To, typename From>
+ auto unique_ptr_cast(std::unique_ptr<From> ptr) -> std::unique_ptr<To>
+ {
+@@ -578,6 +753,16 @@ void mgw::DisplayClient::new_global(
+         self->compositor =
+             static_cast<decltype(self->compositor)>(wl_registry_bind(registry, id, &wl_compositor_interface, std::min(version, 3u)));
+     }
++    else if (strcmp(interface, "wl_subcompositor") == 0 && client_buffer_passthrough_enabled())
++    {
++        self->subcompositor =
++            static_cast<wl_subcompositor*>(wl_registry_bind(registry, id, &wl_subcompositor_interface, 1));
++    }
++    else if (strcmp(interface, android_wlegl_interface.name) == 0 && client_buffer_passthrough_enabled())
++    {
++        self->android_wlegl =
++            static_cast<::android_wlegl*>(wl_registry_bind(registry, id, &android_wlegl_interface, 1));
++    }
+     else if (strcmp(interface, "wl_shm") == 0)
+     {
+         self->shm = static_cast<decltype(self->shm)>(wl_registry_bind(registry, id, &wl_shm_interface, std::min(version, 1u)));
+--- a/src/platforms/wayland/displayclient.h
++++ b/src/platforms/wayland/displayclient.h
+@@ -28,6 +28,7 @@
+ 
+ #include "protocol/xdg-shell-client.h"
+ #include "protocol/relative-pointer-unstable-v1-client.h"
++#include "protocol/android-wlegl-client.h"
+ #include <wayland-client.h>
+ #include <EGL/egl.h>
+ 
+@@ -152,6 +153,9 @@ protected:
+     void apply_output_scales(DisplayConfiguration const& conf);
+ 
+     wl_compositor* compositor = nullptr;
++    /// For passing client buffers through (ClientBufferPassthroughSink)
++    wl_subcompositor* subcompositor = nullptr;
++    struct ::android_wlegl* android_wlegl = nullptr;
+     xdg_wm_base* shell = nullptr;
+     wl_seat* seat = nullptr;
+     wl_shm* shm = nullptr;
+--- a/src/platforms/wayland/protocol/CMakeLists.txt
++++ b/src/platforms/wayland/protocol/CMakeLists.txt
+@@ -1,4 +1,5 @@
+ target_sources(mirplatformwayland-graphics PRIVATE
+     xdg-shell-client.c          xdg-shell-client.h
+     relative-pointer-unstable-v1-client.c relative-pointer-unstable-v1-client.h
++    android-wlegl-client.c      android-wlegl-client.h
+ )
+--- /dev/null
++++ b/src/platforms/wayland/protocol/android-wlegl-client.c
+@@ -0,0 +1,103 @@
++/* Generated by wayland-scanner 1.24.0 */
++
++/*
++ * Copyright © 2012 Collabora, Ltd.
++ *
++ * Permission to use, copy, modify, distribute, and sell this
++ * software and its documentation for any purpose is hereby granted
++ * without fee, provided that the above copyright notice appear in
++ * all copies and that both that copyright notice and this permission
++ * notice appear in supporting documentation, and that the name of
++ * the copyright holders not be used in advertising or publicity
++ * pertaining to distribution of the software without specific,
++ * written prior permission.  The copyright holders make no
++ * representations about the suitability of this software for any
++ * purpose.  It is provided "as is" without express or implied
++ * warranty.
++ *
++ * THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
++ * SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
++ * FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
++ * SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
++ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
++ * AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
++ * ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
++ * THIS SOFTWARE.
++ */
++
++#include <stdbool.h>
++#include <stdlib.h>
++#include <stdint.h>
++#include "wayland-util.h"
++
++#ifndef __has_attribute
++# define __has_attribute(x) 0  /* Compatibility with non-clang compilers. */
++#endif
++
++#if (__has_attribute(visibility) || defined(__GNUC__) && __GNUC__ >= 4)
++#define WL_PRIVATE __attribute__ ((visibility("hidden")))
++#else
++#define WL_PRIVATE
++#endif
++
++extern const struct wl_interface android_wlegl_handle_interface;
++extern const struct wl_interface android_wlegl_server_buffer_handle_interface;
++extern const struct wl_interface wl_buffer_interface;
++
++static const struct wl_interface *android_types[] = {
++	NULL,
++	&android_wlegl_handle_interface,
++	NULL,
++	NULL,
++	&wl_buffer_interface,
++	NULL,
++	NULL,
++	NULL,
++	NULL,
++	NULL,
++	&android_wlegl_handle_interface,
++	&android_wlegl_server_buffer_handle_interface,
++	NULL,
++	NULL,
++	NULL,
++	NULL,
++	&wl_buffer_interface,
++	NULL,
++	NULL,
++};
++
++static const struct wl_message android_wlegl_requests[] = {
++	{ "create_handle", "nia", android_types + 1 },
++	{ "create_buffer", "niiiiio", android_types + 4 },
++	{ "get_server_buffer_handle", "2niiii", android_types + 11 },
++};
++
++WL_PRIVATE const struct wl_interface android_wlegl_interface = {
++	"android_wlegl", 2,
++	3, android_wlegl_requests,
++	0, NULL,
++};
++
++static const struct wl_message android_wlegl_handle_requests[] = {
++	{ "add_fd", "h", android_types + 0 },
++	{ "destroy", "", android_types + 0 },
++};
++
++WL_PRIVATE const struct wl_interface android_wlegl_handle_interface = {
++	"android_wlegl_handle", 1,
++	2, android_wlegl_handle_requests,
++	0, NULL,
++};
++
++static const struct wl_message android_wlegl_server_buffer_handle_events[] = {
++	{ "buffer_fd", "h", android_types + 0 },
++	{ "buffer_ints", "a", android_types + 0 },
++	{ "buffer", "nii", android_types + 16 },
++};
++
++WL_PRIVATE const struct wl_interface android_wlegl_server_buffer_handle_interface = {
++	"android_wlegl_server_buffer_handle", 1,
++	0, NULL,
++	3, android_wlegl_server_buffer_handle_events,
++};
++
+--- /dev/null
++++ b/src/platforms/wayland/protocol/android-wlegl-client.h
+@@ -0,0 +1,371 @@
++/* Generated by wayland-scanner 1.24.0 */
++
++#ifndef ANDROID_CLIENT_PROTOCOL_H
++#define ANDROID_CLIENT_PROTOCOL_H
++
++#include <stdint.h>
++#include <stddef.h>
++#include "wayland-client.h"
++
++#ifdef  __cplusplus
++extern "C" {
++#endif
++
++/**
++ * @page page_android The android protocol
++ * @section page_ifaces_android Interfaces
++ * - @subpage page_iface_android_wlegl - Android EGL graphics buffer support
++ * - @subpage page_iface_android_wlegl_handle - An Android native_handle_t object
++ * - @subpage page_iface_android_wlegl_server_buffer_handle - a server allocated buffer
++ * @section page_copyright_android Copyright
++ * <pre>
++ *
++ * Copyright © 2012 Collabora, Ltd.
++ *
++ * Permission to use, copy, modify, distribute, and sell this
++ * software and its documentation for any purpose is hereby granted
++ * without fee, provided that the above copyright notice appear in
++ * all copies and that both that copyright notice and this permission
++ * notice appear in supporting documentation, and that the name of
++ * the copyright holders not be used in advertising or publicity
++ * pertaining to distribution of the software without specific,
++ * written prior permission.  The copyright holders make no
++ * representations about the suitability of this software for any
++ * purpose.  It is provided "as is" without express or implied
++ * warranty.
++ *
++ * THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
++ * SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
++ * FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
++ * SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
++ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
++ * AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
++ * ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
++ * THIS SOFTWARE.
++ * </pre>
++ */
++struct android_wlegl;
++struct android_wlegl_handle;
++struct android_wlegl_server_buffer_handle;
++struct wl_buffer;
++
++#ifndef ANDROID_WLEGL_INTERFACE
++#define ANDROID_WLEGL_INTERFACE
++/**
++ * @page page_iface_android_wlegl android_wlegl
++ * @section page_iface_android_wlegl_desc Description
++ *
++ * Interface used in the Android wrapper libEGL to share
++ * graphics buffers between the server and the client.
++ * @section page_iface_android_wlegl_api API
++ * See @ref iface_android_wlegl.
++ */
++/**
++ * @defgroup iface_android_wlegl The android_wlegl interface
++ *
++ * Interface used in the Android wrapper libEGL to share
++ * graphics buffers between the server and the client.
++ */
++extern const struct wl_interface android_wlegl_interface;
++#endif
++#ifndef ANDROID_WLEGL_HANDLE_INTERFACE
++#define ANDROID_WLEGL_HANDLE_INTERFACE
++/**
++ * @page page_iface_android_wlegl_handle android_wlegl_handle
++ * @section page_iface_android_wlegl_handle_desc Description
++ *
++ * The Android native_handle_t is a semi-opaque object, that
++ * contains an EGL implementation specific number of int32
++ * values and file descriptors.
++ *
++ * We cannot send a variable size array of file descriptors
++ * over the Wayland protocol, so we send them one by one.
++ * @section page_iface_android_wlegl_handle_api API
++ * See @ref iface_android_wlegl_handle.
++ */
++/**
++ * @defgroup iface_android_wlegl_handle The android_wlegl_handle interface
++ *
++ * The Android native_handle_t is a semi-opaque object, that
++ * contains an EGL implementation specific number of int32
++ * values and file descriptors.
++ *
++ * We cannot send a variable size array of file descriptors
++ * over the Wayland protocol, so we send them one by one.
++ */
++extern const struct wl_interface android_wlegl_handle_interface;
++#endif
++#ifndef ANDROID_WLEGL_SERVER_BUFFER_HANDLE_INTERFACE
++#define ANDROID_WLEGL_SERVER_BUFFER_HANDLE_INTERFACE
++/**
++ * @page page_iface_android_wlegl_server_buffer_handle android_wlegl_server_buffer_handle
++ * @section page_iface_android_wlegl_server_buffer_handle_desc Description
++ *
++ * On creation a server_side_buffer object will immediately send
++ * the "buffer_fd" and "buffer_ints" events needed by the client to
++ * reference the gralloc buffer, followed by the "buffer" event carrying
++ * the wl_buffer object.
++ * @section page_iface_android_wlegl_server_buffer_handle_api API
++ * See @ref iface_android_wlegl_server_buffer_handle.
++ */
++/**
++ * @defgroup iface_android_wlegl_server_buffer_handle The android_wlegl_server_buffer_handle interface
++ *
++ * On creation a server_side_buffer object will immediately send
++ * the "buffer_fd" and "buffer_ints" events needed by the client to
++ * reference the gralloc buffer, followed by the "buffer" event carrying
++ * the wl_buffer object.
++ */
++extern const struct wl_interface android_wlegl_server_buffer_handle_interface;
++#endif
++
++#ifndef ANDROID_WLEGL_ERROR_ENUM
++#define ANDROID_WLEGL_ERROR_ENUM
++enum android_wlegl_error {
++	ANDROID_WLEGL_ERROR_BAD_HANDLE = 0,
++	ANDROID_WLEGL_ERROR_BAD_VALUE = 1,
++};
++#endif /* ANDROID_WLEGL_ERROR_ENUM */
++
++#define ANDROID_WLEGL_CREATE_HANDLE 0
++#define ANDROID_WLEGL_CREATE_BUFFER 1
++#define ANDROID_WLEGL_GET_SERVER_BUFFER_HANDLE 2
++
++
++/**
++ * @ingroup iface_android_wlegl
++ */
++#define ANDROID_WLEGL_CREATE_HANDLE_SINCE_VERSION 1
++/**
++ * @ingroup iface_android_wlegl
++ */
++#define ANDROID_WLEGL_CREATE_BUFFER_SINCE_VERSION 1
++/**
++ * @ingroup iface_android_wlegl
++ */
++#define ANDROID_WLEGL_GET_SERVER_BUFFER_HANDLE_SINCE_VERSION 2
++
++/** @ingroup iface_android_wlegl */
++static inline void
++android_wlegl_set_user_data(struct android_wlegl *android_wlegl, void *user_data)
++{
++	wl_proxy_set_user_data((struct wl_proxy *) android_wlegl, user_data);
++}
++
++/** @ingroup iface_android_wlegl */
++static inline void *
++android_wlegl_get_user_data(struct android_wlegl *android_wlegl)
++{
++	return wl_proxy_get_user_data((struct wl_proxy *) android_wlegl);
++}
++
++static inline uint32_t
++android_wlegl_get_version(struct android_wlegl *android_wlegl)
++{
++	return wl_proxy_get_version((struct wl_proxy *) android_wlegl);
++}
++
++/** @ingroup iface_android_wlegl */
++static inline void
++android_wlegl_destroy(struct android_wlegl *android_wlegl)
++{
++	wl_proxy_destroy((struct wl_proxy *) android_wlegl);
++}
++
++/**
++ * @ingroup iface_android_wlegl
++ *
++ * This creator method initialises the native_handle_t object
++ * with everything except the file descriptors, which have to be
++ * submitted separately.
++ */
++static inline struct android_wlegl_handle *
++android_wlegl_create_handle(struct android_wlegl *android_wlegl, int32_t num_fds, struct wl_array *ints)
++{
++	struct wl_proxy *id;
++
++	id = wl_proxy_marshal_flags((struct wl_proxy *) android_wlegl,
++			 ANDROID_WLEGL_CREATE_HANDLE, &android_wlegl_handle_interface, wl_proxy_get_version((struct wl_proxy *) android_wlegl), 0, NULL, num_fds, ints);
++
++	return (struct android_wlegl_handle *) id;
++}
++
++/**
++ * @ingroup iface_android_wlegl
++ *
++ * Pass the Android native_handle_t to the server and attach it
++ * to the new wl_buffer object.
++ *
++ * The android_wlegl_handle object must be destroyed immediately
++ * after this request.
++ */
++static inline struct wl_buffer *
++android_wlegl_create_buffer(struct android_wlegl *android_wlegl, int32_t width, int32_t height, int32_t stride, int32_t format, int32_t usage, struct android_wlegl_handle *native_handle)
++{
++	struct wl_proxy *id;
++
++	id = wl_proxy_marshal_flags((struct wl_proxy *) android_wlegl,
++			 ANDROID_WLEGL_CREATE_BUFFER, &wl_buffer_interface, wl_proxy_get_version((struct wl_proxy *) android_wlegl), 0, NULL, width, height, stride, format, usage, native_handle);
++
++	return (struct wl_buffer *) id;
++}
++
++/**
++ * @ingroup iface_android_wlegl
++ */
++static inline struct android_wlegl_server_buffer_handle *
++android_wlegl_get_server_buffer_handle(struct android_wlegl *android_wlegl, int32_t width, int32_t height, int32_t format, int32_t usage)
++{
++	struct wl_proxy *id;
++
++	id = wl_proxy_marshal_flags((struct wl_proxy *) android_wlegl,
++			 ANDROID_WLEGL_GET_SERVER_BUFFER_HANDLE, &android_wlegl_server_buffer_handle_interface, wl_proxy_get_version((struct wl_proxy *) android_wlegl), 0, NULL, width, height, format, usage);
++
++	return (struct android_wlegl_server_buffer_handle *) id;
++}
++
++#ifndef ANDROID_WLEGL_HANDLE_ERROR_ENUM
++#define ANDROID_WLEGL_HANDLE_ERROR_ENUM
++enum android_wlegl_handle_error {
++	ANDROID_WLEGL_HANDLE_ERROR_TOO_MANY_FDS = 0,
++};
++#endif /* ANDROID_WLEGL_HANDLE_ERROR_ENUM */
++
++#define ANDROID_WLEGL_HANDLE_ADD_FD 0
++#define ANDROID_WLEGL_HANDLE_DESTROY 1
++
++
++/**
++ * @ingroup iface_android_wlegl_handle
++ */
++#define ANDROID_WLEGL_HANDLE_ADD_FD_SINCE_VERSION 1
++/**
++ * @ingroup iface_android_wlegl_handle
++ */
++#define ANDROID_WLEGL_HANDLE_DESTROY_SINCE_VERSION 1
++
++/** @ingroup iface_android_wlegl_handle */
++static inline void
++android_wlegl_handle_set_user_data(struct android_wlegl_handle *android_wlegl_handle, void *user_data)
++{
++	wl_proxy_set_user_data((struct wl_proxy *) android_wlegl_handle, user_data);
++}
++
++/** @ingroup iface_android_wlegl_handle */
++static inline void *
++android_wlegl_handle_get_user_data(struct android_wlegl_handle *android_wlegl_handle)
++{
++	return wl_proxy_get_user_data((struct wl_proxy *) android_wlegl_handle);
++}
++
++static inline uint32_t
++android_wlegl_handle_get_version(struct android_wlegl_handle *android_wlegl_handle)
++{
++	return wl_proxy_get_version((struct wl_proxy *) android_wlegl_handle);
++}
++
++/**
++ * @ingroup iface_android_wlegl_handle
++ */
++static inline void
++android_wlegl_handle_add_fd(struct android_wlegl_handle *android_wlegl_handle, int32_t fd)
++{
++	wl_proxy_marshal_flags((struct wl_proxy *) android_wlegl_handle,
++			 ANDROID_WLEGL_HANDLE_ADD_FD, NULL, wl_proxy_get_version((struct wl_proxy *) android_wlegl_handle), 0, fd);
++}
++
++/**
++ * @ingroup iface_android_wlegl_handle
++ */
++static inline void
++android_wlegl_handle_destroy(struct android_wlegl_handle *android_wlegl_handle)
++{
++	wl_proxy_marshal_flags((struct wl_proxy *) android_wlegl_handle,
++			 ANDROID_WLEGL_HANDLE_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) android_wlegl_handle), WL_MARSHAL_FLAG_DESTROY);
++}
++
++/**
++ * @ingroup iface_android_wlegl_server_buffer_handle
++ * @struct android_wlegl_server_buffer_handle_listener
++ */
++struct android_wlegl_server_buffer_handle_listener {
++	/**
++	 */
++	void (*buffer_fd)(void *data,
++			  struct android_wlegl_server_buffer_handle *android_wlegl_server_buffer_handle,
++			  int32_t fd);
++	/**
++	 */
++	void (*buffer_ints)(void *data,
++			    struct android_wlegl_server_buffer_handle *android_wlegl_server_buffer_handle,
++			    struct wl_array *ints);
++	/**
++	 * the wl_buffer
++	 *
++	 * This event will be sent after the ints and all the fds have
++	 * been sent
++	 */
++	void (*buffer)(void *data,
++		       struct android_wlegl_server_buffer_handle *android_wlegl_server_buffer_handle,
++		       struct wl_buffer *buffer,
++		       int32_t format,
++		       int32_t stride);
++};
++
++/**
++ * @ingroup iface_android_wlegl_server_buffer_handle
++ */
++static inline int
++android_wlegl_server_buffer_handle_add_listener(struct android_wlegl_server_buffer_handle *android_wlegl_server_buffer_handle,
++						const struct android_wlegl_server_buffer_handle_listener *listener, void *data)
++{
++	return wl_proxy_add_listener((struct wl_proxy *) android_wlegl_server_buffer_handle,
++				     (void (**)(void)) listener, data);
++}
++
++/**
++ * @ingroup iface_android_wlegl_server_buffer_handle
++ */
++#define ANDROID_WLEGL_SERVER_BUFFER_HANDLE_BUFFER_FD_SINCE_VERSION 1
++/**
++ * @ingroup iface_android_wlegl_server_buffer_handle
++ */
++#define ANDROID_WLEGL_SERVER_BUFFER_HANDLE_BUFFER_INTS_SINCE_VERSION 1
++/**
++ * @ingroup iface_android_wlegl_server_buffer_handle
++ */
++#define ANDROID_WLEGL_SERVER_BUFFER_HANDLE_BUFFER_SINCE_VERSION 1
++
++
++/** @ingroup iface_android_wlegl_server_buffer_handle */
++static inline void
++android_wlegl_server_buffer_handle_set_user_data(struct android_wlegl_server_buffer_handle *android_wlegl_server_buffer_handle, void *user_data)
++{
++	wl_proxy_set_user_data((struct wl_proxy *) android_wlegl_server_buffer_handle, user_data);
++}
++
++/** @ingroup iface_android_wlegl_server_buffer_handle */
++static inline void *
++android_wlegl_server_buffer_handle_get_user_data(struct android_wlegl_server_buffer_handle *android_wlegl_server_buffer_handle)
++{
++	return wl_proxy_get_user_data((struct wl_proxy *) android_wlegl_server_buffer_handle);
++}
++
++static inline uint32_t
++android_wlegl_server_buffer_handle_get_version(struct android_wlegl_server_buffer_handle *android_wlegl_server_buffer_handle)
++{
++	return wl_proxy_get_version((struct wl_proxy *) android_wlegl_server_buffer_handle);
++}
++
++/** @ingroup iface_android_wlegl_server_buffer_handle */
++static inline void
++android_wlegl_server_buffer_handle_destroy(struct android_wlegl_server_buffer_handle *android_wlegl_server_buffer_handle)
++{
++	wl_proxy_destroy((struct wl_proxy *) android_wlegl_server_buffer_handle);
++}
++
++#ifdef  __cplusplus
++}
++#endif
++
++#endif

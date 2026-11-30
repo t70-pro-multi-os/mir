@@ -1,0 +1,440 @@
+Description: Client buffer pass-through: libhybris Wayland buffers expose their gralloc handle
+ For handing a nested compositor's client buffers on to the host compositor
+ (Lomiri passing Waydroid's protected video buffers to the system compositor,
+ which scans them out on an overlay plane), off unless
+ /var/lib/lomiri-system-compositor/hwc2-device-composition exists or
+ MIR_CLIENT_BUFFER_PASSTHROUGH says so:
+ .
+  - mir::graphics::ClientBufferPassthrough, which a Wayland client's buffer
+    implements when libhybris gives its Android buffer
+    (eglHybrisAcquireImportedNativeBufferWL, else
+    eglHybrisAcquireNativeBufferWL): size, stride, format, usage and the
+    native handle's fds and ints, whether it is protected, and consumed()
+    for the client's frame callbacks when it was shown without sampling it;
+  - mir::graphics::ClientBufferPassthroughSink, a DisplayAllocator a
+    nested output can offer for showing such buffers below its own content;
+  - a protected buffer (GRALLOC_USAGE_PROTECTED) gets no EGL image: the GPU
+    may not read it, and importing it could fail and drop the client. It
+    samples as black.
+ .
+ Off, buffers are imported exactly as before.
+Author: lexia lim <limlexia@gmail.com>
+Forwarded: no
+Last-Update: 2026-11-30
+--- /dev/null
++++ b/include/platform/mir/graphics/client_buffer_passthrough.h
+@@ -0,0 +1,113 @@
++/*
++ * Copyright © 2026 lexia lim
++ *
++ * This program is free software: you can redistribute it and/or modify it
++ * under the terms of the GNU Lesser General Public License version 2 or 3,
++ * as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef MIR_GRAPHICS_CLIENT_BUFFER_PASSTHROUGH_H_
++#define MIR_GRAPHICS_CLIENT_BUFFER_PASSTHROUGH_H_
++
++#include <mir/graphics/platform.h>
++#include <mir/geometry/rectangle.h>
++
++#include <cstdint>
++#include <memory>
++#include <vector>
++
++namespace mir
++{
++namespace graphics
++{
++class Buffer;
++
++/**
++ * Whether client buffers may be passed through to the host compositor.
++ *
++ * Off by default. The first of these that is set decides:
++ *  - the environment variable MIR_CLIENT_BUFFER_PASSTHROUGH (0/false/no/off,
++ *    anything else for on),
++ *  - the file /var/lib/lomiri-system-compositor/hwc2-device-composition:
++ *    there = on. It is the switch the system compositor reads for its
++ *    overlay planes, which are what makes passing buffers through worth it.
++ */
++auto client_buffer_passthrough_enabled() -> bool;
++
++/**
++ * A client's buffer that can be handed on as it is: an android_wlegl buffer
++ * (libhybris), by its gralloc handle. Find it with
++ * dynamic_cast<ClientBufferPassthrough*>(buffer.native_buffer_base()).
++ */
++class ClientBufferPassthrough
++{
++public:
++    struct Description
++    {
++        int width;
++        int height;
++        int stride;
++        int format;
++        uint64_t usage;
++        /* The native handle's contents; the fds stay owned by the buffer. */
++        std::vector<int> fds;
++        std::vector<int> ints;
++    };
++
++    virtual ~ClientBufferPassthrough() = default;
++
++    /** Whether this buffer can be handed on (pass-through on, and libhybris gave its handle). */
++    virtual auto can_pass_through() const -> bool = 0;
++    /** Only when can_pass_through(). */
++    virtual auto description() const -> Description const& = 0;
++    /** Protected content (GRALLOC_USAGE_PROTECTED): the GPU must not read it. */
++    virtual auto is_protected() const -> bool = 0;
++    /** Shown by other means than sampling it: the client may draw its next frame. */
++    virtual void consumed() = 0;
++
++protected:
++    ClientBufferPassthrough() = default;
++    ClientBufferPassthrough(ClientBufferPassthrough const&) = delete;
++    ClientBufferPassthrough& operator=(ClientBufferPassthrough const&) = delete;
++};
++
++/**
++ * A DisplaySink of a nested display that can show client buffers on
++ * subsurfaces of its own host surface, below its own content: what the
++ * shell renders must leave those areas transparent. Acquire it with
++ * DisplaySink::acquire_compatible_allocator<ClientBufferPassthroughSink>().
++ */
++class ClientBufferPassthroughSink : public DisplayAllocator
++{
++public:
++    class Tag : public DisplayAllocator::Tag
++    {
++    };
++
++    struct Element
++    {
++        /** Must be a ClientBufferPassthrough buffer; kept until the host is done with it. */
++        std::shared_ptr<Buffer> buffer;
++        /** In the sink's coordinates (its view_area()'s origin at 0,0), in buffer pixels. */
++        geometry::Rectangle position;
++    };
++
++    /**
++     * With the next post(): shows these, lowest first, below the sink's own
++     * content, and nothing else. Returns false, and shows none, if it cannot
++     * show them all.
++     */
++    virtual auto pass_below(std::vector<Element> const& elements) -> bool = 0;
++};
++}
++}
++
++#endif /* MIR_GRAPHICS_CLIENT_BUFFER_PASSTHROUGH_H_ */
+--- a/src/platform/graphics/CMakeLists.txt
++++ b/src/platform/graphics/CMakeLists.txt
+@@ -57,6 +57,7 @@ add_library(mirplatformgraphicscommon OB
+   program_factory.cpp
+   ${PROJECT_SOURCE_DIR}/include/platform/mir/graphics/egl_wayland_allocator.h
+   egl_wayland_allocator.cpp
++  client_buffer_passthrough.cpp
+   ${PROJECT_SOURCE_DIR}/include/platform/mir/renderer/sw/pixel_source.h
+   cpu_buffers.cpp
+   egl_logger.cpp
+--- /dev/null
++++ b/src/platform/graphics/client_buffer_passthrough.cpp
+@@ -0,0 +1,48 @@
++/*
++ * Copyright © 2026 lexia lim
++ *
++ * This program is free software: you can redistribute it and/or modify it
++ * under the terms of the GNU Lesser General Public License version 2 or 3,
++ * as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include <mir/graphics/client_buffer_passthrough.h>
++
++#include <algorithm>
++#include <cctype>
++#include <cstdlib>
++#include <string>
++#include <unistd.h>
++
++namespace mg = mir::graphics;
++
++namespace
++{
++char const* const toggle = "/var/lib/lomiri-system-compositor/hwc2-device-composition";
++
++auto decide() -> bool
++{
++    if (auto const value = getenv("MIR_CLIENT_BUFFER_PASSTHROUGH"))
++    {
++        std::string v{value};
++        std::transform(v.begin(), v.end(), v.begin(), [](unsigned char c) { return std::tolower(c); });
++        return !(v == "0" || v == "false" || v == "no" || v == "off");
++    }
++    return access(toggle, F_OK) == 0;
++}
++}
++
++auto mg::client_buffer_passthrough_enabled() -> bool
++{
++    /* Decided once: the shell and the system compositor start together. */
++    static bool const enabled = decide();
++    return enabled;
++}
+--- a/src/platform/graphics/egl_wayland_allocator.cpp
++++ b/src/platform/graphics/egl_wayland_allocator.cpp
+@@ -31,8 +31,12 @@
+ #include <mir/graphics/egl_context_executor.h>
+ #include <mir/renderer/sw/pixel_source.h>
+ #include <mir/synchronised.h>
++#include <mir/graphics/client_buffer_passthrough.h>
++#include <mir/log.h>
+ 
+ #include <GLES2/gl2.h>
++#include <cstdint>
++#include <mutex>
+ 
+ namespace mg = mir::graphics;
+ namespace geom = mir::geometry;
+@@ -101,10 +105,147 @@ EGLint get_wl_egl_format(wl_resource* re
+     return format;
+ }
+ 
++/*
++ * The leading fields of Android's ANativeWindowBuffer (system/window.h,
++ * since Android 8), which libhybris' android_wlegl buffers are. Mir does
++ * not build against Android's headers; common.version, which libhybris sets
++ * to sizeof(ANativeWindowBuffer), checks that the layout matches.
++ */
++struct NativeHandle
++{
++    int version;
++    int num_fds;
++    int num_ints;
++    int data[0];
++};
++
++struct AndroidNativeBase
++{
++    int magic;
++    int version;
++    void* reserved[4];
++    void (*inc_ref)(AndroidNativeBase*);
++    void (*dec_ref)(AndroidNativeBase*);
++};
++
++struct AndroidWindowBuffer
++{
++    AndroidNativeBase common;
++    int width;
++    int height;
++    int stride;
++    int format;
++    int usage_deprecated;
++    uintptr_t layer_count;
++    void* reserved[1];
++    NativeHandle const* handle;
++    uint64_t usage;
++    void* reserved_proc[8 - (sizeof(uint64_t) / sizeof(void*))];
++};
++
++uint64_t const gralloc_usage_protected{0x4000};
++
++/* libhybris' EGL_HYBRIS_WL_acquire_(imported_)native_buffer */
++struct HybrisAcquire
++{
++    typedef EGLBoolean (*Acquire)(EGLDisplay, wl_resource*, EGLClientBuffer*);
++    typedef EGLBoolean (*Release)(EGLClientBuffer);
++    Acquire acquire{nullptr};
++    Release release{nullptr};
++};
++
++auto hybris_acquire(EGLDisplay dpy) -> HybrisAcquire const&
++{
++    static std::once_flag once;
++    static HybrisAcquire functions;
++    std::call_once(once, [dpy]()
++        {
++            if (!mg::client_buffer_passthrough_enabled())
++                return;
++            std::string const extensions{eglQueryString(dpy, EGL_EXTENSIONS) ? eglQueryString(dpy, EGL_EXTENSIONS) : ""};
++            auto const has = [&extensions](char const* name)
++                {
++                    return (" " + extensions + " ").find(std::string{" "} + name + " ") != std::string::npos;
++                };
++            /* Also the buffers clients allocated (Waydroid's), when libhybris has it. */
++            if (has("EGL_HYBRIS_WL_acquire_imported_native_buffer"))
++                functions.acquire = reinterpret_cast<HybrisAcquire::Acquire>(
++                    eglGetProcAddress("eglHybrisAcquireImportedNativeBufferWL"));
++            if (!functions.acquire && has("EGL_HYBRIS_WL_acquire_native_buffer"))
++                functions.acquire = reinterpret_cast<HybrisAcquire::Acquire>(
++                    eglGetProcAddress("eglHybrisAcquireNativeBufferWL"));
++            functions.release = reinterpret_cast<HybrisAcquire::Release>(
++                eglGetProcAddress("eglHybrisReleaseNativeBuffer"));
++            if (!functions.release)
++                functions.acquire = nullptr;
++            mir::log_info("Client buffer pass-through: %s",
++                functions.acquire ? "on (libhybris native buffers)" : "on, but libhybris gives no native buffers");
++        });
++    return functions;
++}
++
++/* The Android buffer of an android_wlegl buffer, held until destroyed. */
++class HybrisNativeBuffer
++{
++public:
++    static auto acquire(EGLDisplay dpy, wl_resource* resource) -> std::unique_ptr<HybrisNativeBuffer>
++    {
++        auto const& hybris = hybris_acquire(dpy);
++        EGLClientBuffer client_buffer{nullptr};
++        if (!hybris.acquire || hybris.acquire(dpy, resource, &client_buffer) != EGL_TRUE || !client_buffer)
++            return nullptr;
++        auto const anwb = static_cast<AndroidWindowBuffer const*>(client_buffer);
++        if (anwb->common.version != static_cast<int>(sizeof(AndroidWindowBuffer)) || !anwb->handle)
++        {
++            static bool logged{false};
++            if (!logged)
++            {
++                logged = true;
++                mir::log_warning("Client buffer pass-through: unexpected ANativeWindowBuffer layout (version %d)",
++                    anwb->common.version);
++            }
++            hybris.release(client_buffer);
++            return nullptr;
++        }
++        return std::unique_ptr<HybrisNativeBuffer>{new HybrisNativeBuffer{client_buffer, hybris.release}};
++    }
++
++    ~HybrisNativeBuffer()
++    {
++        release(client_buffer);
++    }
++
++    auto description() const -> mg::ClientBufferPassthrough::Description const&
++    {
++        return description_;
++    }
++
++private:
++    HybrisNativeBuffer(EGLClientBuffer client_buffer, HybrisAcquire::Release release) :
++        client_buffer{client_buffer},
++        release{release}
++    {
++        auto const anwb = static_cast<AndroidWindowBuffer const*>(client_buffer);
++        description_.width = anwb->width;
++        description_.height = anwb->height;
++        description_.stride = anwb->stride;
++        description_.format = anwb->format;
++        description_.usage = anwb->usage ? anwb->usage : static_cast<uint32_t>(anwb->usage_deprecated);
++        auto const handle = anwb->handle;
++        description_.fds.assign(handle->data, handle->data + handle->num_fds);
++        description_.ints.assign(handle->data + handle->num_fds, handle->data + handle->num_fds + handle->num_ints);
++    }
++
++    EGLClientBuffer const client_buffer;
++    HybrisAcquire::Release const release;
++    mg::ClientBufferPassthrough::Description description_;
++};
++
+ class WaylandTexBuffer :
+     public mg::BufferBasic,
+     public mg::NativeBufferBase,
+-    public mg::gl::Texture
++    public mg::gl::Texture,
++    public mg::ClientBufferPassthrough
+ {
+ public:
+     // Note: Must be called with a current EGL context
+@@ -130,6 +271,24 @@ public:
+         }
+         eglBindAPI(EGL_OPENGL_ES_API);
+ 
++        /* Only when pass-through is on: then libhybris' Android buffer too. */
++        native = HybrisNativeBuffer::acquire(eglGetCurrentDisplay(), buffer);
++        if (native && (native->description().usage & gralloc_usage_protected))
++        {
++            /* Protected content (a secure video decoder's output): the GPU may
++             * not read it, and importing it could fail and drop the client.
++             * Sampled, it is black; it can reach the screen only passed
++             * through to the host's overlay planes. */
++            static GLubyte const black[4]{0, 0, 0, 255};
++            glBindTexture(GL_TEXTURE_2D, tex);
++            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, black);
++            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
++            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
++            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
++            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
++            return;
++        }
++
+         const EGLint image_attrs[] =
+             {
+                 EGL_IMAGE_PRESERVED_KHR, EGL_TRUE,
+@@ -239,6 +398,29 @@ public:
+         return tex;
+     }
+ 
++    /* ClientBufferPassthrough: only with libhybris' Android buffer. */
++    auto can_pass_through() const -> bool override
++    {
++        return native != nullptr;
++    }
++
++    auto description() const -> Description const& override
++    {
++        if (!native)
++            BOOST_THROW_EXCEPTION((std::logic_error{"Not a pass-through buffer"}));
++        return native->description();
++    }
++
++    auto is_protected() const -> bool override
++    {
++        return native && (native->description().usage & gralloc_usage_protected);
++    }
++
++    void consumed() override
++    {
++        static_cast<WaylandTexBuffer const*>(this)->consumed();
++    }
++
+     void add_syncpoint() override
+     {
+     }
+@@ -328,6 +510,7 @@ private:
+     EGLint const egl_format;
+ 
+     std::shared_ptr<mir::graphics::common::EGLContextExecutor> const egl_delegate;
++    std::unique_ptr<HybrisNativeBuffer> native;
+ };
+ }
+ 
+--- a/src/platform/symbols.map
++++ b/src/platform/symbols.map
+@@ -224,3 +224,10 @@ MIR_PLATFORM_2.24 {
+  };
+  local: *;
+ };
++
++MIR_PLATFORM_2.28T70PRO1 {
++ global:
++  extern "C++" {
++    mir::graphics::client_buffer_passthrough_enabled*;
++  };
++} MIR_PLATFORM_2.24;

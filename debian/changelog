@@ -1,3 +1,16 @@
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro3) resolute; urgency=medium
+
+  * debian/patches/4001, 4002: client buffer pass-through, off unless
+    /var/lib/lomiri-system-compositor/hwc2-device-composition exists (the
+    system compositor's overlay switch). A libhybris client's Wayland
+    buffer exposes its gralloc handle (ClientBufferPassthrough), protected
+    ones get no EGL image and sample black, and the nested Wayland output
+    shows client buffers on subsurfaces below its own surface, handed to
+    the host as android_wlegl buffers (ClientBufferPassthroughSink), for
+    the host's overlay planes.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 22:04:01 +0900
+
 mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro2) resolute; urgency=medium
 
   * debian/patches: the input method v2 keyboard grab sends the keys (it
