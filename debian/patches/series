@@ -17,3 +17,6 @@
 4001_client-buffer-passthrough-wayland-buffers.patch
 4002_wayland-pass-client-buffers-through-as-subsurfaces.patch
 4003_wayland-scale-passed-client-buffers-with-wp_viewporter.patch
+5001_tablet-tool-state-on-pointer-events.patch
+5002_wayland-platform-host-tablet-tools.patch
+5003_wayland-frontend-tablet-unstable-v2.patch

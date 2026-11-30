@@ -1,0 +1,285 @@
+From: lexia lim <limlexia@gmail.com>
+Subject: [PATCH] Tablet tools (pens): the tool's state on pointer events, and in miroil
+
+A tablet tool's events are pointer events (hovering is motion, the tip and
+side buttons pointer buttons); MirPointerEvent carries the tool's state
+(mir::events::TabletToolState: type, serial, axes, proximity, tip, pressure,
+distance, tilt, rotation, slider, pressed buttons), and clones keep it.
+miroil's EventInfo, which qtmir keeps for each Qt event, remembers it, and
+miroil::tablet_tool_state() and set_tablet_tool_state() read and set it for
+qtmir. New symbols go into new version nodes (MIR_COMMON_2.28T70PRO1,
+MIROIL_9.0T70PRO1); EventInfo grows, so qtmir builds against this Mir.
+
+Forwarded: no
+Last-Update: 2026-11-30
+---
+diff --git a/include/common/mir/events/pointer_event.h b/include/common/mir/events/pointer_event.h
+index 7755058..3e3ed5f 100644
+--- a/include/common/mir/events/pointer_event.h
++++ b/include/common/mir/events/pointer_event.h
+@@ -19,6 +19,7 @@
+ 
+ #include <mir/events/input_event.h>
+ #include <mir/events/scroll_axis.h>
++#include <mir/events/tablet_tool_state.h>
+ 
+ #include <optional>
+ 
+@@ -64,6 +65,10 @@ struct MirPointerEvent : MirInputEvent
+     MirPointerButtons buttons() const;
+     void set_buttons(MirPointerButtons buttons);
+ 
++    /// Set when a tablet tool (a pen) produced the event: the tool's state
++    auto tablet_tool() const -> std::optional<mir::events::TabletToolState> const&;
++    void set_tablet_tool(std::optional<mir::events::TabletToolState> const& state);
++
+ private:
+     std::optional<mir::geometry::PointF> local_position_;
+     std::optional<mir::geometry::PointF> position_;
+@@ -76,6 +81,7 @@ private:
+     MirPointerButtons buttons_ = {};
+ 
+     std::optional<std::vector<uint8_t>> dnd_handle_;
++    std::optional<mir::events::TabletToolState> tablet_tool_;
+ };
+ 
+ #endif
+diff --git a/include/common/mir/events/tablet_tool_state.h b/include/common/mir/events/tablet_tool_state.h
+new file mode 100644
+index 0000000..1e1f174
+--- /dev/null
++++ b/include/common/mir/events/tablet_tool_state.h
+@@ -0,0 +1,95 @@
++/*
++ * Copyright © 2026 lexia lim
++ *
++ * This program is free software: you can redistribute it and/or modify it
++ * under the terms of the GNU Lesser General Public License version 2 or 3,
++ * as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef MIR_EVENTS_TABLET_TOOL_STATE_H_
++#define MIR_EVENTS_TABLET_TOOL_STATE_H_
++
++#include <cstdint>
++#include <vector>
++
++namespace mir
++{
++namespace events
++{
++/// The state of a tablet tool (a pen and its eraser end, an airbrush...) at
++/// the time of a pointer event it produced. A tool moves the pointer, so its
++/// events are pointer events (hovering is motion, the tip a primary button
++/// press) and carry this state: the Wayland frontend gives clients that use
++/// the tablet protocol (zwp_tablet_v2) all of it, and the rest touch events
++/// for the tip.
++struct TabletToolState
++{
++    /// As zwp_tablet_tool_v2's type (the evdev BTN_TOOL_* codes)
++    enum class Type : uint32_t
++    {
++        pen = 0x140,
++        eraser = 0x141,
++        brush = 0x142,
++        pencil = 0x143,
++        airbrush = 0x144,
++        finger = 0x145,
++        mouse = 0x146,
++        lens = 0x147,
++    };
++
++    /// The axes the tool has (zwp_tablet_tool_v2's capabilities)
++    enum Axis : uint32_t
++    {
++        axis_pressure = 1 << 0,
++        axis_distance = 1 << 1,
++        axis_tilt = 1 << 2,
++        axis_rotation = 1 << 3,
++        axis_slider = 1 << 4,
++        axis_wheel = 1 << 5,
++    };
++
++    Type type{Type::pen};
++    uint64_t serial{0};       ///< The tool's hardware serial; 0 if it has none
++    uint64_t hardware_id{0};  ///< The tool's hardware id; 0 if it has none
++    uint32_t axes{0};         ///< Axis flags
++
++    bool in_proximity{false}; ///< Close enough to the tablet to be tracked
++    bool tip_down{false};     ///< Touching the tablet
++
++    float pressure{0};        ///< 0 to 1
++    float distance{0};        ///< 0 (touching) to 1 (farthest it is tracked)
++    float tilt_x{0};          ///< Degrees, towards the right of the screen
++    float tilt_y{0};          ///< Degrees, towards the bottom of the screen
++    float rotation{0};        ///< Degrees, clockwise from the tool's logical neutral
++    float slider{0};          ///< -1 to 1
++
++    std::vector<uint32_t> pressed_buttons; ///< evdev codes (BTN_STYLUS...)
++};
++
++inline bool operator==(TabletToolState const& lhs, TabletToolState const& rhs)
++{
++    return lhs.type == rhs.type && lhs.serial == rhs.serial &&
++        lhs.hardware_id == rhs.hardware_id && lhs.axes == rhs.axes &&
++        lhs.in_proximity == rhs.in_proximity && lhs.tip_down == rhs.tip_down &&
++        lhs.pressure == rhs.pressure && lhs.distance == rhs.distance &&
++        lhs.tilt_x == rhs.tilt_x && lhs.tilt_y == rhs.tilt_y &&
++        lhs.rotation == rhs.rotation && lhs.slider == rhs.slider &&
++        lhs.pressed_buttons == rhs.pressed_buttons;
++}
++
++inline bool operator!=(TabletToolState const& lhs, TabletToolState const& rhs)
++{
++    return !(lhs == rhs);
++}
++}
++}
++
++#endif // MIR_EVENTS_TABLET_TOOL_STATE_H_
+diff --git a/include/miroil/miroil/event_builder.h b/include/miroil/miroil/event_builder.h
+index 010a360..d0a3c6d 100644
+--- a/include/miroil/miroil/event_builder.h
++++ b/include/miroil/miroil/event_builder.h
+@@ -20,13 +20,20 @@
+ #include <mir_toolkit/mir_input_device_types.h>
+ #include <miral/toolkit_event.h>
+ 
++#include <mir/events/tablet_tool_state.h>
++
+ #include <chrono>
+ #include <memory>
++#include <optional>
++
++/// EventInfo carries a tablet tool's (a pen's) state
++#define MIROIL_HAS_TABLET_TOOL 1
+ #include <sys/types.h>
+ #include <vector>
+ 
+ struct MirEvent;
+ struct MirInputEvent;
++struct MirPointerEvent;
+ 
+ namespace mir { typedef std::unique_ptr<MirEvent, void(*)(MirEvent*)> EventUPtr; }
+ 
+@@ -44,6 +51,11 @@ namespace miroil
+     such as relative axis movement for pointer devices.
+ */
+ 
++/// A tablet tool's (a pen's) state on a pointer event, if a tool produced it
++auto tablet_tool_state(MirPointerEvent const* event) -> std::optional<mir::events::TabletToolState>;
++/// Sets the tool's state on a pointer event (nothing for other events)
++void set_tablet_tool_state(MirEvent& event, std::optional<mir::events::TabletToolState> const& state);
++
+ class EventBuilder {
+ 
+ public:
+@@ -55,6 +67,7 @@ public:
+         MirInputDeviceId device_id;
+         float relative_x{0};
+         float relative_y{0};
++        std::optional<mir::events::TabletToolState> tablet_tool;
+     };
+ 
+ public:
+diff --git a/src/common/events/pointer_event.cpp b/src/common/events/pointer_event.cpp
+index 30b9172..c5141d9 100644
+--- a/src/common/events/pointer_event.cpp
++++ b/src/common/events/pointer_event.cpp
+@@ -131,3 +131,13 @@ void MirPointerEvent::set_axis_source(MirPointerAxisSource source)
+ {
+     axis_source_ = source;
+ }
++
++auto MirPointerEvent::tablet_tool() const -> std::optional<mir::events::TabletToolState> const&
++{
++    return tablet_tool_;
++}
++
++void MirPointerEvent::set_tablet_tool(std::optional<mir::events::TabletToolState> const& state)
++{
++    tablet_tool_ = state;
++}
+diff --git a/src/common/symbols.map b/src/common/symbols.map
+index c34acd5..76d2108 100644
+--- a/src/common/symbols.map
++++ b/src/common/symbols.map
+@@ -683,3 +683,11 @@ global:
+   };
+ local: *;
+ };
++
++MIR_COMMON_2.28T70PRO1 {
++global:
++  extern "C++" {
++    MirPointerEvent::tablet_tool*;
++    MirPointerEvent::set_tablet_tool*;
++  };
++} MIR_COMMON_2.26;
+diff --git a/src/miroil/event_builder.cpp b/src/miroil/event_builder.cpp
+index 768f5de..dbb1294 100644
+--- a/src/miroil/event_builder.cpp
++++ b/src/miroil/event_builder.cpp
+@@ -17,6 +17,9 @@
+ #include <miroil/event_builder.h>
+ #include <mir_toolkit/events/input/input_event.h>
+ #include <mir/events/event_builders.h>
++#include <mir/events/pointer_event.h>
++#include <mir/events/event.h>
++#include <mir/events/input_event.h>
+ 
+ namespace miroil {
+ 
+@@ -93,12 +96,28 @@ void EventBuilder::EventInfo::store(const MirInputEvent *iev, ulong qtTimestamp)
+ {
+     this->timestamp = qtTimestamp;
+     device_id = mir_input_event_get_device_id(iev);
++    tablet_tool.reset();
+     if (mir_input_event_type_pointer == mir_input_event_get_type(iev))
+     {
+         auto pev = mir_input_event_get_pointer_event(iev);
+         relative_x = mir_pointer_event_axis_value(pev, mir_pointer_axis_relative_x);
+         relative_y = mir_pointer_event_axis_value(pev, mir_pointer_axis_relative_y);
++        tablet_tool = pev->tablet_tool();
+     }
+ }
+ 
+ }
++
++auto miroil::tablet_tool_state(MirPointerEvent const* event) -> std::optional<mir::events::TabletToolState>
++{
++    return event ? event->tablet_tool() : std::nullopt;
++}
++
++void miroil::set_tablet_tool_state(MirEvent& event, std::optional<mir::events::TabletToolState> const& state)
++{
++    if (event.type() != mir_event_type_input)
++        return;
++    auto const input = event.to_input();
++    if (input->input_type() == mir_input_event_type_pointer)
++        input->to_pointer()->set_tablet_tool(state);
++}
+diff --git a/src/miroil/symbols.map b/src/miroil/symbols.map
+index 209ef68..9347401 100644
+--- a/src/miroil/symbols.map
++++ b/src/miroil/symbols.map
+@@ -127,3 +127,11 @@ global:
+   };
+ local: *;
+ };
++
++MIROIL_9.0T70PRO1 {
++global:
++  extern "C++" {
++    miroil::tablet_tool_state*;
++    miroil::set_tablet_tool_state*;
++  };
++} MIROIL_9.0;

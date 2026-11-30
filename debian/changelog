@@ -1,3 +1,13 @@
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro5) resolute; urgency=medium
+
+  * debian/patches/5001-5003: tablet tools (pens). Pointer events carry a
+    tool's state (also kept by miroil for qtmir); the Wayland platform takes
+    the host's tablet tools (lomiri-system-compositor's
+    zwp_tablet_manager_v2); the Wayland frontend serves tablet-unstable-v2,
+    with a touch for the tip to clients that do not use it.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 22:50:00 +0900
+
 mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro4) resolute; urgency=medium
 
   * debian/patches/4003: the nested Wayland output binds the host's
