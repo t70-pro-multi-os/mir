@@ -1,0 +1,8 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+includedir=${prefix}/include/lomiri-shell-api
+
+Name: lomiri-shell-application
+Description: Lomiri shell Application APIs
+Version: 28
+
+Cflags: -I${includedir}

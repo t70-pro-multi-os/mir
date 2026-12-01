@@ -1,0 +1,10 @@
+if(QT_VERSION_MAJOR EQUAL 5)
+    function(qt_add_qml_module TARGET)
+        cmake_parse_arguments(PARSE_ARGV 1 arg "STATIC" "PLUGIN_TARGET" "SOURCES")
+        add_library(${TARGET} STATIC ${arg_SOURCES})
+        target_link_libraries(${arg_PLUGIN_TARGET} PRIVATE ${TARGET})
+        configure_file(qmldir qmldir COPYONLY)
+    endfunction()
+endif()
+
+add_subdirectory(QtMir)

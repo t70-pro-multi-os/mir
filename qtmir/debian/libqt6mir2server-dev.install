@@ -1,0 +1,3 @@
+usr/include/qtmir-qt6-mir2
+usr/lib/*/pkgconfig/qt6mir2server.pc
+usr/lib/*/libqt6mir2server.so

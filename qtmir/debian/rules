@@ -1,0 +1,59 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+override_dh_missing:
+	dh_missing --fail-missing --sourcedir=debian/tmp-mir2-qt6
+
+override_dh_gencontrol:
+	dh_gencontrol -- -VLomiriShellAppApiVersion=\
+	$(shell pkg-config --modversion debian/tmp-mir2-qt6/usr/share/pkgconfig/lomiri-shell-application.pc)
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=build-mir1-qt5 -- -DWITH_CONTENTHUB=ON
+	dh_auto_configure --builddirectory=build-mir2-qt5 -- -DWITH_CONTENTHUB=ON -DWITH_MIR2=ON
+	dh_auto_configure --builddirectory=build-mir2-qt6 -- -DWITH_CONTENTHUB=ON -DWITH_MIR2=ON -DENABLE_QT6=ON
+
+override_dh_auto_build:
+	dh_auto_build --builddirectory=build-mir1-qt5
+	dh_auto_build --builddirectory=build-mir2-qt5
+	dh_auto_build --builddirectory=build-mir2-qt6
+
+override_dh_auto_test:
+	dh_auto_test --builddirectory=build-mir1-qt5
+	dh_auto_test --builddirectory=build-mir2-qt5
+	dh_auto_test --builddirectory=build-mir2-qt6
+
+override_dh_auto_install:
+	dh_auto_install --builddirectory=build-mir1-qt5 --destdir=debian/tmp-mir1-qt5
+	dh_auto_install --builddirectory=build-mir2-qt5 --destdir=debian/tmp-mir2-qt5
+	dh_auto_install --builddirectory=build-mir2-qt6 --destdir=debian/tmp-mir2-qt6
+
+override_dh_auto_clean:
+	dh_auto_clean --builddirectory=build-mir1-qt5
+	dh_auto_clean --builddirectory=build-mir2-qt5
+	dh_auto_clean --builddirectory=build-mir2-qt6
+	rm -rf debian/tmp-mir1-qt5 debian/tmp-mir2-qt5 debian/tmp-mir2-qt6
+
+override_dh_install:
+	dh_install --sourcedir=debian/tmp-mir1-qt5 \
+		-pqtmir-qt5-mir1 \
+		-plibqt5mir1server1 \
+		-plibqt5mir1server-dev \
+		-pqml-module-qtmir0.1
+	dh_install --sourcedir=debian/tmp-mir2-qt5 \
+		-pqtmir-qt5-mir2 \
+		-plibqt5mir2server1 \
+		-plibqt5mir2server-dev \
+		-pqml-module-qtmir
+	dh_install --sourcedir=debian/tmp-mir2-qt6 \
+		-pqtmir-qt6-mir2 \
+		-plibqt6mir2server1 \
+		-plibqt6mir2server-dev \
+		-pqml6-module-qtmir \
+		-pqtmir-common \
+		-pliblomiri-shell-api-dev \
+		-pqtmir-tests

@@ -1,0 +1,241 @@
+/*
+ * Copyright (C) 2013-2016 Canonical Ltd.
+ *
+ * This program is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License version 3, as published by
+ * the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranties of MERCHANTABILITY,
+ * SATISFACTORY QUALITY, or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef MIRSURFACEITEM_H
+#define MIRSURFACEITEM_H
+
+#include "clientbufferpassthrough.h"
+#include <QRect>
+class QSGTexture;
+
+#include <memory>
+#include <optional>
+
+// Qt
+#include <QMutex>
+#include <QQmlEngine>
+#include <QRectF>
+#include <QTimer>
+#include <QTouchEvent>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QEventPoint>
+#endif
+
+// Lomiri Shell API
+#include <lomiri/shell/application/MirSurfaceItemInterface.h>
+
+#include "mirsurfaceinterface.h"
+#include "session_interface.h"
+
+namespace qtmir {
+
+class MirSurfaceItem : public lomiri::shell::application::MirSurfaceItemInterface
+{
+    Q_OBJECT
+    QML_ELEMENT
+
+public:
+    explicit MirSurfaceItem(QQuickItem *parent = 0);
+    virtual ~MirSurfaceItem();
+
+    ////////
+    // MirSurfaceItemInterface
+
+    Mir::Type type() const override;
+    QString name() const override;
+    bool live() const override;
+    Mir::ShellChrome shellChrome() const override;
+
+    Mir::State surfaceState() const override;
+
+    Mir::OrientationAngle orientationAngle() const override;
+    void setOrientationAngle(Mir::OrientationAngle angle) override;
+
+    lomiri::shell::application::MirSurfaceInterface* surface() const override;
+    void setSurface(lomiri::shell::application::MirSurfaceInterface*) override;
+
+    bool consumesInput() const override;
+    void setConsumesInput(bool value) override;
+
+    int surfaceWidth() const override;
+    void setSurfaceWidth(int value) override;
+
+    int surfaceHeight() const override;
+    void setSurfaceHeight(int value) override;
+
+    FillMode fillMode() const override;
+    void setFillMode(FillMode value) override;
+
+    ////////
+    // own API
+
+    // to allow easy touch event injection from tests
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    bool processTouchEvent(int eventType,
+            ulong timestamp,
+            Qt::KeyboardModifiers modifiers,
+            const QList<QEventPoint> &touchPoints,
+            QEventPoint::States touchPointStates);
+#else
+    bool processTouchEvent(int eventType,
+            ulong timestamp,
+            Qt::KeyboardModifiers modifiers,
+            const QList<QTouchEvent::TouchPoint> &touchPoints,
+            Qt::TouchPointStates touchPointStates);
+#endif
+
+    struct TexturePlacement { QRectF targetRect; QRectF subSourceRect; };
+#if QTMIR_CLIENT_BUFFER_PASSTHROUGH
+    // Whether the texture is a client buffer for the host to show instead
+    // (clientbufferpassthrough.h), and where in window pixels.
+    bool passThroughPlacement(QSGTexture *texture, TexturePlacement const &placement,
+                              QRect *windowPixels) const;
+#endif
+    // Maps one renderable extent (surface units, relative to the surface top-left)
+    // into item coordinates and crops it to itemRect. False when nothing is visible,
+    // in which case no node is created for it.
+    static bool computeTexturePlacement(const QRectF &extent,
+                                        const QRectF &primaryExtent,
+                                        const QSize  &primaryTextureSize,
+                                        const QRectF &itemRect,
+                                        FillMode fillMode,
+                                        TexturePlacement *out);
+
+
+public Q_SLOTS:
+    // Called by QQuickWindow from the rendering thread
+    void invalidateSceneGraph();
+
+protected:
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void hoverEnterEvent(QHoverEvent *event) override;
+    void hoverLeaveEvent(QHoverEvent *event) override;
+    void hoverMoveEvent(QHoverEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
+
+    void keyPressEvent(QKeyEvent *event) override;
+    void keyReleaseEvent(QKeyEvent *event) override;
+
+    void touchEvent(QTouchEvent *event) override;
+
+    QSGNode *updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *) override;
+
+    void releaseResources() override;
+
+private Q_SLOTS:
+    void scheduleMirSurfaceSizeUpdate();
+    void updateMirSurfaceSize();
+
+    void updateMirSurfaceActiveFocus();
+    void updateMirSurfaceExposure();
+
+    void onActualSurfaceSizeChanged(QSize size);
+
+    void onWindowChanged(QQuickWindow *window);
+
+private:
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    bool hasTouchInsideInputRegion(const QList<QEventPoint> &touchPoints);
+#else
+    bool hasTouchInsideInputRegion(const QList<QTouchEvent::TouchPoint> &touchPoints);
+#endif
+
+    QString appId() const;
+    void endCurrentTouchSequence(ulong timestamp);
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    void validateAndDeliverTouchEvent(int eventType,
+            ulong timestamp,
+            Qt::KeyboardModifiers modifiers,
+            const QList<QEventPoint> &touchPoints,
+            QEventPoint::States touchPointStates);
+#else
+    void validateAndDeliverTouchEvent(int eventType,
+            ulong timestamp,
+            Qt::KeyboardModifiers modifiers,
+            const QList<QTouchEvent::TouchPoint> &touchPoints,
+            Qt::TouchPointStates touchPointStates);
+#endif
+
+    void setSurfaceLocked(lomiri::shell::application::MirSurfaceInterface *lomiriShellSurface);
+
+    MirSurfaceInterface* m_surface;
+    QQuickWindow* m_window;
+
+    QMutex m_mutex;
+
+    // Guards m_subSurfaceTextures. Deliberately NOT m_mutex: releaseResources() and
+    // ~MirSurfaceItem run on the GUI thread and cannot take m_mutex (setSurfaceLocked
+    // re-enters QML under it).
+    QMutex m_textureMutex;
+
+    QTimer m_updateMirSurfaceSizeTimer;
+
+    class TouchEvent {
+    public:
+        TouchEvent &operator= (const QTouchEvent &qtEvent) {
+            type = qtEvent.type();
+            timestamp = qtEvent.timestamp();
+            modifiers = qtEvent.modifiers();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            touchPoints = qtEvent.points();
+            touchPointStates = qtEvent.touchPointStates();
+#else
+            touchPoints = qtEvent.touchPoints();
+            touchPointStates = qtEvent.touchPointStates();
+#endif
+            return *this;
+        }
+
+        void updateTouchPointStatesAndType();
+
+        int type;
+        ulong timestamp;
+        Qt::KeyboardModifiers modifiers;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        QList<QEventPoint> touchPoints;
+#else
+        QList<QTouchEvent::TouchPoint> touchPoints;
+#endif
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        QEventPoint::States touchPointStates;
+#else
+        Qt::TouchPointStates touchPointStates;
+#endif
+    } *m_lastTouchEvent;
+
+    std::optional<unsigned int> m_lastFrameNumberRendered;
+
+    int m_surfaceWidth;
+    int m_surfaceHeight;
+    Mir::OrientationAngle *m_orientationAngle;
+
+    bool m_consumesInput;
+
+    FillMode m_fillMode;
+
+    // The textures drawn by the last updatePaintNode(), entry 0 being the surface's
+    // own. Held so they outlive the nodes pointing at them. Lifetime only: fully
+    // clipped entries get no node, so this does not index-match the node tree.
+    qtmir::MirSurfaceInterface::SubSurfaceTextures m_subSurfaceTextures;
+};
+
+} // namespace qtmir
+
+#endif // MIRSURFACEITEM_H
