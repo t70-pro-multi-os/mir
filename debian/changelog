@@ -1,3 +1,13 @@
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro6) resolute; urgency=medium
+
+  * debian/patches/4004: Wayland buffers whose EGLImage is an external image
+    (libhybris reports every non-RGB android_wlegl buffer so, such as a video
+    decoder's YUV output in Waydroid's per-app windows) are drawn once into
+    an RGBA texture when they arrive. Bound to GL_TEXTURE_2D they were
+    incomplete: video with sound and a black picture.
+
+ -- lexia lim <limlexia@gmail.com>  Tue, 01 Dec 2026 12:00:00 +0900
+
 mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro5) resolute; urgency=medium
 
   * debian/patches/5001-5003: tablet tools (pens). Pointer events carry a

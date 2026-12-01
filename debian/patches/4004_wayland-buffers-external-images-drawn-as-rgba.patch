@@ -1,0 +1,372 @@
+Description: Wayland buffers: external (YUV) images drawn into RGBA textures
+ libhybris reports EGL_TEXTURE_EXTERNAL_WL for every android_wlegl buffer
+ that is not RGB(A), such as a video decoder's YUV output. Waydroid's
+ per-app window mode hands each Android layer to the shell as a buffer of its
+ own, the video included. Mir bound such an image to GL_TEXTURE_2D, where it
+ is incomplete: video played with sound and a black picture. GLES samples it
+ only through GL_TEXTURE_EXTERNAL_OES and a samplerExternalOES, while Mir's
+ renderer and qtmir's scene graph both sample a sampler2D.
+ .
+ The image is drawn once into an RGBA texture of its size when the buffer
+ arrives, on the allocator's context, which is left in the state it was in.
+ The draw is fenced (EGL_KHR_fence_sync; glFinish without it), and bind() and
+ the read-back mapping wait for the fence. RGB(A) buffers are imported as
+ before. If the image cannot be drawn, the buffer is imported as before.
+Author: lexia lim <limlexia@gmail.com>
+Forwarded: no
+Last-Update: 2026-12-01
+---
+Index: mir/src/platform/graphics/egl_wayland_allocator.cpp
+===================================================================
+--- mir.orig/src/platform/graphics/egl_wayland_allocator.cpp
++++ mir/src/platform/graphics/egl_wayland_allocator.cpp
+@@ -35,8 +35,12 @@
+ #include <mir/log.h>
+ 
+ #include <GLES2/gl2.h>
++#include <GLES2/gl2ext.h>
+ #include <cstdint>
++#include <iterator>
++#include <map>
+ #include <mutex>
++#include <string>
+ 
+ namespace mg = mir::graphics;
+ namespace geom = mir::geometry;
+@@ -241,6 +245,260 @@ private:
+     mg::ClientBufferPassthrough::Description description_;
+ };
+ 
++/*
++ * External images. libhybris reports EGL_TEXTURE_EXTERNAL_WL for every
++ * android_wlegl buffer that is not RGB(A): the YUV output of a video decoder,
++ * which Waydroid's per-app window mode hands over as a layer of its own. GLES
++ * samples such an image only through GL_TEXTURE_EXTERNAL_OES and a
++ * samplerExternalOES; bound to GL_TEXTURE_2D it is incomplete and draws black.
++ * Mir's renderer and qtmir's scene graph both sample a sampler2D, so the
++ * image is drawn once into an RGBA texture of its size when the buffer
++ * arrives (on the allocator's context), and that texture is what gets shown.
++ * The draw is fenced; bind() waits for it, so the buffer arriving does not
++ * wait for the GPU.
++ */
++struct FenceFunctions
++{
++    PFNEGLCREATESYNCKHRPROC create{nullptr};
++    PFNEGLCLIENTWAITSYNCKHRPROC client_wait{nullptr};
++    PFNEGLDESTROYSYNCKHRPROC destroy{nullptr};
++};
++
++auto fence_functions(EGLDisplay dpy) -> FenceFunctions const&
++{
++    static std::once_flag once;
++    static FenceFunctions functions;
++    std::call_once(once, [dpy]()
++        {
++            std::string const extensions{eglQueryString(dpy, EGL_EXTENSIONS) ? eglQueryString(dpy, EGL_EXTENSIONS) : ""};
++            if ((" " + extensions + " ").find(" EGL_KHR_fence_sync ") == std::string::npos)
++                return;
++            functions.create = reinterpret_cast<PFNEGLCREATESYNCKHRPROC>(eglGetProcAddress("eglCreateSyncKHR"));
++            functions.client_wait = reinterpret_cast<PFNEGLCLIENTWAITSYNCKHRPROC>(eglGetProcAddress("eglClientWaitSyncKHR"));
++            functions.destroy = reinterpret_cast<PFNEGLDESTROYSYNCKHRPROC>(eglGetProcAddress("eglDestroySyncKHR"));
++            if (!functions.create || !functions.client_wait || !functions.destroy)
++                functions = FenceFunctions{};
++        });
++    return functions;
++}
++
++/* The program and the quad of one context (the allocator's), made once. */
++struct ExternalDrawer
++{
++    GLuint program{0};
++    GLuint quad{0};
++};
++
++auto external_drawer() -> ExternalDrawer const*
++{
++    static std::mutex mutex;
++    static std::map<EGLContext, ExternalDrawer> drawers;
++
++    std::lock_guard lock{mutex};
++    auto const context = eglGetCurrentContext();
++    auto const existing = drawers.find(context);
++    if (existing != drawers.end())
++        return existing->second.program ? &existing->second : nullptr;
++
++    auto& drawer = drawers[context];
++    auto const compile = [](GLenum type, char const* source) -> GLuint
++        {
++            GLuint const shader = glCreateShader(type);
++            glShaderSource(shader, 1, &source, nullptr);
++            glCompileShader(shader);
++            GLint ok{GL_FALSE};
++            glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
++            if (!ok)
++            {
++                char log[512]{};
++                glGetShaderInfoLog(shader, sizeof log - 1, nullptr, log);
++                mir::log_warning("External images: shader not compiled: %s", log);
++                glDeleteShader(shader);
++                return 0;
++            }
++            return shader;
++        };
++    GLuint const vertex = compile(GL_VERTEX_SHADER,
++        "attribute vec2 position;\n"
++        "varying vec2 uv;\n"
++        "void main()\n"
++        "{\n"
++        "    uv = position * 0.5 + 0.5;\n"
++        "    gl_Position = vec4(position, 0.0, 1.0);\n"
++        "}\n");
++    GLuint const fragment = compile(GL_FRAGMENT_SHADER,
++        "#extension GL_OES_EGL_image_external : require\n"
++        "precision mediump float;\n"
++        "uniform samplerExternalOES image;\n"
++        "varying vec2 uv;\n"
++        "void main()\n"
++        "{\n"
++        "    gl_FragColor = texture2D(image, uv);\n"
++        "}\n");
++    if (!vertex || !fragment)
++    {
++        if (vertex) glDeleteShader(vertex);
++        if (fragment) glDeleteShader(fragment);
++        return nullptr;
++    }
++
++    GLint previous_program{0}, previous_buffer{0};
++    glGetIntegerv(GL_CURRENT_PROGRAM, &previous_program);
++    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &previous_buffer);
++
++    GLuint const program = glCreateProgram();
++    glAttachShader(program, vertex);
++    glAttachShader(program, fragment);
++    glBindAttribLocation(program, 0, "position");
++    glLinkProgram(program);
++    glDeleteShader(vertex);
++    glDeleteShader(fragment);
++    GLint linked{GL_FALSE};
++    glGetProgramiv(program, GL_LINK_STATUS, &linked);
++    if (!linked)
++    {
++        mir::log_warning("External images: program not linked");
++        glDeleteProgram(program);
++        return nullptr;
++    }
++    glUseProgram(program);
++    glUniform1i(glGetUniformLocation(program, "image"), 0);
++    glUseProgram(previous_program);
++
++    static GLfloat const corners[]{-1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f};
++    GLuint quad{0};
++    glGenBuffers(1, &quad);
++    glBindBuffer(GL_ARRAY_BUFFER, quad);
++    glBufferData(GL_ARRAY_BUFFER, sizeof corners, corners, GL_STATIC_DRAW);
++    glBindBuffer(GL_ARRAY_BUFFER, previous_buffer);
++
++    drawer.program = program;
++    drawer.quad = quad;
++    mir::log_info("External images (YUV client buffers) are drawn into RGBA textures");
++    return &drawer;
++}
++
++/*
++ * Draws image, an external EGLImage of size, into tex as RGBA, leaving the
++ * context's state as it found it. *fence is set to a fence for the draw
++ * (EGL_NO_SYNC_KHR when there are no fences: then it has finished). False
++ * when the image cannot be drawn; tex is then untouched.
++ */
++auto draw_external_image(
++    EGLDisplay dpy, mg::EGLExtensions const& extensions, EGLImageKHR image,
++    geom::Size size, GLuint tex, EGLSyncKHR* fence) -> bool
++{
++    *fence = EGL_NO_SYNC_KHR;
++    auto const drawer = external_drawer();
++    if (!drawer)
++        return false;
++
++    GLint const width = size.width.as_int();
++    GLint const height = size.height.as_int();
++    if (width <= 0 || height <= 0)
++        return false;
++
++    GLint framebuffer{0}, program{0}, active{0}, texture_2d{0}, texture_external{0}, buffer{0}, viewport[4]{};
++    GLint attrib_enabled{0}, attrib_buffer{0}, attrib_size{4}, attrib_type{GL_FLOAT}, attrib_normalized{0}, attrib_stride{0};
++    void* attrib_pointer{nullptr};
++    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &framebuffer);
++    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
++    glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
++    glActiveTexture(GL_TEXTURE0);
++    glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture_2d);
++    glGetIntegerv(GL_TEXTURE_BINDING_EXTERNAL_OES, &texture_external);
++    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &buffer);
++    glGetIntegerv(GL_VIEWPORT, viewport);
++    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &attrib_enabled);
++    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &attrib_buffer);
++    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_SIZE, &attrib_size);
++    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_TYPE, &attrib_type);
++    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_NORMALIZED, &attrib_normalized);
++    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &attrib_stride);
++    glGetVertexAttribPointerv(0, GL_VERTEX_ATTRIB_ARRAY_POINTER, &attrib_pointer);
++    GLenum const capabilities[]{GL_BLEND, GL_SCISSOR_TEST, GL_DEPTH_TEST, GL_STENCIL_TEST, GL_CULL_FACE};
++    GLboolean enabled[std::size(capabilities)];
++    for (size_t i = 0; i < std::size(capabilities); ++i)
++        enabled[i] = glIsEnabled(capabilities[i]);
++
++    while (glGetError() != GL_NO_ERROR) {}
++
++    GLuint external{0}, target{0};
++    glGenTextures(1, &external);
++    glBindTexture(GL_TEXTURE_EXTERNAL_OES, external);
++    extensions.base(dpy).glEGLImageTargetTexture2DOES(GL_TEXTURE_EXTERNAL_OES, image);
++    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
++    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
++    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
++    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
++    bool ok = glGetError() == GL_NO_ERROR;
++
++    GLuint framebuffer_object{0};
++    if (ok)
++    {
++        glBindTexture(GL_TEXTURE_2D, tex);
++        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
++        glGenFramebuffers(1, &framebuffer_object);
++        glBindFramebuffer(GL_FRAMEBUFFER, framebuffer_object);
++        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
++        ok = glGetError() == GL_NO_ERROR &&
++             glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
++        target = tex;
++    }
++    if (ok)
++    {
++        for (auto const capability : capabilities)
++            glDisable(capability);
++        glViewport(0, 0, width, height);
++        glUseProgram(drawer->program);
++        glBindBuffer(GL_ARRAY_BUFFER, drawer->quad);
++        glEnableVertexAttribArray(0);
++        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
++        glBindTexture(GL_TEXTURE_EXTERNAL_OES, external);
++        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
++        ok = glGetError() == GL_NO_ERROR;
++    }
++
++    /* Back to the state it was in */
++    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
++    if (framebuffer_object)
++        glDeleteFramebuffers(1, &framebuffer_object);
++    glDeleteTextures(1, &external);
++    glBindBuffer(GL_ARRAY_BUFFER, attrib_buffer);
++    glVertexAttribPointer(0, attrib_size, attrib_type, attrib_normalized ? GL_TRUE : GL_FALSE, attrib_stride, attrib_pointer);
++    if (!attrib_enabled)
++        glDisableVertexAttribArray(0);
++    glBindBuffer(GL_ARRAY_BUFFER, buffer);
++    glUseProgram(program);
++    glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
++    for (size_t i = 0; i < std::size(capabilities); ++i)
++        if (enabled[i])
++            glEnable(capabilities[i]);
++    glBindTexture(GL_TEXTURE_EXTERNAL_OES, texture_external);
++    glBindTexture(GL_TEXTURE_2D, texture_2d);
++    glActiveTexture(active);
++
++    if (!ok)
++    {
++        static bool logged{false};
++        if (!logged)
++        {
++            logged = true;
++            mir::log_warning("External images: could not draw a %dx%d one into RGBA; it stays black", width, height);
++        }
++        (void)target;
++        return false;
++    }
++
++    auto const& fences = fence_functions(dpy);
++    glFlush();
++    if (fences.create)
++        *fence = fences.create(dpy, EGL_SYNC_FENCE_KHR, nullptr);
++    if (*fence == EGL_NO_SYNC_KHR)
++        glFinish();
++    return true;
++}
++
+ class WaylandTexBuffer :
+     public mg::BufferBasic,
+     public mg::NativeBufferBase,
+@@ -308,8 +566,19 @@ public:
+         if (egl_image == EGL_NO_IMAGE_KHR)
+             BOOST_THROW_EXCEPTION(mg::egl_error("Failed to create EGLImage"));
+ 
++        /* External images (YUV) only sample through samplerExternalOES:
++         * drawn into tex as RGBA, so that every renderer can show them. */
++        bool drawn{false};
++        if (egl_format == EGL_TEXTURE_EXTERNAL_WL)
++        {
++            drawn = draw_external_image(dpy, extensions, egl_image, size_, tex, &conversion_fence);
++            if (drawn)
++                conversion_dpy = dpy;
++        }
++
+         glBindTexture(GL_TEXTURE_2D, tex);
+-        extensions.base(dpy).glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, egl_image);
++        if (!drawn)
++            extensions.base(dpy).glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, egl_image);
+         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+@@ -322,6 +591,8 @@ public:
+ 
+     ~WaylandTexBuffer()
+     {
++        if (conversion_fence != EGL_NO_SYNC_KHR)
++            fence_functions(conversion_dpy).destroy(conversion_dpy, conversion_fence);
+         egl_delegate->spawn(
+             [tex = tex]()
+             {
+@@ -389,6 +660,7 @@ public:
+ 
+     void bind() override
+     {
++        wait_for_conversion();
+         glBindTexture(GL_TEXTURE_2D, tex);
+         consumed();
+     }
+@@ -431,6 +703,18 @@ public:
+         return std::unique_ptr<mrs::Mapping<std::byte const>>{new GLMapping{*this}};
+     }
+ private:
++    /* An external image's draw into tex (draw_external_image) has finished. */
++    void wait_for_conversion() const
++    {
++        std::lock_guard lock{conversion_mutex};
++        if (conversion_fence == EGL_NO_SYNC_KHR)
++            return;
++        auto const& fences = fence_functions(conversion_dpy);
++        fences.client_wait(conversion_dpy, conversion_fence, EGL_SYNC_FLUSH_COMMANDS_BIT_KHR, 1000000000);
++        fences.destroy(conversion_dpy, conversion_fence);
++        conversion_fence = EGL_NO_SYNC_KHR;
++    }
++
+     void consumed() const
+     {
+         auto locked_on_consumed = on_consumed.lock_mut();
+@@ -448,6 +732,7 @@ private:
+             parent.egl_delegate->spawn(
+                 [data_promise, &parent]()
+                 {
++                    parent.wait_for_conversion();
+                     GLuint fbo{0};
+ 
+                     GLsizei width = parent.size_.width.as_int();
+@@ -511,6 +796,10 @@ private:
+ 
+     std::shared_ptr<mir::graphics::common::EGLContextExecutor> const egl_delegate;
+     std::unique_ptr<HybrisNativeBuffer> native;
++
++    mutable std::mutex conversion_mutex;
++    mutable EGLSyncKHR conversion_fence{EGL_NO_SYNC_KHR};
++    EGLDisplay conversion_dpy{EGL_NO_DISPLAY};
+ };
+ }
+ 
