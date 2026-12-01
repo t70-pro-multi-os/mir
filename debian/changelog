@@ -1,3 +1,14 @@
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro7) resolute; urgency=medium
+
+  * debian/patches/3003: an input method may grab the keyboard while it is
+    not active. fcitx5 grabs when it handles an activate; when the text
+    field lost the input method first, Mir threw on the grab_keyboard
+    ("when input method was not active") and disconnected fcitx5 (Wayland
+    error 71), and Korean input was dead until fcitx5 restarted. The grab
+    is now made and takes the keys only while the input method is active.
+
+ -- lexia lim <limlexia@gmail.com>  Tue, 01 Dec 2026 15:49:42 +0900
+
 mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro6) resolute; urgency=medium
 
   * debian/patches/4004: Wayland buffers whose EGLImage is an external image
