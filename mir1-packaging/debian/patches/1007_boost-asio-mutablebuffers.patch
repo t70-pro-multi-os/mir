@@ -1,0 +1,55 @@
+--- a/src/server/frontend/message_receiver.h
++++ b/src/server/frontend/message_receiver.h
+@@ -34,8 +34,8 @@
+ public:
+     //receive message from the socket. 'handler' will be called when 'buffer' has been filled with exactly 'size'
+     typedef std::function<void(boost::system::error_code const&, size_t)> MirReadHandler;
+-    virtual void async_receive_msg(MirReadHandler const& handler, boost::asio::mutable_buffers_1 const& buffer) = 0;
+-    virtual boost::system::error_code receive_msg(boost::asio::mutable_buffers_1 const& buffer) = 0;
++    virtual void async_receive_msg(MirReadHandler const& handler, boost::asio::mutable_buffer const& buffer) = 0;
++    virtual boost::system::error_code receive_msg(boost::asio::mutable_buffer const& buffer) = 0;
+     virtual size_t available_bytes() = 0;
+     virtual SessionCredentials client_creds() = 0;
+     virtual void receive_fds(std::vector<Fd>& fds) = 0;
+--- a/src/server/frontend/socket_messenger.cpp
++++ b/src/server/frontend/socket_messenger.cpp
+@@ -102,7 +102,7 @@
+ 
+ void mfd::SocketMessenger::async_receive_msg(
+     MirReadHandler const& handler,
+-    ba::mutable_buffers_1 const& buffer)
++    ba::mutable_buffer const& buffer)
+ {
+     boost::asio::async_read(
+          *socket,
+@@ -112,7 +112,7 @@
+ }
+ 
+ bs::error_code mfd::SocketMessenger::receive_msg(
+-    ba::mutable_buffers_1 const& buffer)
++    ba::mutable_buffer const& buffer)
+ {
+     bs::error_code e;
+     size_t nread = 0;
+@@ -121,7 +121,7 @@
+     {
+         nread += boost::asio::read(
+              *socket,
+-             ba::mutable_buffers_1{buffer + nread},
++             ba::mutable_buffer{buffer + nread},
+              e);
+ 
+         if (e && e != ba::error::would_block)
+--- a/src/server/frontend/socket_messenger.h
++++ b/src/server/frontend/socket_messenger.h
+@@ -37,8 +37,8 @@
+ 
+     void send(char const* data, size_t length, FdSets const& fds) override;
+ 
+-    void async_receive_msg(MirReadHandler const& handler, boost::asio::mutable_buffers_1 const& buffer) override;
+-    boost::system::error_code receive_msg(boost::asio::mutable_buffers_1 const& buffer) override;
++    void async_receive_msg(MirReadHandler const& handler, boost::asio::mutable_buffer const& buffer) override;
++    boost::system::error_code receive_msg(boost::asio::mutable_buffer const& buffer) override;
+     size_t available_bytes() override;
+     SessionCredentials client_creds() override;
+     void receive_fds(std::vector<Fd>& fds) override;

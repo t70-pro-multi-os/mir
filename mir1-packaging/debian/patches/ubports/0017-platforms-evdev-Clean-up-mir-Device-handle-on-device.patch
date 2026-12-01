@@ -1,0 +1,98 @@
+From 4e56f8c447031c7fb82a09cd340ac421f22a840d Mon Sep 17 00:00:00 2001
+From: Christopher James Halse Rogers <christopher.halse.rogers@canonical.com>
+Date: Fri, 24 Nov 2023 22:31:23 +1100
+Subject: [PATCH] platforms/evdev: Clean up mir::Device handle on device remove
+ (#3150)
+
+Not all `ConsoleProvider`s will send a `removed` event on the `DeviceObserver`
+(in fact, only logind will), so we can't rely on that to clean up the handle
+in `device_watchers`.
+
+Furthermore, libinput itself will notice a device going away (by monitoring
+the fd) and generate `LIBINPUT_EVENT_DEVICE_REMOVED`, which we might process
+*before* the udev `REMOVED` event, and in *that* case, `device_removed` will
+have already deleted the `LibInputDevice` and so the udev event handler
+will *also* not clean up `device_watchers`.
+
+Resolve this by cleaning up `device_watchers` *only* in `device_removed`,
+and rely on the `DeviceObserver::removed` codepath triggering a libinput
+removal event.
+
+Fixes: #3149
+(cherry picked from commit 5205713574d5e7c916711c22eff41123317569a1)
+---
+ src/platforms/evdev/platform.cpp | 21 ++++++++++++---------
+ 1 file changed, 12 insertions(+), 9 deletions(-)
+
+diff --git a/src/platforms/evdev/platform.cpp b/src/platforms/evdev/platform.cpp
+index 0ed2086a84..a8fef72617 100644
+--- a/src/platforms/evdev/platform.cpp
++++ b/src/platforms/evdev/platform.cpp
+@@ -216,9 +216,7 @@ public:
+         action_queue->enqueue(
+             [
+                 &devices = devices,
+-                syspath = syspath,
+-                &device_watchers = device_watchers,
+-                devnum = devnum
++                syspath = syspath
+             ]()
+             {
+                 for (auto const& input_device : devices)
+@@ -233,7 +231,6 @@ public:
+                         }
+                     }
+                 }
+-                device_watchers.erase(devnum);
+             });
+     }
+ 
+@@ -242,9 +239,7 @@ public:
+         action_queue->enqueue(
+             [
+                 &devices = devices,
+-                syspath = syspath,
+-                &device_watchers = device_watchers,
+-                devnum = devnum
++                syspath = syspath
+             ]()
+             {
+                 for (auto const& input_device : devices)
+@@ -259,7 +254,6 @@ public:
+                         }
+                     }
+                 }
+-                device_watchers.erase(devnum);
+             });
+     }
+ 
+@@ -350,7 +344,6 @@ void mie::Platform::start()
+                             if (strcmp(device.syspath(), udev_device_get_syspath(device_udev)) == 0)
+                             {
+                                 libinput_path_remove_device(input_device->device());
+-                                device_watchers.erase(device.devnum());
+                             }
+                         }
+                     }
+@@ -446,8 +439,18 @@ void mie::Platform::device_removed(libinput_device* dev)
+     if (known_device_pos == end(devices))
+         return;
+ 
++    auto const udev_device = libinput_device_get_udev_device(dev);
+     input_device_registry->remove_device(*known_device_pos);
+     devices.erase(known_device_pos);
++    if (udev_device)
++    {
++        /* libinput documents that input devices might not have udev devices
++         * In practise all our devices *will*, because we only add devices from udev events,
++         * but let's not crash if not!
++         */
++        device_watchers.erase(udev_device_get_devnum(udev_device));
++        udev_device_unref(udev_device);
++    }
+ 
+     log_info("Removed %s", describe(dev).c_str());
+ }
+-- 
+2.48.1
+

@@ -1,0 +1,37 @@
+From cc02688de321bdeca8610ef0206ca2a1330b18f6 Mon Sep 17 00:00:00 2001
+From: Alfred Neumayer <dev.beidl@gmail.com>
+Date: Tue, 20 Oct 2026 01:34:39 +0000
+Subject: [PATCH] frontend_wayland: Create names for Wayland client sessions
+
+Consumers like lomiri-system-compositor use the client session's name to distinguish
+between Lomiri sessions of a user and the system-compositor's spinner process.
+Give Wayland client sessions a name so that they can be used by consumers for all
+the use-cases of Mirclient times.
+
+Gbp-Pq: Topic ubports
+Gbp-Pq: Name 1010_frontend_wayland-Create-names-for-Wayland-client-ses.patch
+---
+ src/server/frontend_wayland/wayland_connector.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/frontend_wayland/wayland_connector.cpp b/src/server/frontend_wayland/wayland_connector.cpp
+index 3c796ad..c7a8f5e 100644
+--- a/src/server/frontend_wayland/wayland_connector.cpp
++++ b/src/server/frontend_wayland/wayland_connector.cpp
+@@ -198,9 +198,12 @@ void create_client_session(wl_listener* listener, void* data)
+         return;
+     }
+ 
++    // Create a unique name for the client based on PID
++    auto const client_name = "wayland-" + std::to_string(client_pid);
++
+     auto session = construction_context->shell->open_session(
+         client_pid,
+-        "",
++        client_name,
+         std::make_shared<NullEventSink>());
+ 
+     auto client_context = new ClientPrivate{session, construction_context->shell.get()};
+-- 
+2.53.0
+

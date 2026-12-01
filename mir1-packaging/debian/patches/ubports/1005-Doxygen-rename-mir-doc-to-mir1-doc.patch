@@ -1,0 +1,31 @@
+From: Ratchanan Srirattanamet <ratchanan@ubports.com>
+Date: Thu, 14 Mar 2024 03:10:33 +0700
+Subject: Doxygen: rename mir-doc to mir1-doc
+
+Not really needed, but for packaging consistency.
+
+Bug-UBports: https://gitlab.com/ubports/development/core/packaging/mir/-/issues/5
+---
+ cmake/Doxygen.cmake | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/cmake/Doxygen.cmake b/cmake/Doxygen.cmake
+index 5f467c9..ccd2eb4 100644
+--- a/cmake/Doxygen.cmake
++++ b/cmake/Doxygen.cmake
+@@ -30,13 +30,13 @@ if(DOXYGEN_FOUND AND (DOXYGEN_VERSION VERSION_GREATER "1.8"))
+                     COMMAND ${DOXYGEN_EXECUTABLE} ${PROJECT_BINARY_DIR}/Doxyfile
+                     SOURCES ${PROJECT_BINARY_DIR}/Doxyfile
+                     DEPENDS guides)
+-  install(DIRECTORY ${CMAKE_BINARY_DIR}/doc/html DESTINATION ${CMAKE_INSTALL_PREFIX}/share/doc/mir-doc/ OPTIONAL)
++  install(DIRECTORY ${CMAKE_BINARY_DIR}/doc/html DESTINATION ${CMAKE_INSTALL_PREFIX}/share/doc/mir1-doc/ OPTIONAL)
+ 
+   # support arch-indep-only builds
+   add_custom_target(doc-install
+                     COMMAND ${CMAKE_COMMAND} --trace-expand --debug-output -DCMAKE_INSTALL_COMPONENT=doc -P ${CMAKE_BINARY_DIR}/cmake_install.cmake VERBATIM )
+   install(DIRECTORY ${CMAKE_BINARY_DIR}/doc/html
+-          DESTINATION ${CMAKE_INSTALL_PREFIX}/share/doc/mir-doc/
++          DESTINATION ${CMAKE_INSTALL_PREFIX}/share/doc/mir1-doc/
+           COMPONENT doc)
+ 
+ endif()

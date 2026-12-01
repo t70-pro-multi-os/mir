@@ -1,0 +1,57 @@
+From ed27b3640774ecdd947ec370b35296d9a1a510bf Mon Sep 17 00:00:00 2001
+From: Bhushan Shah <bshah@kde.org>
+Date: Fri, 21 Mar 2025 14:34:16 +0530
+Subject: [PATCH] evdev/platform: cleanup device watcher properly
+
+5205713574d5e7c9 fixed this somewhat but it is still behaving little bit
+weird with Ubuntu Touch on fairphone 5, in most cases,
+libinput_device_get_udev_device returns the null udev_device because by
+that time device is already removed from perspective of kernel too.
+
+Which then results in the device being in device_watchers even when
+device is long gone, when attaching device next time, it sees that it is
+already in device_watchers and does not process them.
+
+Fix this by cleaning up device_watcher entry when we get udev event, at
+that time we get valid devnum for device which is being removed.
+---
+ src/platforms/evdev/platform.cpp | 14 ++++----------
+ 1 file changed, 4 insertions(+), 10 deletions(-)
+
+diff --git a/src/platforms/evdev/platform.cpp b/src/platforms/evdev/platform.cpp
+index a8fef72617..e7deea0d6b 100644
+--- a/src/platforms/evdev/platform.cpp
++++ b/src/platforms/evdev/platform.cpp
+@@ -347,6 +347,10 @@ void mie::Platform::start()
+                             }
+                         }
+                     }
++                    /* we clean up device from watchers here as when we get libinput REMOVED event
++                     * we do not have a valid udev_device attached to it.
++                     */
++                    device_watchers.erase(device.devnum());
+                     break;
+                 }
+                 default:
+@@ -439,18 +443,8 @@ void mie::Platform::device_removed(libinput_device* dev)
+     if (known_device_pos == end(devices))
+         return;
+ 
+-    auto const udev_device = libinput_device_get_udev_device(dev);
+     input_device_registry->remove_device(*known_device_pos);
+     devices.erase(known_device_pos);
+-    if (udev_device)
+-    {
+-        /* libinput documents that input devices might not have udev devices
+-         * In practise all our devices *will*, because we only add devices from udev events,
+-         * but let's not crash if not!
+-         */
+-        device_watchers.erase(udev_device_get_devnum(udev_device));
+-        udev_device_unref(udev_device);
+-    }
+ 
+     log_info("Removed %s", describe(dev).c_str());
+ }
+-- 
+2.49.0
+

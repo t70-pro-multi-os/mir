@@ -1,0 +1,2 @@
+# no explicit dev:pkg for libmir1protobuf3
+libmir1protobuf3: symbols-file-missing-build-depends-package-field

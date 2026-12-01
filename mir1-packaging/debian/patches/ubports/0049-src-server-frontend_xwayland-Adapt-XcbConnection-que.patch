@@ -1,0 +1,113 @@
+From: Alfred Neumayer <dev.beidl@gmail.com>
+Date: Sat, 20 Jun 2026 21:26:41 +0200
+Subject: src/server/frontend_xwayland: Adapt XcbConnection::query_client_pid
+ to Mir 1
+
+Replaces the Handler type which was introduced in Mir 2 with plain std::functions
+and adds a local copy of make_unique_cptr(), used as the reply type.
+---
+ src/server/frontend_xwayland/xcb_connection.cpp   | 28 +++++++++++++----------
+ src/server/frontend_xwayland/xcb_connection.h     |  3 ++-
+ src/server/frontend_xwayland/xwayland_surface.cpp |  3 ++-
+ 3 files changed, 20 insertions(+), 14 deletions(-)
+
+diff --git a/src/server/frontend_xwayland/xcb_connection.cpp b/src/server/frontend_xwayland/xcb_connection.cpp
+index 3823fc4..4f83cc1 100644
+--- a/src/server/frontend_xwayland/xcb_connection.cpp
++++ b/src/server/frontend_xwayland/xcb_connection.cpp
+@@ -46,6 +46,12 @@ auto data_buffer_to_debug_string(
+     ss << "]";
+     return ss.str();
+ }
++
++// UBports: Backport from 132134e77501ec894890393e8efe2096fd5ae5a0
++struct DeleteCPtr { template<typename T> void operator()(T* p) { ::free(p); }};
++
++template<typename T> using UniqueCPtr = std::unique_ptr<T, DeleteCPtr>;
++template<typename T> auto make_unique_cptr(T* p) { return UniqueCPtr<T>{p}; }
+ }
+ 
+ mf::XCBConnection::Atom::Atom(std::string const& name, XCBConnection* connection)
+@@ -385,7 +391,8 @@ void mf::XCBConnection::configure_window(
+ 
+ auto mf::XCBConnection::query_client_pid(
+     xcb_window_t window,
+-    Handler<uint32_t> handler) const -> std::function<void()>
++    std::function<void(uint32_t)> on_success,
++    std::function<void(const std::string&)> on_error) const -> std::function<void()>
+ {
+     xcb_res_client_id_spec_t spec = {
+ 	.client = window,
+@@ -396,12 +403,13 @@ auto mf::XCBConnection::query_client_pid(
+ 	1,
+ 	&spec);
+ 
+-    return [this, cookie, handler=std::move(handler), window]()
++    return [this, cookie, on_success=std::move(on_success), on_error=std::move(on_error), window]()
+         {
+             try
+             {
+-                Error error;
+-		auto const reply = make_unique_cptr(xcb_res_query_client_ids_reply(xcb_connection, cookie, &error.ptr));
++		ErrorPtr error;
++		auto const reply = make_unique_cptr(
++                    xcb_res_query_client_ids_reply(xcb_connection, cookie, &error.error));
+ 		if (reply)
+ 		{
+ 		    for (auto i = xcb_res_query_client_ids_ids_iterator(reply.get()); i.rem; xcb_res_client_id_value_next(&i))
+@@ -409,22 +417,18 @@ auto mf::XCBConnection::query_client_pid(
+ 			if (i.data->spec.mask & XCB_RES_CLIENT_ID_MASK_LOCAL_CLIENT_PID)
+ 			{
+ 			    uint32_t *pid = xcb_res_client_id_value_value(i.data);
+-			    handler.on_success(*pid);
++			    on_success(*pid);
+ 			    return;
+ 			}
+ 		    }
+ 		    // No returned local client pid
+ 		    std::string message = "client is not local";
+-		    handler.on_error(message);
++		    on_error(message);
+ 		}
+                 else
+                 {
+-                    std::string message = "error querying client pid: ";
+-                    if (verbose_xwayland_logging_enabled())
+-                    {
+-                        message = "error querying client pid for " + window_debug_string(window) + ": ";
+-                    }
+-                    handler.on_error(message + error_debug_string(error.ptr));
++                    std::string message = "error querying client pid for " + window_debug_string(window);
++                    on_error(message);
+                 }
+             }
+             catch (...)
+diff --git a/src/server/frontend_xwayland/xcb_connection.h b/src/server/frontend_xwayland/xcb_connection.h
+index 2057398..e59d810 100644
+--- a/src/server/frontend_xwayland/xcb_connection.h
++++ b/src/server/frontend_xwayland/xcb_connection.h
+@@ -195,7 +195,8 @@ public:
+     /// Query the process ID of the client that created the given window
+     auto query_client_pid(
+ 	xcb_window_t window,
+-	Handler<uint32_t> handler) const -> std::function<void()>;
++	std::function<void(uint32_t)> on_success,
++	std::function<void(const std::string&)> on_error) const -> std::function<void()>;
+ 
+     /// Send client message
+     /// @{
+diff --git a/src/server/frontend_xwayland/xwayland_surface.cpp b/src/server/frontend_xwayland/xwayland_surface.cpp
+index 74ee629..e88eeba 100644
+--- a/src/server/frontend_xwayland/xwayland_surface.cpp
++++ b/src/server/frontend_xwayland/xwayland_surface.cpp
+@@ -586,8 +586,9 @@ void mf::XWaylandSurface::attach_wl_surface(WlSurface* wl_surface)
+             local_client_session = client_manager->session_for_client(pid);
+             session = local_client_session->session();
+         },
+-        [&]()
++        [&](const std::string& error)
+         {
++            log_debug("Error occured while querying client pid: %s", error.c_str());
+             log_warning("X11 app is not local, grouping it under the default XWayland application");
+             session = get_session(wl_surface->resource);
+         }));

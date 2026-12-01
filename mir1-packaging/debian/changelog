@@ -1,0 +1,8 @@
+mir1 (1.8.3-0ubports1+t70pro3) noble; urgency=medium
+
+  * debian/patches/features: this package's own patches (tablet tools, the
+    protected video overlay path), moved out of a folder named after one
+    device. No change to the patches.
+
+ -- lexia lim <limlexia@gmail.com>  Tue, 01 Dec 2026 20:55:10 +0900
+

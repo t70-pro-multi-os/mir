@@ -1,0 +1,6 @@
+usr/bin/mirout
+usr/bin/mirin
+usr/bin/mirscreencast
+
+# Exists because we force-enable MIR_EGL_SUPPORTED
+usr/bin/mirvanity

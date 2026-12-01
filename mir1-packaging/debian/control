@@ -1,0 +1,633 @@
+Source: mir1
+Section: x11
+Priority: optional
+Maintainer: Debian Mir Team <team+mir@tracker.debian.org>
+Uploaders:
+ Simon Quigley <tsimonq2@debian.org>,
+ Christopher James Halse Rogers <raof@ubuntu.com>,
+ Mike Gabriel <sunweaver@debian.org>,
+ Debian UBports Team <team+ubports@tracker.debian.org>,
+ Marius Gripsgard <marius@ubports.com>,
+Build-Depends: cmake,
+               pkg-config,
+               debhelper-compat (= 12),
+               dh-exec,
+               doxygen,
+               xsltproc,
+               graphviz,
+               gcovr <!noinsttest>,
+               lcov <!noinsttest>,
+               libboost-dev,
+               libboost-date-time-dev,
+               libboost-iostreams-dev,
+               libboost-program-options-dev,
+               libboost-system-dev,
+               libboost-thread-dev,
+               libboost-filesystem-dev,
+               protobuf-compiler,
+               libdrm-dev,
+               libegl1-mesa-dev,
+               libgles2-mesa-dev,
+               libgl1-mesa-dev [amd64 i386],
+               libgbm-dev,
+               libglm-dev,
+               libprotobuf-dev,
+               libgoogle-glog-dev,
+               liblttng-ust-dev,
+               libxkbcommon-dev (>= 0.5),
+               libumockdev-dev (>= 0.6) <!noinsttest>,
+               umockdev (>= 0.8.7) <!noinsttest>,
+               libudev-dev,
+               libgtest-dev <!noinsttest>,
+               google-mock (>= 1.6.0+svn437) <!noinsttest>,
+               libxml++2.6-dev,
+# only enable valgrind once it's been tested to work on each architecture:
+               valgrind [amd64 i386 armhf arm64] <!noinsttest>,
+               libglib2.0-dev,
+               libfreetype6-dev,
+               libevdev-dev,
+               libinput-dev (>= 0.21),
+               uuid-dev,
+               python3:any,
+               dh-python,
+               nettle-dev,
+               libcapnp-dev,
+               capnproto,
+               libepoxy-dev,
+               python3-pil:native,
+               python3-setuptools,
+               linux-libc-dev,
+               dbus,
+               python3-dbusmock <!noinsttest>,
+               libxcb-composite0-dev,
+               libxcb-xfixes0-dev,
+               libxcb-render0-dev,
+               libxcb-res0-dev,
+               libxcursor-dev,
+               libyaml-cpp-dev,
+               libwayland-dev,
+               libnvidia-egl-wayland-dev [amd64 i386],
+               eglexternalplatform-dev [amd64 i386],
+               rdfind,
+               symlinks,
+               systemtap-sdt-dev,
+               wlcs <!noinsttest>,
+               pkg-kde-tools,
+Standards-Version: 4.6.0
+Rules-Requires-Root: no
+Homepage: https://mir-server.io/
+Vcs-Browser: https://salsa.debian.org/mir-server-team/mir
+Vcs-Git: https://salsa.debian.org/mir-server-team/mir.git
+
+Package: libmir1protobuf3ubports1
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - RPC definitions
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared library containing the Google Protobuf definitions
+ required for Mir clients and servers.
+
+#TODO: Packaging infrastructure for better dependency generation,
+#      ala pkg-xorg's xviddriver:Provides and ABI detection.
+Package: libmir1server53
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - server library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared library needed by server applications for Mir.
+
+Package: libmir1platform18
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - platform library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared libraries required for the Mir server to interact with
+ the underlying hardware platform.
+
+Package: libmir1core-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+ libmir1core1 (= ${binary:Version}),
+Description: Mir Display Server - core library - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains core header files required for server and/or client development.
+
+Package: libmir1common-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1common7 (= ${binary:Version}),
+         libmir1core-dev (= ${binary:Version}),
+         libprotobuf-dev (>= 2.4.1),
+         libxkbcommon-dev,
+         ${misc:Depends},
+Description: Mir Display Server - common library - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains common header files required for server and/or client development.
+
+
+Package: libmir1platform-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1platform18 (= ${binary:Version}),
+         libmir1common-dev (= ${binary:Version}),
+         libboost-program-options-dev,
+         ${misc:Depends},
+Description: Mir Display Server - platform library - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains header files required for hardware/driver support development.
+
+Package: libmir1server-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1server53 (= ${binary:Version}),
+         libmir1platform-dev (= ${binary:Version}),
+         libmir1common-dev (= ${binary:Version}),
+         libglm-dev,
+         uuid-dev,
+         ${misc:Depends},
+Description: Mir Display Server - server library - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains header files required to build Mir servers.
+
+Package: mir1test-dev
+Build-Profiles: <!noinsttest>
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1al-dev (= ${libmir1al3:Version}),
+         libmir1common-dev (= ${binary:Version}),
+         libmir1platform-dev (= ${binary:Version}),
+         libmir1server-dev (= ${binary:Version}),
+         mir1-renderer-gl-dev (= ${binary:Version}),
+         libboost-filesystem-dev,
+         libboost-system-dev,
+         ${misc:Depends},
+Description: Mir Display Server - test development headers and library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains header files and static library for testing of server and/or client
+ development.
+
+Package: libmir1client9
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - client library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared library needed by client applications for Mir.
+
+Package: libmir1client-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1client9 (= ${binary:Version}),
+         libmir1common-dev (= ${binary:Version}),
+         libmir1cookie-dev (= ${binary:Version}),
+         libprotobuf-dev (>= 2.4.1),
+         ${misc:Depends},
+Description: Mir Display Server - client library - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains header files required to develop against Mir.
+
+Package: libmirclient9
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1client9 (= ${binary:Version}),
+         ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - client library (compat link)
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the compat symlink for libmir1client.so.9, for legacy apps (ABI is not
+ broken).
+
+Package: mir1-demos
+Architecture: linux-any
+Breaks: miral-examples
+Replaces: miral-examples
+Provides: miral-examples (=1.5)
+Conflicts: mir-demos
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Recommends: dmz-cursor-theme,
+            fonts-liberation,
+            qtwayland5,
+            xwayland,
+Description: Mir Display Server - demonstration programs
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains demo applications that use the Mir display server
+
+Package: mir1-utils
+Architecture: linux-any
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Conflicts: mir-utils
+Suggests: mencoder,
+Description: Mir Display Server - utility programs
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains utility programs for probing and controlling a Mir server.
+
+Package: mir1-doc
+Section: doc
+Architecture: all
+Depends: ${misc:Depends},
+Recommends: python3,
+            python3-pil,
+Description: Mir Display Server - API documentation for Mir
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ This package installs the mir API documentation.
+
+Package: mir1-test-tools
+Build-Profiles: <!noinsttest>
+Architecture: linux-any
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Recommends: mir1-demos,
+            xmir,
+            xwayland,
+            glmark2-es2,
+            glmark2-es2-mir,
+            glmark2-es2-wayland
+Conflicts: mir-test-tools
+Description: Mir Display Server - stress tests and other test tools
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains a tool for stress testing the Mir display server
+
+Package: libmir1core1
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - core library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the 'core' shared library required for the Mir server and client.
+
+Package: libmir1common7
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - common library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the 'common' shared library required for the Mir server and client.
+
+# Longer-term these drivers should move out-of-tree
+Package: mir1-platform-graphics-mesa-x16
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - platform library for X11 Mesa
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared libraries required for the Mir server to interact with
+ the X11 platform using the Mesa drivers.
+
+Package: mir1-platform-graphics-mesa-kms16
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - platform library for KMS Mesa
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared libraries required for the Mir server to interact with
+ the hardware platform using the Mesa drivers.
+
+Package: mir1-platform-graphics-eglstream-kms16
+Section: libs
+Architecture: amd64 i386
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - platform library for NVIDIA
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared libraries required for the Mir server to interact with
+ the hardware platform using the EGLStream EGL extensions, such as the
+ NVIDIA binary driver.
+
+Package: mir1-platform-graphics-wayland16
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - platform library for Wayland
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared libraries required for the Mir server to interact with
+ a "host" Wayland display server.
+
+Package: mir1-graphics-drivers-nvidia
+Section: libs
+Architecture: amd64 i386
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         mir1-platform-graphics-eglstream-kms16,
+         mir1-platform-graphics-mesa-x16,
+         mir1-platform-input-evdev7,
+Description: Mir Display Server - Nvidia driver metapackage
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ This package depends on a full set of graphics drivers for Nvidia systems.
+
+Package: mir1-platform-input-evdev7
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - input platform library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared libraries required for the Mir server to interact with
+ the input hardware using the evdev interface.
+
+Package: mir1-client-platform-mesa5
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends}
+Description: Mir client platform - library for Mesa
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared libraries required for the Mir clients to interact with
+ the underlying hardware platform using the Mesa drivers.
+
+Package: mir1-client-platform-mesa-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1client-dev (= ${binary:Version}),
+         ${misc:Depends},
+Description: Mir client platform - library for Mesa - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains header files required to use the platform specific capabilities of
+ the Mir Mesa backend.
+
+Package: mir1-graphics-drivers-desktop
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         mir1-platform-graphics-mesa-kms16,
+         mir1-platform-graphics-mesa-x16,
+         mir1-platform-graphics-wayland16,
+         mir1-client-platform-mesa5,
+         mir1-platform-input-evdev7,
+Description: Mir Display Server - desktop driver metapackage
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ This package depends on a full set of graphics drivers for traditional desktop
+ systems.
+
+Package: libmir1cookie2
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - spoof-resistant timestamps - runtime library
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ libmir1cookie provides a simple mechanism for a group of cooperating processes
+ to hand out and verify difficult-to-forge timestamps to untrusted 3rd parties.
+ .
+ This package contains the runtime library for generating and verifying the
+ attestable timestamps.
+
+Package: libmir1cookie-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1cookie2 (= ${binary:Version}),
+         ${misc:Depends},
+Description: Mir Display Server - spoof-resistant timestamps - cookie development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ libmir1cookie provides a simple mechanism for a group of cooperating processes
+ to hand out and verify difficult-to-forge timestamps to untrusted 3rd parties.
+ .
+ This package contains the development headers for building programs that
+ generate or verify the attestable timestamps.
+
+Package: python3-mir-perf-framework
+Build-Profiles: <!noinsttest>
+Section: python
+Architecture: all
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         python3-evdev,
+         python3-babeltrace,
+         mir1-demos
+Description: Mir Display Server - performance testing framework
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ This package contains a python3 framework to facilitate writing performance
+ tests for Mir. It also contains a few interesting performance tests written
+ using the framework.
+
+Package: libmir1renderer-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         libmir1common-dev (= ${binary:Version}),
+         libmir1platform-dev (= ${binary:Version})
+Description: Mir Display Server - renderer - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains header files required for renderer development.
+
+Package: mir1-renderer-gl-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+Description: Mir Display Server - GL renderer - development files
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains header files that define the interfaces through which platforms and
+ renderers access the functionality needed to render with GL.
+
+Package: libmir1al3
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - ABI preserving abstraction layer
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ MirAL provides an ABI-stable abstraction layer for Mir based shells,
+ insulating them from mir1server ABI breaks.
+ .
+ Contains the shared library containing MirAL abstraction layer.
+
+Package: libmir1al-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1al3 (= ${binary:Version}),
+         libmir1client-dev (>= ${source:Version}), libmir1client-dev (<< ${source:Version}.1~),
+         ${misc:Depends},
+Description: Mir Display Server - ABI preserving abstraction layer - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ MirAL provides an ABI-stable abstraction layer for Mir based shells,
+ insulating them from mir1server ABI breaks.
+ .
+ Contains header files required for development using the MirAL abstraction
+ layer.
+
+Package: libmir1wayland0
+Section: libs
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir Display Server - Wayland protocol extensions
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the shared library containing generated wrappers for Wayland
+ protocol extensions
+
+Package: libmir1wayland-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends: ${misc:Pre-Depends}
+Depends: libmir1wayland0 (= ${binary:Version}),
+         libmir1core-dev (= ${binary:Version}),
+         ${misc:Depends},
+         libmir1wayland-bin (= ${binary:Version}),
+         libwayland-dev,
+Description: Mir Display Server - Wayland protocol extensions - development headers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the developer files for using the shared library containing generated
+ wrappers for Wayland protocol extensions
+
+Package: libmir1wayland-bin
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: foreign
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+Breaks: libmir1wayland-dev (<< 1.4.0+dev20)
+Replaces: libmir1wayland-dev (<< 1.4.0+dev20)
+Description: Mir Display Server - generator for Wayland protocol extension wrappers
+ Mir is a display server running on Linux systems, with a focus on efficiency,
+ robust operation and a well-defined driver model.
+ .
+ Contains the tool used for generating the Mir-style wrappers for Wayland
+ protocol extensions found in libmir1wayland
+ .
+ This can be useful for implementing Wayland protocol extensions not already
+ implemented in Mir.

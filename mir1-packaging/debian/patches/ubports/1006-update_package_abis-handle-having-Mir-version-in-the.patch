@@ -1,0 +1,23 @@
+From: Ratchanan Srirattanamet <ratchanan@ubports.com>
+Date: Thu, 14 Mar 2024 03:26:23 +0700
+Subject: update_package_abis: handle having Mir version in the middle of pkg
+ name
+
+Bug-UBports: https://gitlab.com/ubports/development/core/packaging/mir/-/issues/5
+---
+ tools/update_package_abis.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/update_package_abis.sh b/tools/update_package_abis.sh
+index 254f1ef..6242538 100755
+--- a/tools/update_package_abis.sh
++++ b/tools/update_package_abis.sh
+@@ -209,7 +209,7 @@ report_unknown_package()
+ 
+ check_for_unknown_packages()
+ {
+-    local control_pkgs="$(grep "Package:" debian/control | cut -d ":" -f 2 | grep "[[:digit:]]$" | tr -d ' [0-9]' | tr '\n' ' ')"
++    local control_pkgs="$(sed -nE -e 's/^Package: (.*[^[:digit:]])[[:digit:]]+$/\1/p' debian/control | tr '\n' ' ')"
+     for p in $control_pkgs;
+     do
+         local result="$(echo "${packages}" | grep -v "\b${p}:")"

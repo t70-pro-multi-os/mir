@@ -1,0 +1,54 @@
+Description: Add missing include of <cstdint>. Fix FTBFS with 26.04's gcc.
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+
+--- a/include/server/mir/shell/focus_controller.h
++++ b/include/server/mir/shell/focus_controller.h
+@@ -19,6 +19,7 @@
+ #ifndef MIR_SHELL_FOCUS_CONTROLLER_H_
+ #define MIR_SHELL_FOCUS_CONTROLLER_H_
+ 
++#include <cstdint>
+ #include <stddef.h>
+ #include <memory>
+ #include <set>
+--- a/include/server/mir/input/seat_observer.h
++++ b/include/server/mir/input/seat_observer.h
+@@ -20,6 +20,7 @@
+ #ifndef MIR_INPUT_SEAT_OBSERVER_H_
+ #define MIR_INPUT_SEAT_OBSERVER_H_
+ 
++#include <cstdint>
+ #include <string>
+ #include <vector>
+ #include <memory>
+--- a/include/server/mir/server.h
++++ b/include/server/mir/server.h
+@@ -23,6 +23,7 @@
+ #include "mir/optional_value.h"
+ #include "mir_toolkit/common.h"
+ 
++#include <cstdint>
+ #include <functional>
+ #include <memory>
+ #include <vector>
+--- a/include/common/mir/dispatch/dispatchable.h
++++ b/include/common/mir/dispatch/dispatchable.h
+@@ -21,6 +21,8 @@
+ 
+ #include "mir/fd.h"
+ 
++#include <cstdint>
++
+ namespace mir
+ {
+ namespace dispatch
+--- a/src/include/server/mir/frontend/shell.h
++++ b/src/include/server/mir/frontend/shell.h
+@@ -25,6 +25,7 @@
+ 
+ #include <sys/types.h>
+ 
++#include <cstdint>
+ #include <memory>
+ #include <string>
+ #include <vector>

@@ -1,0 +1,656 @@
+Description: Tablet tools (pens) as pointer events with the tool's state
+ libinput's tablet tool events (LIBINPUT_EVENT_TABLET_TOOL_*) were dropped,
+ so a pen did nothing. They become pointer events (hovering is motion, the
+ tip and the side buttons pointer buttons, so they reach the surface under
+ the tool as the pointer does) carrying the tool's state: the tool type
+ (pen, eraser...), serial, axes, proximity, tip, pressure, hover distance,
+ tilt, rotation, slider and pressed buttons (mir::events::TabletToolState,
+ a field of the pointer event's schema). The input platform builds them
+ through the event builder (EventBuilder::tablet_tool_event, with a default
+ that gives a plain pointer event to builders that do not know tools).
+ .
+ Positions map to the output as the touchscreen's do (a display tablet gets
+ touchscreen settings); the tilt turns with the device's calibration matrix
+ and the output's transformation. The seat places the cursor where the tool
+ is rather than adding up relative motion, and enter and leave events keep
+ the tool's state.
+Author: lexia lim <limlexia@gmail.com>
+Forwarded: no
+Last-Update: 2026-11-30
+---
+diff --git a/include/common/mir/events/tablet_tool_state.h b/include/common/mir/events/tablet_tool_state.h
+new file mode 100644
+index 0000000..1e1f174
+--- /dev/null
++++ b/include/common/mir/events/tablet_tool_state.h
+@@ -0,0 +1,95 @@
++/*
++ * Copyright © 2026 lexia lim
++ *
++ * This program is free software: you can redistribute it and/or modify it
++ * under the terms of the GNU Lesser General Public License version 2 or 3,
++ * as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef MIR_EVENTS_TABLET_TOOL_STATE_H_
++#define MIR_EVENTS_TABLET_TOOL_STATE_H_
++
++#include <cstdint>
++#include <vector>
++
++namespace mir
++{
++namespace events
++{
++/// The state of a tablet tool (a pen and its eraser end, an airbrush...) at
++/// the time of a pointer event it produced. A tool moves the pointer, so its
++/// events are pointer events (hovering is motion, the tip a primary button
++/// press) and carry this state: the Wayland frontend gives clients that use
++/// the tablet protocol (zwp_tablet_v2) all of it, and the rest touch events
++/// for the tip.
++struct TabletToolState
++{
++    /// As zwp_tablet_tool_v2's type (the evdev BTN_TOOL_* codes)
++    enum class Type : uint32_t
++    {
++        pen = 0x140,
++        eraser = 0x141,
++        brush = 0x142,
++        pencil = 0x143,
++        airbrush = 0x144,
++        finger = 0x145,
++        mouse = 0x146,
++        lens = 0x147,
++    };
++
++    /// The axes the tool has (zwp_tablet_tool_v2's capabilities)
++    enum Axis : uint32_t
++    {
++        axis_pressure = 1 << 0,
++        axis_distance = 1 << 1,
++        axis_tilt = 1 << 2,
++        axis_rotation = 1 << 3,
++        axis_slider = 1 << 4,
++        axis_wheel = 1 << 5,
++    };
++
++    Type type{Type::pen};
++    uint64_t serial{0};       ///< The tool's hardware serial; 0 if it has none
++    uint64_t hardware_id{0};  ///< The tool's hardware id; 0 if it has none
++    uint32_t axes{0};         ///< Axis flags
++
++    bool in_proximity{false}; ///< Close enough to the tablet to be tracked
++    bool tip_down{false};     ///< Touching the tablet
++
++    float pressure{0};        ///< 0 to 1
++    float distance{0};        ///< 0 (touching) to 1 (farthest it is tracked)
++    float tilt_x{0};          ///< Degrees, towards the right of the screen
++    float tilt_y{0};          ///< Degrees, towards the bottom of the screen
++    float rotation{0};        ///< Degrees, clockwise from the tool's logical neutral
++    float slider{0};          ///< -1 to 1
++
++    std::vector<uint32_t> pressed_buttons; ///< evdev codes (BTN_STYLUS...)
++};
++
++inline bool operator==(TabletToolState const& lhs, TabletToolState const& rhs)
++{
++    return lhs.type == rhs.type && lhs.serial == rhs.serial &&
++        lhs.hardware_id == rhs.hardware_id && lhs.axes == rhs.axes &&
++        lhs.in_proximity == rhs.in_proximity && lhs.tip_down == rhs.tip_down &&
++        lhs.pressure == rhs.pressure && lhs.distance == rhs.distance &&
++        lhs.tilt_x == rhs.tilt_x && lhs.tilt_y == rhs.tilt_y &&
++        lhs.rotation == rhs.rotation && lhs.slider == rhs.slider &&
++        lhs.pressed_buttons == rhs.pressed_buttons;
++}
++
++inline bool operator!=(TabletToolState const& lhs, TabletToolState const& rhs)
++{
++    return !(lhs == rhs);
++}
++}
++}
++
++#endif // MIR_EVENTS_TABLET_TOOL_STATE_H_
+diff --git a/include/platform/mir/input/event_builder.h b/include/platform/mir/input/event_builder.h
+index 940ac8e..c828389 100644
+--- a/include/platform/mir/input/event_builder.h
++++ b/include/platform/mir/input/event_builder.h
+@@ -22,6 +22,7 @@
+ 
+ #include "mir_toolkit/event.h"
+ #include "mir/events/contact_state.h"
++#include "mir/events/tablet_tool_state.h"
+ #include <memory>
+ #include <chrono>
+ #include <vector>
+@@ -54,6 +55,18 @@ public:
+                                     float relative_y_value) = 0;
+ 
+     virtual EventUPtr touch_event(Timestamp timestamp, std::vector<mir::events::ContactState> const& contacts) = 0;
++
++    /// A pointer event of a tablet tool (a pen) at an absolute position, with
++    /// the tool's state. Builders that do not know tablet tools give a plain
++    /// pointer event.
++    virtual EventUPtr tablet_tool_event(Timestamp timestamp, MirPointerAction action, MirPointerButtons buttons_pressed,
++                                        float x_position, float y_position,
++                                        float relative_x_value, float relative_y_value,
++                                        mir::events::TabletToolState const& /*state*/)
++    {
++        return pointer_event(timestamp, action, buttons_pressed, x_position, y_position,
++                             0.0f, 0.0f, relative_x_value, relative_y_value);
++    }
+ protected:
+     EventBuilder(EventBuilder const&) = delete;
+     EventBuilder& operator=(EventBuilder const&) = delete;
+diff --git a/src/capnproto/mir_event.capnp b/src/capnproto/mir_event.capnp
+index 7bc0ff3..567431b 100644
+--- a/src/capnproto/mir_event.capnp
++++ b/src/capnproto/mir_event.capnp
+@@ -106,6 +106,9 @@ struct PointerEvent
+ 
+     dndHandle @8 :List(UInt8);
+ 
++    # Set on the events of a tablet tool (a pen): its state then
++    tablet @9 :TabletTool;
++
+     enum PointerAction
+     {
+        up @0;
+@@ -116,6 +119,23 @@ struct PointerEvent
+     }
+ }
+ 
++struct TabletTool
++{
++    type @0 :UInt32;
++    serial @1 :UInt64;
++    hardwareId @2 :UInt64;
++    axes @3 :UInt32;
++    inProximity @4 :Bool;
++    tipDown @5 :Bool;
++    pressure @6 :Float32;
++    distance @7 :Float32;
++    tiltX @8 :Float32;
++    tiltY @9 :Float32;
++    rotation @10 :Float32;
++    slider @11 :Float32;
++    pressedButtons @12 :List(UInt32);
++}
++
+ struct InputEvent
+ {
+     deviceId @0 :InputDeviceId;
+diff --git a/src/common/events/pointer_event.cpp b/src/common/events/pointer_event.cpp
+index dddc4e9..310b5bf 100644
+--- a/src/common/events/pointer_event.cpp
++++ b/src/common/events/pointer_event.cpp
+@@ -170,3 +170,55 @@ MirBlob* MirPointerEvent::dnd_handle() const
+ 
+     return blob.release();
+ }
++
++bool MirPointerEvent::has_tablet_tool() const
++{
++    return event.asReader().getInput().getPointer().hasTablet();
++}
++
++mir::events::TabletToolState MirPointerEvent::tablet_tool() const
++{
++    mir::events::TabletToolState state;
++    auto const pointer = event.asReader().getInput().getPointer();
++    if (!pointer.hasTablet())
++        return state;
++
++    auto const tool = pointer.getTablet();
++    state.type = static_cast<mir::events::TabletToolState::Type>(tool.getType());
++    state.serial = tool.getSerial();
++    state.hardware_id = tool.getHardwareId();
++    state.axes = tool.getAxes();
++    state.in_proximity = tool.getInProximity();
++    state.tip_down = tool.getTipDown();
++    state.pressure = tool.getPressure();
++    state.distance = tool.getDistance();
++    state.tilt_x = tool.getTiltX();
++    state.tilt_y = tool.getTiltY();
++    state.rotation = tool.getRotation();
++    state.slider = tool.getSlider();
++    // Can't use std::copy() as the CapnP iterators don't provide an iterator category
++    auto const buttons = tool.getPressedButtons();
++    for (auto p = buttons.begin(); p != buttons.end(); ++p)
++        state.pressed_buttons.push_back(*p);
++    return state;
++}
++
++void MirPointerEvent::set_tablet_tool(mir::events::TabletToolState const& state)
++{
++    auto tool = event.getInput().getPointer().initTablet();
++    tool.setType(static_cast<uint32_t>(state.type));
++    tool.setSerial(state.serial);
++    tool.setHardwareId(state.hardware_id);
++    tool.setAxes(state.axes);
++    tool.setInProximity(state.in_proximity);
++    tool.setTipDown(state.tip_down);
++    tool.setPressure(state.pressure);
++    tool.setDistance(state.distance);
++    tool.setTiltX(state.tilt_x);
++    tool.setTiltY(state.tilt_y);
++    tool.setRotation(state.rotation);
++    tool.setSlider(state.slider);
++    auto buttons = tool.initPressedButtons(state.pressed_buttons.size());
++    for (unsigned i = 0; i < state.pressed_buttons.size(); ++i)
++        buttons.set(i, state.pressed_buttons[i]);
++}
+diff --git a/src/common/symbols.map b/src/common/symbols.map
+index ec620c8..d486050 100644
+--- a/src/common/symbols.map
++++ b/src/common/symbols.map
+@@ -362,6 +362,17 @@ MIR_COMMON_1.8UBPORTS1_PRIVATE {
+   };
+ } MIR_COMMON_0.27_PRIVATE;
+ 
++MIR_COMMON_1.8T70PRO1_PRIVATE {
++ global:
++  extern "C++" {
++    # Tablet tools (pens) on pointer events, for libmirserver and the
++    # input platforms
++    MirPointerEvent::has_tablet_tool*;
++    MirPointerEvent::tablet_tool*;
++    MirPointerEvent::set_tablet_tool*;
++  };
++} MIR_COMMON_1.8UBPORTS1_PRIVATE;
++
+ MIR_COMMON_0.26 {
+  global:
+   extern "C++" {
+diff --git a/src/include/common/mir/events/pointer_event.h b/src/include/common/mir/events/pointer_event.h
+index ef7871a..ce446fb 100644
+--- a/src/include/common/mir/events/pointer_event.h
++++ b/src/include/common/mir/events/pointer_event.h
+@@ -20,6 +20,7 @@
+ #define MIR_COMMON_POINTER_EVENT_H_
+ 
+ #include "mir/events/input_event.h"
++#include "mir/events/tablet_tool_state.h"
+ 
+ typedef struct MirBlob MirBlob;
+ 
+@@ -65,6 +66,12 @@ struct MirPointerEvent : MirInputEvent
+ 
+     void set_dnd_handle(std::vector<uint8_t> const& handle);
+     MirBlob* dnd_handle() const;
++
++    /// Whether a tablet tool (a pen) produced the event
++    bool has_tablet_tool() const;
++    /// The tool's state; only if has_tablet_tool()
++    mir::events::TabletToolState tablet_tool() const;
++    void set_tablet_tool(mir::events::TabletToolState const& state);
+ private:
+ };
+ 
+diff --git a/src/platforms/evdev/libinput_device.cpp b/src/platforms/evdev/libinput_device.cpp
+index ed8dd9e..178ae68 100644
+--- a/src/platforms/evdev/libinput_device.cpp
++++ b/src/platforms/evdev/libinput_device.cpp
+@@ -45,10 +45,12 @@
+ #include <chrono>
+ #include <sstream>
+ #include <algorithm>
++#include <cmath>
+ 
+ namespace md = mir::dispatch;
+ namespace mi = mir::input;
+ namespace mie = mi::evdev;
++namespace mev = mir::events;
+ using namespace std::literals::chrono_literals;
+ 
+ namespace
+@@ -174,6 +176,13 @@ void mie::LibInputDevice::process_event(libinput_event* event)
+         case LIBINPUT_EVENT_TOUCH_CANCEL:
+             // Not yet provided by libinput.
+             break;
++        case LIBINPUT_EVENT_TABLET_TOOL_AXIS:
++        case LIBINPUT_EVENT_TABLET_TOOL_PROXIMITY:
++        case LIBINPUT_EVENT_TABLET_TOOL_TIP:
++        case LIBINPUT_EVENT_TABLET_TOOL_BUTTON:
++            if (is_output_active())
++                sink->handle_input(convert_tablet_tool_event(event));
++            break;
+         case LIBINPUT_EVENT_TOUCH_FRAME:
+             if (is_output_active())
+             {
+@@ -356,6 +365,161 @@ mir::EventUPtr mie::LibInputDevice::convert_touch_frame(libinput_event_touch* to
+     return builder->touch_event(time, contacts);
+ }
+ 
++namespace
++{
++auto tool_type(libinput_tablet_tool* tool) -> mev::TabletToolState::Type
++{
++    using Type = mev::TabletToolState::Type;
++    switch (libinput_tablet_tool_get_type(tool))
++    {
++    case LIBINPUT_TABLET_TOOL_TYPE_ERASER: return Type::eraser;
++    case LIBINPUT_TABLET_TOOL_TYPE_BRUSH: return Type::brush;
++    case LIBINPUT_TABLET_TOOL_TYPE_PENCIL: return Type::pencil;
++    case LIBINPUT_TABLET_TOOL_TYPE_AIRBRUSH: return Type::airbrush;
++    case LIBINPUT_TABLET_TOOL_TYPE_MOUSE: return Type::mouse;
++    case LIBINPUT_TABLET_TOOL_TYPE_LENS: return Type::lens;
++    case LIBINPUT_TABLET_TOOL_TYPE_PEN:
++    default: return Type::pen;
++    }
++}
++
++auto tool_axes(libinput_tablet_tool* tool) -> uint32_t
++{
++    using State = mev::TabletToolState;
++    uint32_t axes = 0;
++    if (libinput_tablet_tool_has_pressure(tool)) axes |= State::axis_pressure;
++    if (libinput_tablet_tool_has_distance(tool)) axes |= State::axis_distance;
++    if (libinput_tablet_tool_has_tilt(tool)) axes |= State::axis_tilt;
++    if (libinput_tablet_tool_has_rotation(tool)) axes |= State::axis_rotation;
++    if (libinput_tablet_tool_has_slider(tool)) axes |= State::axis_slider;
++    if (libinput_tablet_tool_has_wheel(tool)) axes |= State::axis_wheel;
++    return axes;
++}
++
++/// Turns a direction on the tablet (the tilt) the way positions are turned on
++/// their way to the scene: by the device's calibration (a display tablet
++/// mounted rotated, as LIBINPUT_CALIBRATION_MATRIX says) and then by the
++/// output's transformation. Only the rotation counts, not the scale.
++void turn_like_positions(libinput_device* device, mi::OutputInfo const& output, float& x, float& y)
++{
++    float const length = std::hypot(x, y);
++    if (length == 0)
++        return;
++
++    float cal[6] = {1, 0, 0, 0, 1, 0};
++    if (libinput_device_config_calibration_has_matrix(device))
++        libinput_device_config_calibration_get_matrix(device, cal);
++    float const cx = cal[0] * x + cal[1] * y;
++    float const cy = cal[3] * x + cal[4] * y;
++
++    auto const& m = output.output_to_scene;
++    float const ox = m[0] * cx + m[1] * cy;
++    float const oy = m[3] * cx + m[4] * cy;
++
++    float const turned = std::hypot(ox, oy);
++    if (turned == 0)
++        return;
++    x = ox * length / turned;
++    y = oy * length / turned;
++}
++}
++
++mir::EventUPtr mie::LibInputDevice::convert_tablet_tool_event(libinput_event* event)
++{
++    auto const type = libinput_event_get_type(event);
++    auto const tool_event = libinput_event_get_tablet_tool_event(event);
++    auto const tool = libinput_event_tablet_tool_get_tool(tool_event);
++    std::chrono::nanoseconds const time = std::chrono::microseconds(libinput_event_tablet_tool_get_time_usec(tool_event));
++    report->received_event_from_kernel(time.count(), EV_ABS, 0, 0);
++
++    auto& state = tablet_tool.state;
++    state.type = tool_type(tool);
++    state.serial = libinput_tablet_tool_get_serial(tool);
++    state.hardware_id = libinput_tablet_tool_get_tool_id(tool);
++    state.axes = tool_axes(tool);
++
++    switch (type)
++    {
++    case LIBINPUT_EVENT_TABLET_TOOL_PROXIMITY:
++        state.in_proximity =
++            libinput_event_tablet_tool_get_proximity_state(tool_event) == LIBINPUT_TABLET_TOOL_PROXIMITY_STATE_IN;
++        if (!state.in_proximity)
++        {
++            state.tip_down = false;
++            state.pressed_buttons.clear();
++        }
++        break;
++    case LIBINPUT_EVENT_TABLET_TOOL_TIP:
++        state.in_proximity = true;
++        state.tip_down = libinput_event_tablet_tool_get_tip_state(tool_event) == LIBINPUT_TABLET_TOOL_TIP_DOWN;
++        break;
++    case LIBINPUT_EVENT_TABLET_TOOL_BUTTON:
++    {
++        state.in_proximity = true;
++        uint32_t const button = libinput_event_tablet_tool_get_button(tool_event);
++        auto& pressed = state.pressed_buttons;
++        pressed.erase(std::remove(pressed.begin(), pressed.end(), button), pressed.end());
++        if (libinput_event_tablet_tool_get_button_state(tool_event) == LIBINPUT_BUTTON_STATE_PRESSED)
++            pressed.push_back(button);
++        break;
++    }
++    default:
++        state.in_proximity = true;
++        break;
++    }
++
++    // Every tablet tool event carries all the axes
++    auto const info = get_output_info();
++    uint32_t const width = info.output_size.width.as_int();
++    uint32_t const height = info.output_size.height.as_int();
++    float x = libinput_event_tablet_tool_get_x_transformed(tool_event, width);
++    float y = libinput_event_tablet_tool_get_y_transformed(tool_event, height);
++    info.transform_to_scene(x, y);
++
++    state.pressure = (state.axes & mev::TabletToolState::axis_pressure) ?
++        libinput_event_tablet_tool_get_pressure(tool_event) : (state.tip_down ? 1.0f : 0.0f);
++    state.distance = (state.axes & mev::TabletToolState::axis_distance) ?
++        libinput_event_tablet_tool_get_distance(tool_event) : 0.0f;
++    if (state.axes & mev::TabletToolState::axis_tilt)
++    {
++        state.tilt_x = libinput_event_tablet_tool_get_tilt_x(tool_event);
++        state.tilt_y = libinput_event_tablet_tool_get_tilt_y(tool_event);
++        turn_like_positions(libinput_event_get_device(event), info, state.tilt_x, state.tilt_y);
++    }
++    if (state.axes & mev::TabletToolState::axis_rotation)
++        state.rotation = libinput_event_tablet_tool_get_rotation(tool_event);
++    if (state.axes & mev::TabletToolState::axis_slider)
++        state.slider = libinput_event_tablet_tool_get_slider_position(tool_event);
++
++    // For the routing of pointer events (the surface under the tool, kept
++    // while a button is down): the tip is the primary button, the side buttons
++    // the secondary and tertiary ones.
++    MirPointerButtons buttons = 0;
++    if (state.tip_down)
++        buttons |= mir_pointer_button_primary;
++    for (auto const button : state.pressed_buttons)
++    {
++        if (button == BTN_STYLUS)
++            buttons |= mir_pointer_button_secondary;
++        else if (button == BTN_STYLUS2)
++            buttons |= mir_pointer_button_tertiary;
++        else
++            buttons |= mir_pointer_button_back;
++    }
++
++    auto const action =
++        (buttons & ~tablet_tool.buttons) ? mir_pointer_action_button_down :
++        (tablet_tool.buttons & ~buttons) ? mir_pointer_action_button_up :
++        mir_pointer_action_motion;
++    auto const dx = x - tablet_tool.x;
++    auto const dy = y - tablet_tool.y;
++    tablet_tool.buttons = buttons;
++    tablet_tool.x = x;
++    tablet_tool.y = y;
++
++    return builder->tablet_tool_event(time, action, buttons, x, y, dx, dy, state);
++}
++
+ void mie::LibInputDevice::handle_touch_down(libinput_event_touch* touch)
+ {
+     MirTouchId const id = libinput_event_touch_get_slot(touch);
+@@ -440,8 +604,18 @@ void mie::LibInputDevice::update_device_info()
+         }
+     }
+ 
+-    if (contains(caps, mi::DeviceCapability::touchscreen) &&
+-        !contains(info.capabilities, mi::DeviceCapability::touchscreen))
++    // A display tablet (a pen on the screen) maps to the output as the
++    // touchscreen does
++    bool display_tablet = false;
++    for (auto const& dev : devices)
++    {
++        if (libinput_device_has_capability(dev.get(), LIBINPUT_DEVICE_CAP_TABLET_TOOL) &&
++            libinput_device_config_calibration_has_matrix(dev.get()))
++            display_tablet = true;
++    }
++
++    if ((contains(caps, mi::DeviceCapability::touchscreen) || display_tablet) &&
++        !touchscreen.is_set())
+     {
+         touchscreen = mi::TouchscreenSettings{};
+ 
+diff --git a/src/platforms/evdev/libinput_device.h b/src/platforms/evdev/libinput_device.h
+index f67075f..fe5099e 100644
+--- a/src/platforms/evdev/libinput_device.h
++++ b/src/platforms/evdev/libinput_device.h
+@@ -27,6 +27,7 @@
+ #include "mir/input/input_device_info.h"
+ #include "mir/input/touchscreen_settings.h"
+ #include "mir/geometry/point.h"
++#include "mir/events/tablet_tool_state.h"
+ 
+ #include <vector>
+ #include <map>
+@@ -35,6 +36,7 @@ struct libinput_event;
+ struct libinput_event_keyboard;
+ struct libinput_event_touch;
+ struct libinput_event_pointer;
++struct libinput_event_tablet_tool;
+ struct libinput_device_group;
+ 
+ namespace mir
+@@ -74,6 +76,7 @@ private:
+     EventUPtr convert_absolute_motion_event(libinput_event_pointer* pointer);
+     EventUPtr convert_axis_event(libinput_event_pointer* pointer);
+     EventUPtr convert_touch_frame(libinput_event_touch* touch);
++    EventUPtr convert_tablet_tool_event(libinput_event* event);
+     void handle_touch_down(libinput_event_touch* touch);
+     void handle_touch_up(libinput_event_touch* touch);
+     void handle_touch_motion(libinput_event_touch* touch);
+@@ -105,6 +108,15 @@ private:
+     };
+     std::map<MirTouchId,ContactData> last_seen_properties;
+ 
++    /// The tablet tool in proximity (a device tracks one at a time)
++    struct TabletToolData
++    {
++        mir::events::TabletToolState state;
++        MirPointerButtons buttons{0};
++        float x{0}, y{0};
++    };
++    TabletToolData tablet_tool;
++
+     void update_contact_data(ContactData &data, MirTouchAction action, libinput_event_touch* touch);
+ };
+ }
+diff --git a/src/server/input/default_event_builder.cpp b/src/server/input/default_event_builder.cpp
+index 4558418..02dbd13 100644
+--- a/src/server/input/default_event_builder.cpp
++++ b/src/server/input/default_event_builder.cpp
+@@ -20,6 +20,8 @@
+ #include "default_event_builder.h"
+ #include "mir/input/seat.h"
+ #include "mir/events/event_builders.h"
++#include "mir/events/event.h"
++#include "mir/events/pointer_event.h"
+ #include "mir/cookie/authority.h"
+ 
+ #include <algorithm>
+@@ -99,3 +101,17 @@ mir::EventUPtr mi::DefaultEventBuilder::touch_event(Timestamp timestamp, std::ve
+     }
+     return me::make_event(device_id, timestamp, vec_cookie, mir_input_event_modifier_none, contacts);
+ }
++
++mir::EventUPtr mi::DefaultEventBuilder::tablet_tool_event(Timestamp timestamp,
++                                                          MirPointerAction action,
++                                                          MirPointerButtons buttons_pressed,
++                                                          float x,
++                                                          float y,
++                                                          float relative_x_value,
++                                                          float relative_y_value,
++                                                          mir::events::TabletToolState const& state)
++{
++    auto event = pointer_event(timestamp, action, buttons_pressed, x, y, 0.0f, 0.0f, relative_x_value, relative_y_value);
++    event->to_input()->to_pointer()->set_tablet_tool(state);
++    return event;
++}
+diff --git a/src/server/input/default_event_builder.h b/src/server/input/default_event_builder.h
+index c129aa2..f39b841 100644
+--- a/src/server/input/default_event_builder.h
++++ b/src/server/input/default_event_builder.h
+@@ -54,6 +54,10 @@ public:
+                             float x, float y, float hscroll_value, float vscroll_value, float relative_x_value,
+                             float relative_y_value) override;
+ 
++    EventUPtr tablet_tool_event(Timestamp timestamp, MirPointerAction action, MirPointerButtons buttons_pressed,
++                                float x, float y, float relative_x_value, float relative_y_value,
++                                events::TabletToolState const& state) override;
++
+ 
+ private:
+     MirInputDeviceId const device_id;
+diff --git a/src/server/input/seat_input_device_tracker.cpp b/src/server/input/seat_input_device_tracker.cpp
+index 6edf35a..0169af1 100644
+--- a/src/server/input/seat_input_device_tracker.cpp
++++ b/src/server/input/seat_input_device_tracker.cpp
+@@ -25,6 +25,8 @@
+ #include "mir/input/seat_observer.h"
+ #include "mir/geometry/displacement.h"
+ #include "mir/events/event_builders.h"
++#include "mir/events/event.h"
++#include "mir/events/pointer_event.h"
+ #include "mir/time/clock.h"
+ 
+ #include "input_modifier_utils.h"
+@@ -253,8 +255,17 @@ void mi::SeatInputDeviceTracker::confine_pointer()
+ 
+ void mi::SeatInputDeviceTracker::update_cursor(MirPointerEvent const* event)
+ {
+-    cursor_x += mir_pointer_event_axis_value(event, mir_pointer_axis_relative_x);
+-    cursor_y += mir_pointer_event_axis_value(event, mir_pointer_axis_relative_y);
++    if (event->has_tablet_tool())
++    {
++        // A tablet tool knows where it is
++        cursor_x = mir_pointer_event_axis_value(event, mir_pointer_axis_x);
++        cursor_y = mir_pointer_event_axis_value(event, mir_pointer_axis_y);
++    }
++    else
++    {
++        cursor_x += mir_pointer_event_axis_value(event, mir_pointer_axis_relative_x);
++        cursor_y += mir_pointer_event_axis_value(event, mir_pointer_axis_relative_y);
++    }
+ 
+     confine_pointer();
+ 
+diff --git a/src/server/input/surface_input_dispatcher.cpp b/src/server/input/surface_input_dispatcher.cpp
+index ff5078d..3285e88 100644
+--- a/src/server/input/surface_input_dispatcher.cpp
++++ b/src/server/input/surface_input_dispatcher.cpp
+@@ -24,6 +24,8 @@
+ #include "mir/scene/surface.h"
+ #include "mir/scene/null_surface_observer.h"
+ #include "mir/events/event_builders.h"
++#include "mir/events/event.h"
++#include "mir/events/pointer_event.h"
+ #include "mir_toolkit/mir_cookie.h"
+ 
+ #include <string.h>
+@@ -471,6 +473,8 @@ void mi::SurfaceInputDispatcher::send_enter_exit_event(std::shared_ptr<mi::Surfa
+ 
+     if (!drag_and_drop_handle.empty())
+         mev::set_drag_and_drop_handle(*event, drag_and_drop_handle);
++    if (pev->has_tablet_tool())
++        event->to_input()->to_pointer()->set_tablet_tool(pev->tablet_tool());
+     surface->consume(event.get());
+ }
+ 

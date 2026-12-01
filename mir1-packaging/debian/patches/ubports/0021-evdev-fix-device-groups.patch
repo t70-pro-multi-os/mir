@@ -1,0 +1,94 @@
+From 188de41c1c1ca4e4e65c51459691d994b170602c Mon Sep 17 00:00:00 2001
+From: Alan Griffiths <alan@octopull.co.uk>
+Date: Wed, 5 Aug 2020 15:18:39 +0100
+Subject: [PATCH] Fix #1660
+
+---
+ src/platforms/evdev/platform.cpp                  | 15 ++++++---------
+ src/platforms/evdev/platform.h                    |  2 +-
+ .../input/evdev/test_evdev_input_platform.cpp     |  4 ++--
+ 3 files changed, 9 insertions(+), 12 deletions(-)
+
+diff --git a/src/platforms/evdev/platform.cpp b/src/platforms/evdev/platform.cpp
+index 0ed2086a845..9a47980058c 100644
+--- a/src/platforms/evdev/platform.cpp
++++ b/src/platforms/evdev/platform.cpp
+@@ -395,8 +395,7 @@ void mie::Platform::process_input_events()
+         }
+         else
+         {
+-            auto dev = find_device(
+-                libinput_device_get_device_group(device));
++            auto dev = find_device(device);
+             if (dev != end(devices))
+                 (*dev)->process_event(ev.get());
+         }
+@@ -417,7 +416,7 @@ void mie::Platform::device_added(libinput_device* dev)
+ 
+     log_info("Added %s", describe(dev).c_str());
+ 
+-    auto device_it = find_device(libinput_device_get_device_group(device_ptr.get()));
++    auto device_it = find_device(device_ptr.get());
+     if (end(devices) != device_it)
+     {
+         (*device_it)->add_device_of_group(move(device_ptr));
+@@ -441,7 +440,7 @@ void mie::Platform::device_added(libinput_device* dev)
+ 
+ void mie::Platform::device_removed(libinput_device* dev)
+ {
+-    auto known_device_pos = find_device(libinput_device_get_device_group(dev));
++    auto known_device_pos = find_device(dev);
+ 
+     if (known_device_pos == end(devices))
+         return;
+@@ -452,16 +451,14 @@ void mie::Platform::device_removed(libinput_device* dev)
+     log_info("Removed %s", describe(dev).c_str());
+ }
+ 
+-auto mie::Platform::find_device(libinput_device_group const* devgroup) -> decltype(devices)::iterator
++auto mie::Platform::find_device(libinput_device* dev) -> decltype(devices)::iterator
+ {
+-    if (devgroup == nullptr)
+-        return end(devices);
+     return std::find_if(
+         begin(devices),
+         end(devices),
+-        [devgroup](auto const& item)
++        [dev](auto const& item)
+         {
+-            return devgroup == item->group();
++            return dev == item->device();
+         });
+ }
+ 
+diff --git a/src/platforms/evdev/platform.h b/src/platforms/evdev/platform.h
+index af9443442df..0784acde48a 100644
+--- a/src/platforms/evdev/platform.h
++++ b/src/platforms/evdev/platform.h
+@@ -90,7 +90,7 @@ class Platform : public input::Platform
+     std::unordered_map<dev_t, std::unique_ptr<mir::Device>> device_watchers;
+ 
+     std::vector<std::shared_ptr<LibInputDevice>> devices;
+-    auto find_device(libinput_device_group const* group) -> decltype(devices)::iterator;
++    auto find_device(libinput_device* dev) -> decltype(devices)::iterator;
+ };
+ }
+ }
+diff --git a/tests/unit-tests/input/evdev/test_evdev_input_platform.cpp b/tests/unit-tests/input/evdev/test_evdev_input_platform.cpp
+index 8b8dfd46154..6642c57e9c5 100644
+--- a/tests/unit-tests/input/evdev/test_evdev_input_platform.cpp
++++ b/tests/unit-tests/input/evdev/test_evdev_input_platform.cpp
+@@ -251,11 +251,11 @@ TEST_F(EvdevInputPlatform, register_ungrouped_devices)
+     run_dispatchable(*platform);
+ }
+ 
+-TEST_F(EvdevInputPlatform, ignore_devices_from_same_group)
++TEST_F(EvdevInputPlatform, devices_from_same_group)
+ {
+     auto platform = create_input_platform();
+ 
+-    EXPECT_CALL(mock_registry, add_device(_)).Times(1);
++    EXPECT_CALL(mock_registry, add_device(_)).Times(2);
+ 
+     ON_CALL(li_mock, libinput_path_add_device(fake_context, _))
+         .WillByDefault(

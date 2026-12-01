@@ -1,0 +1,3 @@
+#! /usr/bin/dh-exec
+
+usr/lib/${DEB_HOST_MULTIARCH}/libmir1client.so.9 usr/lib/${DEB_HOST_MULTIARCH}/libmirclient.so.9
