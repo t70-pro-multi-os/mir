@@ -1,0 +1,74 @@
+mir-android2-platform (1.8.0~20261015095305.1~72f96d2+ubports26.04.1+t70pro3) unstable; urgency=medium
+
+  * With device composition on: protected Wayland buffers (the client
+    declared GRALLOC_USAGE_PROTECTED, a secure video decoder's output) get
+    no EGL image; GL composition draws them black, so their content reaches
+    the screen only on an overlay plane.
+  * With device composition on: client-allocated android_wlegl buffers too
+    (a nested compositor passing on its clients' buffers), when libhybris
+    has eglHybrisAcquireImportedNativeBufferWL (libhybris packaging 0026);
+    else the server-allocated ones as before.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 21:37:14 +0900
+
+mir-android2-platform (1.8.0~20261015095305.1~72f96d2+ubports26.04.1+t70pro2) unstable; urgency=medium
+
+  * HWC2 device composition is off by default. It is turned on by the file
+    /var/lib/lomiri-system-compositor/hwc2-device-composition (there = on),
+    so it can be tried and taken back without touching the read-only
+    system; the deviceinfo property MirAndroidPlatformHwc2DeviceComposition
+    overrides the file, and MIR_ANDROID_HWC2_DEVICE_COMPOSITION overrides
+    both. The chosen mode and what chose it go to the log at start.
+  * Off, the HWC2 wrapper runs the composition code of before unchanged
+    (one full-screen client layer, the same validate and present calls),
+    does not look into libhwc2_compat_layer, and Wayland clients' buffers
+    are imported as before.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 21:22:15 +0900
+
+mir-android2-platform (1.8.0~20261015095305.1~72f96d2+ubports26.04.1+t70pro1) unstable; urgency=medium
+
+  * HWC2: hand layers to the device (overlay planes) instead of composing
+    every frame into the client target with GL. Each renderable gets an HWC2
+    layer with its buffer, position, crop, blending and z-order; the layers
+    the device takes after validateDisplay (and getChangedCompositionTypes)
+    are scanned out, only the rest are rendered into the client target.
+    Acquire fences go to the device before presentDisplay; each layer's
+    release fence (or the present fence) guards the buffer it showed until
+    then. Any device error composes that frame with GL as before, and three
+    in a row turn device composition off; a device refusing every frame is
+    left alone for 60 frames. MIR_ANDROID_HWC2_DEVICE_COMPOSITION=0 (or the
+    deviceinfo property MirAndroidPlatformHwc2DeviceComposition: false)
+    keeps the one full-screen client layer of before.
+  * Wayland clients' buffers: when libhybris gives the Android buffer behind
+    an android_wlegl buffer (EGL_HYBRIS_WL_acquire_native_buffer), expose it
+    so HWC2 can scan it out; send the client's frame callbacks when the
+    display shows it, and release the wl_buffer only once the display's
+    release fence has signalled.
+  * The z-order and the changed composition types come from
+    libhwc2_compat_layer when it has hwc2_compat_layer_set_z_order and
+    hwc2_compat_display_get_changed_composition_types; without them only a
+    single renderable goes to the device, and a frame whose validation
+    changes anything is composed by the client as a whole.
+  * The client target's acquire fence is the framebuffer target's own, not
+    the second list entry's (wrong with more than one renderable).
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 21:14:27 +0900
+
+mir-android2-platform (1.8.0) UNRELEASED; urgency=medium
+
+  * Rename the package to mir-android2-platform
+
+ -- Ratchanan Srirattanamet <ratchanan@ubports.com>  Tue, 28 Dec 2021 15:38:13 +0000
+
+mir-android-platform (0.31.2) xenial; urgency=medium
+
+  [Andreas Pokorny]
+  * Adjust to MirRenderSurface changes in upstream mir 
+
+ -- Marius Gripsgard <marius@ubports.com>  Tue, 28 Aug 2018 10:50:23 +0200
+
+mir-android-platform (0.28) UNRELEASED; urgency=medium
+
+  * Test
+  

@@ -1,0 +1,555 @@
+/*
+ * Copyright © 2017 The UBports project.
+ * Copyright © 2012 Canonical Ltd.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License version 3,
+ * as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Authored by:
+ *   Kevin DuBois <kevin.dubois@canonical.com>
+ *   Marius Gripsgard <marius@ubports.com>
+ */
+
+#include <mir/version.h>
+#include "mir/graphics/platform.h"
+#include "mir/graphics/egl_extensions.h"
+#include "mir/graphics/egl_error.h"
+#include "mir/graphics/buffer_properties.h"
+#include "mir/graphics/buffer_ipc_message.h"
+#include "mir/graphics/native_buffer.h"
+#include "mir/raii.h"
+#include "mir/graphics/display.h"
+#include "mir/renderer/gl/context_source.h"
+#include "mir/renderer/gl/context.h"
+#include "mir/graphics/program_factory.h"
+#include "mir/graphics/program.h"
+#include "mir/executor.h"
+#include "cmdstream_sync_factory.h"
+#include "sync_fence.h"
+#include "android_native_buffer.h"
+#include "graphic_buffer_allocator.h"
+#include "hwc2_display_composition.h"
+#include "wayland_native_buffer.h"
+#include "gralloc_module.h"
+#include <cstring>
+#include <string>
+#include "buffer.h"
+#include "device_quirks.h"
+#include "egl_sync_fence.h"
+#include "android_format_conversion-inl.h"
+
+#include <boost/throw_exception.hpp>
+#include <boost/exception/errinfo_errno.hpp>
+
+#include <wayland-server.h>
+
+#include <stdexcept>
+
+#define MIR_LOG_COMPONENT "android-buffer-allocator"
+#include <mir/log.h>
+
+namespace mg  = mir::graphics;
+namespace mga = mir::graphics::android;
+namespace geom = mir::geometry;
+
+
+std::unique_ptr<mir::renderer::gl::Context> context_for_output(mg::Display const& output)
+{
+    try
+    {
+        auto& context_source = dynamic_cast<mir::renderer::gl::ContextSource const&>(output);
+
+        /*
+         * We care about no part of this context's config; we will do no rendering with it.
+         * All we care is that we can allocate texture IDs and bind a texture, which is
+         * config independent.
+         *
+         * That's not *entirely* true; we also need it to be on the same device as we want
+         * to do the rendering on, and that GL must support all the extensions we care about,
+         * but since we don't yet support heterogeneous hybrid and implementing that will require
+         * broader interface changes it's a safe enough requirement for now.
+         */
+        return context_source.create_gl_context();
+    }
+    catch (std::bad_cast const& err)
+    {
+        std::throw_with_nested(
+            boost::enable_error_info(
+                std::runtime_error{"Output platform cannot provide a GL context"})
+                << boost::throw_function(__PRETTY_FUNCTION__)
+                << boost::throw_line(__LINE__)
+                << boost::throw_file(__FILE__));
+    }
+}
+
+mga::GraphicBufferAllocator::GraphicBufferAllocator(
+    std::shared_ptr<HybrisGralloc> const& hybris_gralloc,
+    std::shared_ptr<CommandStreamSyncFactory> const& cmdstream_sync_factory,
+    std::shared_ptr<DeviceQuirks> const& quirks)
+    : hybris_gralloc(hybris_gralloc),
+    alloc_device(std::make_shared<mga::GrallocModule>(hybris_gralloc, cmdstream_sync_factory, quirks)),
+    egl_extensions(std::make_shared<mg::EGLExtensions>()),
+    cmdstream_sync_factory(cmdstream_sync_factory),
+    quirks(quirks)
+{
+}
+
+void mga::GraphicBufferAllocator::set_ctx(mg::Display const& output) {
+  ctx = context_for_output(output);
+}
+
+std::shared_ptr<mg::Buffer> mga::GraphicBufferAllocator::alloc_buffer(
+    mg::BufferProperties const& properties)
+{
+    return std::make_shared<Buffer>(
+        hybris_gralloc,
+        alloc_device->alloc_buffer(
+            properties.size,
+            mga::to_android_format(properties.format),
+            mga::convert_to_android_usage(properties.usage) | GRALLOC_USAGE_HW_VIDEO_ENCODER),
+        egl_extensions);
+}
+
+std::shared_ptr<mg::Buffer> mga::GraphicBufferAllocator::alloc_framebuffer(
+    geometry::Size size, MirPixelFormat pf)
+{
+    return std::make_shared<Buffer>(
+        hybris_gralloc,
+        alloc_device->alloc_buffer(
+            size,
+            mga::to_android_format(pf),
+            quirks->fb_gralloc_bits()),
+        egl_extensions);
+}
+
+std::vector<MirPixelFormat> mga::GraphicBufferAllocator::supported_pixel_formats()
+{
+    static std::vector<MirPixelFormat> const pixel_formats{
+        mir_pixel_format_abgr_8888,
+        mir_pixel_format_xbgr_8888,
+        mir_pixel_format_rgb_888,
+        mir_pixel_format_rgb_565
+    };
+
+    return pixel_formats;
+}
+
+std::shared_ptr<mg::Buffer> mga::GraphicBufferAllocator::alloc_software_buffer(
+    geometry::Size size, MirPixelFormat format)
+{
+    return std::make_shared<Buffer>(
+        hybris_gralloc,
+        alloc_device->alloc_buffer(
+            size,
+            mga::to_android_format(format),
+            mga::convert_to_android_usage(mg::BufferUsage::software)),
+        egl_extensions);
+}
+
+std::shared_ptr<mg::Buffer> mga::GraphicBufferAllocator::alloc_buffer(
+    geometry::Size size, uint32_t native_format, uint32_t native_flags)
+{
+    return std::make_shared<Buffer>(
+        hybris_gralloc,
+        alloc_device->alloc_buffer(size, native_format, native_flags),
+        egl_extensions);
+}
+
+namespace
+{
+GLuint get_tex_id()
+{
+    GLuint tex;
+    glGenTextures(1, &tex);
+    return tex;
+}
+
+geom::Size get_wl_buffer_size(wl_resource* buffer, mg::EGLExtensions::WaylandExtensions const& ext)
+{
+    EGLint width, height;
+
+    auto dpy = eglGetCurrentDisplay();
+    if (ext.eglQueryWaylandBufferWL(dpy, buffer, EGL_WIDTH, &width) == EGL_FALSE)
+    {
+        BOOST_THROW_EXCEPTION(mg::egl_error("Failed to query WaylandAllocator buffer width"));
+    }
+    if (ext.eglQueryWaylandBufferWL(dpy, buffer, EGL_HEIGHT, &height) == EGL_FALSE)
+    {
+        BOOST_THROW_EXCEPTION(mg::egl_error("Failed to query WaylandAllocator buffer height"));
+    }
+
+    return geom::Size{width, height};
+}
+
+mg::gl::Texture::Layout get_texture_layout(
+    wl_resource* resource,
+    mg::EGLExtensions::WaylandExtensions const& ext)
+{
+    EGLint inverted;
+    auto dpy = eglGetCurrentDisplay();
+
+    if (ext.eglQueryWaylandBufferWL(dpy, resource, EGL_WAYLAND_Y_INVERTED_WL, &inverted) == EGL_FALSE)
+    {
+        // EGL_WAYLAND_Y_INVERTED_WL is unsupported; the default is that the texture is in standard
+        // GL texture layout
+        return mg::gl::Texture::Layout::GL;
+    }
+    if (inverted)
+    {
+        // It has the standard y-decreases-with-row layout of GL textures
+        return mg::gl::Texture::Layout::GL;
+    }
+    else
+    {
+        // It has y-increases-with-row layout.
+        return mg::gl::Texture::Layout::TopRowFirst;
+    }
+}
+
+EGLint get_wl_egl_format(wl_resource* resource, mg::EGLExtensions::WaylandExtensions const& ext)
+{
+    EGLint format;
+    auto dpy = eglGetCurrentDisplay();
+
+    if (ext.eglQueryWaylandBufferWL(dpy, resource, EGL_TEXTURE_FORMAT, &format) == EGL_FALSE)
+    {
+        BOOST_THROW_EXCEPTION(mg::egl_error("Failed to query Wayland buffer format"));
+    }
+    return format;
+}
+
+}
+
+/*
+ * libhybris' EGL_HYBRIS_WL_acquire_native_buffer: the Android buffer of a
+ * Wayland client's android_wlegl buffer (one libhybris allocated in this
+ * process), for scanning it out with HWC2.
+ */
+struct mga::HybrisWaylandBuffers
+{
+    typedef EGLBoolean (*Acquire)(EGLDisplay, wl_resource*, EGLClientBuffer*);
+    typedef EGLBoolean (*Release)(EGLClientBuffer);
+
+    Acquire const acquire;
+    Release const release;
+    /* releases wl_buffers to their clients once the display let go of them */
+    std::shared_ptr<mga::FenceWaiter> const fence_waiter;
+};
+
+namespace
+{
+class WaylandTexBuffer :
+    public mg::BufferBasic,
+    public mg::NativeBufferBase,
+    public mg::gl::Texture
+{
+public:
+    // Note: Must be called with a current EGL context
+    WaylandTexBuffer(
+        std::shared_ptr<mir::renderer::gl::Context> ctx,
+        wl_resource* buffer,
+        mg::EGLExtensions const& extensions,
+        std::function<void()>&& on_consumed,
+        std::function<void()>&& on_release,
+        std::shared_ptr<mir::Executor> wayland_executor,
+        std::shared_ptr<mga::HybrisWaylandBuffers> const& hybris)
+        : ctx{std::move(ctx)},
+          tex{get_tex_id()},
+          on_consumed{std::move(on_consumed)},
+          on_release{std::move(on_release)},
+          size_{get_wl_buffer_size(buffer, *extensions.wayland)},
+          layout_{get_texture_layout(buffer, *extensions.wayland)},
+          egl_format{get_wl_egl_format(buffer, *extensions.wayland)},
+          wayland_executor{std::move(wayland_executor)}
+    {
+        eglBindAPI(MIR_SERVER_EGL_OPENGL_API);
+
+        EGLClientBuffer client_buffer{nullptr};
+        if (hybris &&
+            hybris->acquire(eglGetCurrentDisplay(), buffer, &client_buffer) == EGL_TRUE &&
+            client_buffer)
+        {
+            auto const release = hybris->release;
+            native = std::make_shared<mga::WaylandNativeBuffer>(
+                static_cast<ANativeWindowBuffer*>(client_buffer),
+                [release](ANativeWindowBuffer* anwb) { release(static_cast<EGLClientBuffer>(anwb)); },
+                std::move(this->on_consumed));
+            this->on_consumed = [](){};
+            fence_waiter = hybris->fence_waiter;
+        }
+
+        if (native && mga::is_protected(*native))
+        {
+            /* Protected content (a secure video decoder's output) reaches the
+             * screen only through an overlay plane: the GPU may not read it,
+             * so composing it with GL draws black instead. */
+            static GLubyte const black[4]{0, 0, 0, 255};
+            glBindTexture(GL_TEXTURE_2D, tex);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, black);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            return;
+        }
+
+        const EGLint image_attrs[] =
+            {
+                EGL_WAYLAND_PLANE_WL, 0,
+                EGL_NONE
+            };
+
+        auto egl_image = extensions.eglCreateImageKHR(
+            eglGetCurrentDisplay(),
+            EGL_NO_CONTEXT,
+            EGL_WAYLAND_BUFFER_WL,
+            buffer,
+            image_attrs);
+
+        if (egl_image == EGL_NO_IMAGE_KHR)
+            BOOST_THROW_EXCEPTION(mg::egl_error("Failed to create EGLImage"));
+
+        glBindTexture(GL_TEXTURE_2D, tex);
+        extensions.glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, egl_image);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+        // tex is now an EGLImage sibling, so we can free the EGLImage without
+        // freeing the backing data.
+        extensions.eglDestroyImageKHR(eglGetCurrentDisplay(), egl_image);
+    }
+
+    ~WaylandTexBuffer()
+    {
+        wayland_executor->spawn(
+            [context = ctx, tex = tex]()
+            {
+                context->make_current();
+
+                glDeleteTextures(1, &tex);
+
+                context->release_current();
+            });
+
+        if (native)
+        {
+            auto release_fence = native->take_release_fence();
+            if (release_fence >= 0 && fence_waiter)
+            {
+                /* The display scans it out until the fence signals: the
+                 * client must not draw into it before. */
+                fence_waiter->after(
+                    std::move(release_fence),
+                    [on_release = on_release, native = native]() { on_release(); });
+                return;
+            }
+        }
+        on_release();
+    }
+
+    /* The Android buffer for HWC2 when libhybris gave it, else none. */
+    std::shared_ptr<mir::graphics::NativeBuffer> native_buffer_handle() const override
+    {
+        return native;
+    }
+
+    mir::geometry::Size size() const override
+    {
+        return size_;
+    }
+
+    MirPixelFormat pixel_format() const override
+    {
+        /* TODO: These are lies, but the only piece of information external code uses
+         * out of the MirPixelFormat is whether or not the buffer has an alpha channel.
+         */
+        switch(egl_format)
+        {
+            case EGL_TEXTURE_RGB:
+                return mir_pixel_format_xrgb_8888;
+            case EGL_TEXTURE_RGBA:
+                return mir_pixel_format_argb_8888;
+            case EGL_TEXTURE_EXTERNAL_WL:
+                // Unspecified whether it has an alpha channel; say it does.
+                return mir_pixel_format_argb_8888;
+            case EGL_TEXTURE_Y_U_V_WL:
+            case EGL_TEXTURE_Y_UV_WL:
+                // These are just absolutely not RGB at all!
+                // But they're defined to not have an alpha channel, so xrgb it is!
+                return mir_pixel_format_xrgb_8888;
+            case EGL_TEXTURE_Y_XUXV_WL:
+                // This is a planar format, but *does* have alpha.
+                return mir_pixel_format_argb_8888;
+            default:
+                // We've covered all possibilities above
+                BOOST_THROW_EXCEPTION((std::logic_error{"Unexpected texture format!"}));
+        }
+    }
+
+    NativeBufferBase* native_buffer_base() override
+    {
+        return this;
+    }
+
+    mir::graphics::gl::Program const& shader(mir::graphics::gl::ProgramFactory& cache) const override
+    {
+        char const* extension_fragment = "";
+        char const* fragment_fragment =
+            "uniform sampler2D tex;\n"
+            "vec4 sample_to_rgba(in vec2 texcoord)\n"
+            "{\n"
+            "    return texture2D(tex, texcoord);\n"
+            "}\n";
+
+        /*
+         * Note that the following change happens in Mir 1.8.0. However, it identifies
+         * itself incorrectly as 1.7.2. Luckily 1.7.2 doesn't exist, so it should be
+         * safe to check for this.
+         */
+#   if MIR_SERVER_VERSION >= MIR_VERSION_NUMBER(1, 7, 2)
+        static int shader_id = 0;
+        return cache.compile_fragment_shader(
+            &shader_id,
+            extension_fragment,
+            fragment_fragment);
+#   else
+        static auto const shader = cache.compile_fragment_shader(
+            extension_fragment,
+            fragment_fragment);
+
+        return *shader;
+#   endif
+    }
+
+    Layout layout() const override
+    {
+        return layout_;
+    }
+
+    void bind() override
+    {
+        glBindTexture(GL_TEXTURE_2D, tex);
+        if (native)
+            native->consumed();
+        on_consumed();
+        on_consumed = [](){};
+    }
+
+    void add_syncpoint() override
+    {
+    }
+private:
+    std::shared_ptr<mir::renderer::gl::Context> const ctx;
+    GLuint const tex;
+
+    std::function<void()> on_consumed;
+    std::function<void()> const on_release;
+
+    geom::Size const size_;
+    Layout const layout_;
+    EGLint const egl_format;
+
+    std::shared_ptr<mir::Executor> const wayland_executor;
+    std::mutex mutable content_lock;
+
+    std::shared_ptr<mga::WaylandNativeBuffer> native;
+    std::shared_ptr<mga::FenceWaiter> fence_waiter;
+};
+}
+
+void mga::GraphicBufferAllocator::bind_display(wl_display* display, std::shared_ptr<Executor> wayland_executor)
+{
+    auto context_guard = mir::raii::paired_calls(
+      [this]() { ctx->make_current(); },
+      [this]() { ctx->release_current(); });
+    auto dpy = eglGetCurrentDisplay();
+
+    if (dpy == EGL_NO_DISPLAY)
+        BOOST_THROW_EXCEPTION((std::logic_error{"WaylandAllocator::bind_display called without an active EGL Display"}));
+
+    if (!egl_extensions->wayland)
+    {
+        mir::log_warning("No EGL_WL_bind_wayland_display support");
+        return;
+    }
+
+    if (egl_extensions->wayland->eglBindWaylandDisplayWL(dpy, display) == EGL_FALSE)
+    {
+        BOOST_THROW_EXCEPTION(mg::egl_error("Failed to bind Wayland EGL display"));
+    }
+    else
+    {
+        mir::log_info("Bound WaylandAllocator display");
+    }
+
+    this->wayland_executor = std::move(wayland_executor);
+
+    if (mga::hwc2_device_composition_requested().on)
+    {
+        std::string const extensions{eglQueryString(dpy, EGL_EXTENSIONS) ? eglQueryString(dpy, EGL_EXTENSIONS) : ""};
+        auto const has = [&extensions](char const* name)
+            {
+                return (" " + extensions + " ").find(std::string{" "} + name + " ") != std::string::npos;
+            };
+        auto const release = reinterpret_cast<mga::HybrisWaylandBuffers::Release>(
+            eglGetProcAddress("eglHybrisReleaseNativeBuffer"));
+        /* Any android_wlegl buffer, also those a client allocated (a nested
+         * compositor passing on its own clients' buffers), when libhybris
+         * has it; else only the buffers it allocated here. */
+        char const* acquire_name{nullptr};
+        mga::HybrisWaylandBuffers::Acquire acquire{nullptr};
+        for (auto const& candidate : {
+                std::make_pair("EGL_HYBRIS_WL_acquire_imported_native_buffer", "eglHybrisAcquireImportedNativeBufferWL"),
+                std::make_pair("EGL_HYBRIS_WL_acquire_native_buffer", "eglHybrisAcquireNativeBufferWL")})
+        {
+            if (!has(candidate.first))
+                continue;
+            acquire = reinterpret_cast<mga::HybrisWaylandBuffers::Acquire>(eglGetProcAddress(candidate.second));
+            if (acquire)
+            {
+                acquire_name = candidate.first;
+                break;
+            }
+        }
+        if (acquire && release)
+        {
+            hybris_wayland_buffers = std::make_shared<mga::HybrisWaylandBuffers>(
+                mga::HybrisWaylandBuffers{acquire, release, std::make_shared<mga::FenceWaiter>()});
+            mir::log_info("Wayland clients' buffers can go to overlay planes (%s)", acquire_name);
+        }
+        else
+        {
+            mir::log_info("No EGL_HYBRIS_WL_acquire_native_buffer: Wayland clients' buffers are composed with GL");
+        }
+    }
+}
+
+std::shared_ptr<mg::Buffer> mga::GraphicBufferAllocator::buffer_from_resource(
+    wl_resource* buffer,
+    std::function<void()>&& on_consumed,
+    std::function<void()>&& on_release)
+{
+  auto context_guard = mir::raii::paired_calls(
+      [this]() { ctx->make_current(); },
+      [this]() { ctx->release_current(); });
+
+  return std::make_shared<WaylandTexBuffer>(
+      ctx,
+      buffer,
+      *egl_extensions,
+      std::move(on_consumed),
+      std::move(on_release),
+      wayland_executor,
+      hybris_wayland_buffers);
+}
