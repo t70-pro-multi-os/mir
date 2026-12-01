@@ -1,0 +1,63 @@
+Source: lomiri-system-compositor
+Section: x11
+Priority: optional
+Maintainer: UBports Developers <developers@ubports.com>
+Build-Depends: cmake,
+               cmake-data,
+               cmake-extras,
+               dbus,
+               debhelper-compat (= 13),
+               dh-python,
+               googletest | google-mock,
+               libboost-dev,
+               libdbus-1-dev,
+               libdeviceinfo-dev,
+               libgdk-pixbuf-2.0-dev | libgdk-pixbuf2.0-dev,
+               libgles2-mesa-dev,
+               libglib2.0-dev,
+               libglm-dev,
+               libgtest-dev,
+               libmir1client-dev (>= 0.26.0),
+               libmir1server-dev (>= 0.26.0),
+               pkg-config,
+               python3-all,
+               python3-pil:native,
+               python3-setuptools,
+Standards-Version: 3.9.8
+Homepage: https://gitlab.com/ubports/core/lomiri-system-compositor
+
+Package: lomiri-system-compositor
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         lomiri-wallpapers,
+         ubuntutouch-artwork,
+Suggests: repowerd,
+Description: Mir System Compositor
+ This is the system compositor using the Mir display server.  If the Lomiri
+ System Compositor can't start, LightDM will fallback to plain Xorg display
+ server.
+
+Package: lomiri-system-compositor-autopilot
+Architecture: all
+Depends: python3-autopilot,
+         lomiri-system-compositor (>= ${source:Version}),
+         ${misc:Depends},
+         ${python3:Depends},
+Description: Mir System Compositor autopilot integration tests
+ This is the system compositor using the Mir display server.
+ .
+ This package contains the Autopilots integration tests for the Lomiri System
+ Compositor.
+
+Package: lomiri-system-compositor-tests
+Architecture: any
+Depends: lomiri-system-compositor (>= ${source:Version}),
+         ${misc:Depends},
+         ${shlibs:Depends},
+Description: Mir System Compositor unit tests
+ This is the system compositor using the Mir display server.
+ .
+ General tests for Lomiri System Compositor targeted at autopkgtest runs when a
+ dependency has changed.
+

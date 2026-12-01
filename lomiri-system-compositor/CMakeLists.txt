@@ -1,0 +1,63 @@
+# Copyright © 2013 Canonical Ltd.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License version 3 as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+# Authored by: Robert Ancell <robert.ancell@canonical.com>
+
+project(LomiriSystemCompositor)
+set(LSC_VERSION_MAJOR 1)
+set(LSC_VERSION_MINOR 0)
+set(LSC_VERSION_PATCH 0)
+set(LSC_VERSION "${LSC_VERSION_MAJOR}.${LSC_VERSION_MINOR}.${LSC_VERSION_PATCH}")
+
+cmake_minimum_required(VERSION 3.5)
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
+
+include(GNUInstallDirs)
+
+# Set location of outputs
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+
+add_definitions(-DLSC_VERSION="${LSC_VERSION}")
+
+# Use C11, C++17 and warnings
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c11 -Wall")
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -flto -ffat-lto-objects -fPIC -fno-strict-aliasing")
+
+find_package(PkgConfig)
+pkg_check_modules(DEVICEINFO deviceinfo REQUIRED)
+pkg_check_modules(GDKPIXBUF REQUIRED gdk-pixbuf-2.0)
+pkg_check_modules(GLIB REQUIRED glib-2.0)
+pkg_search_module(MIRCLIENT REQUIRED mir1client mirclient)
+pkg_search_module(MIRSERVER REQUIRED mir1server mirserver)
+pkg_check_modules(DBUS REQUIRED dbus-1)
+
+find_package(Boost 1.48.0 REQUIRED)
+find_package(GLESv2 REQUIRED)
+find_package(PIL REQUIRED)
+
+add_subdirectory(spinner/)
+add_subdirectory(src/)
+
+enable_testing()
+
+option(MIR_ENABLE_TESTS "Build tests" ON)
+
+if (MIR_ENABLE_TESTS)
+  find_package(GMock REQUIRED)
+  include_directories(${MIRCLIENT_INCLUDE_DIRS} )
+  include_directories(${GMOCK_INCLUDE_DIR} ${GTEST_INCLUDE_DIR})
+  add_subdirectory(tests/)
+endif ()

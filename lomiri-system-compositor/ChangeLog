@@ -1,0 +1,3679 @@
+2023-01-14 Mike Gabriel
+
+        * Release 1.0.0 (HEAD -> main, tag: 1.0.0)
+        * CMake: Bump mininum version requirement to 3.5 (597bffa)
+
+2022-12-31 Marius Gripsgard
+
+        * Merge branch 'main-patch-3236' into 'main' (4e1afec)
+
+2022-12-22 cat-master21
+
+        * fix: add missing include headers (1bbaa80)
+
+2022-11-01 Mike Gabriel
+
+        * Merge branch 'default-wallpaper' into 'main' (fdf75e2)
+
+2022-11-01 Ratchanan Srirattanamet
+
+        * spinner/eglspinner.cpp: Fix typo in WALLPAPER_FILE. (d113af5)
+
+2022-10-28 Guido Berhoerster
+
+        * Use new default wallpaper symlink from lomiri-wallpapers (4120a81)
+        * ubports-wallpapers has been renamed to lomiri-wallpapers (e451c79)
+
+2021-12-01 Marius Gripsgard
+
+        * Merge branch 'header' into 'main' (218e419)
+
+2021-11-29 Luca Weiss
+
+        * Add missing <memory> header (54a1b77)
+
+2021-08-31 Marius Gripsgard
+
+        * Merge branch 'ubports/xenial' into 'main' (fcb2939)
+
+2021-08-24 Florian Leeber
+
+        * Merge branch 'more-egl-power' into 'ubports/xenial' (11f5e85)
+        * Do not require exactly EGL 1.4 (905e8fe)
+
+2021-05-26 Ratchanan Srirattanamet
+
+        * Merge branch 'personal/peat-psuwit/rename-to-lomiri' into 'main'
+          (1f7870d)
+
+2021-05-20 Ratchanan Srirattanamet
+
+        * d/*.manpages: remove an extra line (6e6c591)
+
+2021-04-16 Ratchanan Srirattanamet
+
+        * Move Jenkinsfile to debian/ per the new guideline (9565fe5)
+        * Move Jenkinsfile to debian/ per the new guideline (aefb6b4)
+        * Remove obsolete .bzr-builddeb (46aaa9c)
+        * Move .bzrignore to .gitignore and add an entry (fb57608)
+        * CMakeLists: bump version number to 1.0.0 (55176e8)
+        * Update metadata (06889f1)
+        * d/*: rename the man pages (e7b7978)
+        * d/*: rename binary packages (952ce02)
+        * d/control: modernize googletest B-Ds (1319ec8)
+        * tests: rename autopilot tests (cb6f7f8)
+        * HACKING.md: update name (7d19c67)
+        * src: rename remaining unity-system-compositor references (cfc4d40)
+        * spinner: fix header guard (e5ba64a)
+        * src, tests: rename unity in service names to lomiri (14b314d)
+
+2021-04-15 Ratchanan Srirattanamet
+
+        * Rename DBus interfaces to com.lomiri.SystemCompositor (e6e07b2)
+        * src, tests: rename instances of USC references (8ecce30)
+        * tests: rename namespace alias ut to lt (517534b)
+        * src: rename header guards (761865b)
+        * tests: move/rename test header files to lsc/ (d08739b)
+        * src, tests: rename C++ namespace to lsc (1c93628)
+        * CMakeLists: disable AUTOMOC (98fb9a5)
+        * spinner: rename the binary (b609c6b)
+        * tests: change binaries name (67e4318)
+        * src: rename static library and binary name (0d875c1)
+        * Rename versioning variables/defines (a569a4f)
+        * Rename the project name to lomiri-system-compositor (cee4912)
+
+2021-01-21 Rodney
+
+        * Merge pull request #19 from peat-psuwit/xenial_-_multiversion
+          (b7e85d9)
+
+2021-01-21 Ratchanan Srirattanamet
+
+        * Make the code still compilable on older Mir (e8b187c)
+
+2019-11-16 Marius Gripsgard
+
+        * Adapt to upstream mir 1.6 changes (c03d4a7)
+
+2020-12-16 Rodney
+
+        * Merge pull request #18 from ubports/xenial_-_inverted-orientations
+          (161ec9d)
+
+2020-12-02 Florian Leeber
+
+        * Update Jenkinsfile (8cc4b72)
+        * add new options to rotate spinner correctly for inverted
+          orientations (73aa4cf)
+
+2020-07-14 Luca Weiss
+
+        * Use GMock config from cmake-extras (#16) (1ecf7f2)
+
+2020-04-09 Ratchanan Srirattanamet
+
+        * Update Jenkinsfile as of ubports/build-tools@10c0987 (b38dc12)
+
+2020-04-14 Ratchanan Srirattanamet
+
+        * MirScreen: count active outputs in constructor (db893d3)
+
+2020-04-09 Ratchanan Srirattanamet
+
+        * SessionSwitcher: hides all sessions on inactive display (a7de393)
+
+2020-04-08 Ratchanan Srirattanamet
+
+        * Screen: also calls handlers on turning on/off displays (0b928b8)
+        * Screen: allow multiple active outputs handlers (a76307d)
+
+2019-04-09 Dalton Durst
+
+        * Work around lightdm adding --vt for desktop (fe44881)
+
+2018-11-22 Andreas Pokorny
+
+        * Merge pull request #7 from
+          ubports/xenial_-_edge_-_mir_-_segfaultfix (2c2f948)
+
+2018-11-22 Marius Gripsgard
+
+        * Add flags to match mir (2177670)
+
+2018-10-05 Dalton Durst
+
+        * Replace dependency on ubuntu-wallpapers with ubports-wallpapers
+          (dbe44b4)
+
+2017-12-30 Marius Gripsgard
+
+        * mir 28 copat (c98a951)
+
+2017-12-28 Marius Gripsgard
+
+        * Merge remote-tracking branch 'u8t/master' into xenial_-_mir26
+          (c7d1ae0)
+        * Update Jenkinsfile (8f90e8e)
+
+2017-10-13 Marius Gripsgard
+
+        * Apply changes from PPA (8004259)
+        * Imported to UBports (3ca04d0)
+
+2017-04-03 Stephen M. Webb
+
+        * added autopkgtest (DEP-8) support and some tests.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1678202. (bccb59b)
+        * added manpages for binaries.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1677721. (8168e16)
+        * added the lightdm log files to the apport dump for error reporting.
+
+          Fixes: https://bugs.launchpad.net/bugs/1676931. (817cd40)
+        * fix assorted lintian warnings in Deb packaging.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1677734. (8d7086e)
+        * src/com.canonical.Unity.conf: remove at_console policy stanza.
+
+          Fixes: https://bugs.launchpad.net/bugs/1677743. (5c5a3f6)
+
+2017-04-01 Alan Griffiths
+
+        * Fix build against lp:mir (and Mir 0.26!). (8fa2b4a)
+
+2017-03-31 Stephen M. Webb
+
+        * debian/unity-system-compositor-spinner.1: another new file
+          (3cecbac)
+        * debian/unity-system-compositor.1: new manpage (ee00b0e)
+
+2017-03-30 Stephen M. Webb
+
+        * synched with trunk (2fc716e)
+        * src/com.canonical.Unity.conf: remove at_console policy stanza
+          (c40d8b9)
+        * reran wrap-and-sort -at (3cef593)
+        * tag with bugfix (5f55471)
+        * \tweaked autopilt package description (cab6c28)
+        * merged in prereq compatibility branch (0a1c143)
+        * debian/watch: new file (4bbc4a0)
+        * debian/control: update Standards-Version to 0.9.8 (no changes)
+          (ec5f950)
+
+2017-03-28 Stephen M. Webb
+
+        * merge lp:~alan-griffiths/unity-system-compositor/compatibility
+          (a2253cf)
+        * used correct file names for u-s-c log files in apport dump
+          (f6d2f83)
+
+2017-03-27 Alan Griffiths
+
+        * Fix build against Mir 0.26 (55babd8)
+        * Fix build against lp:mir (b048451)
+
+2017-02-06 Alexandros Frantzis
+
+        * Update the Unity.Display DBus interface to support multiple outputs
+          better. (a956a6d)
+        * Update code for Mir changes up to r4015. (fdb1080)
+        * Update code for Mir changes up to r4015 (3f04315)
+        * Update Unity.Display DBus interface for finer grained display
+          control (3e30def)
+
+2017-01-20 Cemil Azizoglu
+
+        * Address deprecations in mir. (db80db0)
+
+2017-01-19 Cemil Azizoglu
+
+        * Remove consts (03cf0eb)
+        * Adapt to latest mir deprecations. (750de9e)
+
+2017-01-18 Cemil Azizoglu
+
+        * Address more deprecations that landed on lp:mir since yesterday.
+          (3ceddba)
+
+2017-01-18 Alexandros Frantzis
+
+        * Add com.canonical.Unity.Display.ActiveOutputs property (f155083)
+
+2017-01-18 Cemil Azizoglu
+
+        * Address deprecations. (4a3ffc7)
+
+2017-01-18 Bileto Bot
+
+        * Sync with distro and prepare trunk for next release. (8eb7ef7)
+
+2017-01-17 Cemil Azizoglu
+
+        * Adapt to changes in Mir 0.26. (04d031e)
+        * Prepare to release. (398b0eb)
+        * Merge distro (956e842)
+
+2016-12-09 Brandon Schaefer
+
+        * Fix needed for zesty to build gtest/gmock. (97d581c)
+
+2016-12-06 Bileto Bot
+
+        * Releasing 0.8.0+17.04.20161206-0ubuntu1 (7e4e18b)
+        * 0.8.0 release, containing compatibility fixes for mir 0.25 release
+          (de9162a)
+
+2016-12-05 Brandon Schaefer
+
+        * Fix gtest/gmock for zesty (4cf2082)
+        * Fix gtest/gmock issues caused by zesty googlemock changes
+          (7d9a078)
+
+2016-11-09 Brandon Schaefer
+
+        * Opps we depend on 0.25 now not 0.24 (ba915e7)
+        * Add change log entry;  Change version (d549400)
+        * Merge with unity-system-compositor/ubuntu (fb800ef)
+        * Mir 0.25 compat. (0514b7b)
+        * Mir 0.25 compat (116c4bc)
+
+2016-09-16 Bileto Bot
+
+        * Releasing 0.7.1+16.10.20160916-0ubuntu1 (e23bf88)
+
+2016-09-16 Michael Terry
+
+        * Use system wallpaper instead of custom built-in one. (7c23bd7)
+
+2016-09-09 Bileto Bot
+
+        * Releasing 0.7.1+16.10.20160909.1-0ubuntu1 (75e18f3)
+
+2016-09-09 Michael Terry
+
+        * Use system wallpaper instead of custom built-in one. (e4e57f0)
+
+2016-09-02 Michael Terry
+
+        * Use system wallpaper instead of custom built-in one. (b845abc)
+
+2016-08-24 Bileto Bot
+
+        * Releasing 0.7.1+16.10.20160824-0ubuntu1 (a2c13eb)
+        * 0.7.1 release   - Use libandroid-properties-dev build-dep on
+          arm64   - Use python3 for everything (autopilot tests and
+          internal scripts)   - Remove obsolete ubuntu-desktop-mir
+          binary package (6c10c7e)
+
+2016-08-24 Alexandros Frantzis
+
+        * Update files for 0.7.1 release (ed6e531)
+        * Sync with lp:unity-system-compositor/ubuntu (8b714f7)
+        * Cherrypick Main Inclusion Request fixes (trunk r299) (7d9d37d)
+
+2016-08-22 Alexandros Frantzis
+
+        * debian: Fixes for Main Inclusion Request. (43015dd)
+        * cmake: Update FindPIL.cmake to use python3 (2122aab)
+        * debian: Remove ubuntu-desktop-mir package (77e7a4b)
+        * Update for Mir r3654. (05c895a)
+        * Update for Mir r3654 (f6937d9)
+
+2016-08-19 Alexandros Frantzis
+
+        * Use python3 for everything (abb7055)
+        * debian: Use libandroid-properties-dev on arm64 (07e333a)
+
+2016-08-15 Bileto Bot
+
+        * Releasing 0.7.0+16.10.20160815-0ubuntu1 (cce37de)
+        * 0.7.0 release, containing compatibility fixes for mir 0.24 release.
+          Only test code changes. (d7b6b07)
+
+2016-08-12 Kevin DuBois
+
+        * merge in lp:mir/ubuntu, pickup up changelogs as merge (8be92ca)
+
+2016-08-11 Kevin DuBois
+
+        * make sure to bump changelog revision (70d25fb)
+        * merge in lp:usc/ubuntu, fixes conflicts (c9df49c)
+        * fix up changelogs (156febb)
+        * mir 0.24 compatibility fixes (f7bd0c5)
+        * compatibility fixes for 0.24 (12ff435)
+
+2016-08-05 Bileto Bot
+
+        * Releasing 0.6.0+16.10.20160805.1-0ubuntu1 (e112a4f)
+        * No-change rebuild.;  No-change rebuild for boost soname change.
+          (d1a8dad)
+
+2016-08-05 Alexandros Frantzis
+
+        * Update changelog (d05830c)
+        * Sync with lp:usc/ubuntu (df40494)
+        * debian: Sync with archive version (0176d24)
+
+2016-07-14 Alberto Aguirre
+
+        * Fixes for crossbuilding. (7ba201c)
+
+2016-07-05 Florian Boucault
+
+        * Fixes for crossbuilding. (ddf5cde)
+
+2016-06-17 Michael Terry
+
+        * Whoops, remove lingering wallpaper.h (7d0f45e)
+        * Move wallpaper loading earlier to help avoid any time when we have
+          blank frames (bdd179a)
+        * Fix build-dep (c03e79c)
+        * Load wallpaper dynamically (28eff09)
+        * Use standard Ubuntu wallpaper; crop wallpaper instead of stretching
+          it (ee4de42)
+
+2016-06-09 Bileto Bot
+
+        * Releasing 0.6.0+16.10.20160609-0ubuntu1 (32041fa)
+
+2016-06-09 Alexandros Frantzis
+
+        * 0.6.0 release (d1e64c7)
+        * build: update files for 0.6.0 release (373696e)
+        * Sync with lp:usc/ubuntu (b9077f1)
+        * The Great repowerd update (d3273a6)
+        * Sync changelog with latest released package (71b0802)
+
+2016-06-02 Bileto Bot
+
+        * Releasing 0.5.1+16.10.20160602.1-0ubuntu1 (8dc9cf9)
+
+2016-06-02 Alexandros Frantzis
+
+        * rebuild for mir 0.23 (7002993)
+
+2016-06-01 Alexandros Frantzis
+
+        * Sync with ubuntu package (0f39eff)
+        * Sync with lp:usc/ubuntu (a333552)
+        * Update files for 0.6.0 release (b139393)
+        * Grand repowerd update (466156c)
+
+2016-05-25 Alexandros Frantzis
+
+        * debian: Recommend repowerd instead of powerd (08385e7)
+
+2016-05-24 Alexandros Frantzis
+
+        * debian: Update build-deps (6088d2f)
+        * Update DBus related config files (92d6015)
+        * Remove performance booster (bec80d2)
+
+2016-05-11 Alexandros Frantzis
+
+        * Sync with lp:unity-system-compositor (98d2d91)
+
+2016-05-09 Alexandros Frantzis
+
+        * Sync debian and build files with release 0.5.1 (a8616f3)
+        * Sync with lp:unity-system-compositor/ubuntu (d4c2b02)
+
+2016-04-28 CI Train Bot
+
+        * Releasing 0.5.1+16.04.20160428-0ubuntu1 (df62223)
+
+2016-04-28 Alberto Aguirre
+
+        * Unity System Compositor 0.5.1 release (8c80d17)
+
+2016-04-28 Alexandros Frantzis
+
+        * Update for 0.5.1 release (50012a7)
+        * Bring in changes from lp:unity-system-compositor (3cbd850)
+        * ScreenEventHandler: Allow only key down events to turn screen on.
+          (5ae858e)
+
+2016-04-28 Alberto Aguirre
+
+        * Sync with 0.5 series changes. (bd44bc0)
+
+2016-04-28 Alexandros Frantzis
+
+        * Change proximity to trigger only once when a notification or
+          snap-decision arrives. (04930f7)
+
+2016-04-28 Alberto Aguirre
+
+        * Sync with series 0.5 (05042a0)
+        * Merge final USC 0.5.0 changelog (c36242e)
+
+2016-04-28 Alexandros Frantzis
+
+        * Ignore screen off requests for notifications and snap-decisions.
+          (ab4e2f6)
+
+2016-04-27 Alexandros Frantzis
+
+        * Ignore screen off requests for notifications or snap-decisions
+          (5ead820)
+        * Change proximity to trigger only once when a notification arrives
+          (c59a20a)
+
+2016-04-23 CI Train Bot
+
+        * Releasing 0.5.0+16.04.20160423-0ubuntu1 (076e9ee)
+
+2016-04-23 Alexandros Frantzis
+
+        * Unity System Compositor 0.5 release Approved by: Cemil Azizoglu
+          (4773a5e)
+
+2016-04-21 Alberto Aguirre
+
+        * Update mir deps (8a12687)
+        * Update version (a39191c)
+        * Update changelog (baae9aa)
+        * merge lp:unity-system-compositor (3287bd2)
+
+2016-04-21 Kevin DuBois
+
+        * accommodate alarms, which are now unique_ptrs. (8d82778)
+
+2016-04-20 Kevin DuBois
+
+        * accommodate alarms, which are now unique_ptrs (a36ec7e)
+
+2016-04-18 Alexandros Frantzis
+
+        * tests: Update for source redesign (a6d81e1)
+
+2016-04-15 Alexandros Frantzis
+
+        * Simpler way to limit Activity event rate (7d8e6d6)
+        * Fix dbus UserActivity.Activity value (0279a06)
+        * Limit activity event rate (f912cf5)
+        * Another error (836c291)
+        * Fix error (50be4cc)
+        * First cut at a simplified USC that works with repowerd (2b56318)
+
+2016-03-24 Alexandros Frantzis
+
+        * ScreenEventHandler: Allow only key down events to turn screen on
+          (0d587bf)
+
+2016-03-23 CI Train Bot
+
+        * Releasing 0.4.3+16.04.20160323-0ubuntu1 (cb5768e)
+
+2016-03-23 Alexandros Frantzis
+
+        * Enable dynamic performance boosting whenever the screen is on.
+
+          Fixes: #1543495 Approved by: Alexandros Frantzis (f49792a)
+
+2016-03-23 Thomas Voß
+
+        * Bump minor revision. (1e1847e)
+
+2016-03-22 Thomas Voß
+
+        * Fix minor version and add changelog entry. (25e838f)
+        * Merge
+          lp:~thomas-voss/unity-system-compositor/fallback-gracefully-if-hw-api-is-missing-0.4.
+          (cd98cd6)
+        * Gracefully fallback if ubuntu's platform hw api is not available.
+          (1a51167)
+        * Gracefully fallback if ubuntu's platform hw api is not available.
+          (5944cc1)
+
+2016-03-22 Alexandros Frantzis
+
+        * tests: Update test double classes for Mir r3413. (ce59ec7)
+        * tests: Update test double classes for Mir r3413 (ab16736)
+
+2016-03-22 Thomas Voß
+
+        * Take out s390x for platforms supported by Ubuntu platform hw api.
+          Remove header files for hw/null booster implementations
+          from server.cpp. (2ac87e6)
+        * Only require platform hw api dev package on platforms not in {arm64
+          ppc64el powerpc}. (78e9f82)
+        * Gracefully fallback if ubuntu' platform hw api is not available.
+          (e5e7570)
+
+2016-03-11 Thomas Voß
+
+        * Merge
+          lp:~thomas-voss/unity-system-compositor/dynamic-performance-boosting.0.4-take-2.
+          (46ff9a0)
+        * Enable dynamic performance boosting whenever the screen is on.
+          (9dad89b)
+
+2016-03-11 Alexandros Frantzis
+
+        * Sync with lp:unity-system-compositor/ubuntu (b42de07)
+
+2016-03-04 Andreas Pokorny
+
+        * Update MockInputDeviceHub to what is in lp:mir. (36450f2)
+
+2016-03-03 Andreas Pokorny
+
+        * Update MockInputDeviceHub (8bb6afd)
+
+2016-03-01 Stephen M. Webb
+
+        * synched with trunk (2ab48f2)
+
+2016-02-25 Alan Griffiths
+
+        * Rework DeadlockLP1491566 tests to avoid spinlocks. (b001f32)
+        * merge lp:unity-system-compositor (2e33ce6)
+
+2016-02-24 Alan Griffiths
+
+        * Use standard variables for build path to avoid confusing IDEs that
+          expect them. (48f1596)
+        * Use standard variables for build path to avoid confusing IDEs that
+          expect them (c37c898)
+        * Reinstate abort() failure mode (921152c)
+        * Rework again following review feedback (ff22ab3)
+
+2016-02-19 Alan Griffiths
+
+        * ...and a longer timeout (279bddc)
+        * Rework DeadlockLP1491566 tests to avoid waits and spinlocks
+          (9797b02)
+
+2016-02-19 CI Train Bot
+
+        * Releasing 0.4.2+16.04.20160219.1-0ubuntu1 (c6fa038)
+
+2016-02-19 Alexandros Frantzis
+
+        * Picking up head for Mir 0.20 Approved by: PS Jenkins bot, Cemil
+          Azizoglu (c30bc27)
+
+2016-02-18 Alan Griffiths
+
+        * Remove compile-time dependency on Mir 0.20 (a0cc6d7)
+
+2016-02-18 Thomas Voß
+
+        * Enable dynamic performance boosting whenever the screen is on.
+          (390dcd8)
+
+2016-02-17 Thomas Voß
+
+        * [ CI Train Bot ];  No-change rebuild.;  Orient the spinner
+          according to the native orientation of the device.   (LP:
+          #1543495);  Implement a stub cookie authority (LP:
+          #1536662) [ Kevin Gunn ] [ Kevin Gunn];  improved
+          reporting;  changes to match thread locking convention in
+          Mir [ CI Train Bot ];  No-change rebuild. [ Brandon
+          Schaefer ];  New upstream release 0.4.0   . Server ABI
+          break, update make_event [ CI Train Bot ];  No-change
+          rebuild. [ CI Train Bot ];  No-change rebuild. [
+          Alexandros Frantzis ];  Unblank the screen when a pointer
+          or key event arrives. (LP: #1488413) [ Andreas Pokorny .
+          Implement a DBus interface for setting pointer
+          speed/acceleration.   (LP: #1536383) [ Alexandros Frantzis
+          ];  tests: Fix build failure with gcc-4.9 [ Andrea Cimitan
+          ];  Updated wallpaper for spinner from unity8. [ Andreas
+          Pokorny ];  Add clone method to StubdisplayConfigurations
+          * Change keyboard handling to scan codes. (LP: #1514059,
+          #1520422);  do not premultiply RGB images;  follow the
+          deprecation warning and use tobytes instead of tostring. [
+          Kevin DuBois ];  Accommodate RGB images (LP: #1528279.
+          Accommodate RGB images (LP: #1528279) (ed8ab2f)
+        * Address positioning of const. (7bc8d2d)
+
+2016-02-17 Brandon Schaefer
+
+        * Merge last release changelog etc. (e53730b)
+
+2016-02-17 Alan Griffiths
+
+        * No change for Mir 0.20 (52f090a)
+
+2016-02-17 Alexandros Frantzis
+
+        * Sync with lp:unity-system-compositor/ubuntu (5a9564b)
+
+2016-02-17 Alan Griffiths
+
+        * merge lp:unity-system-compositor/ubuntu (19d209f)
+
+2016-02-17 Thomas Voß
+
+        * Rely on std::shared_ptr to track the lifetime of UHardwareBooster
+          instances. Gracefully fall back to a
+          NullPerformanceBooster when gaining access to the
+          HW-supported booster fails. (82e8b7b)
+
+2016-02-11 Alexandros Frantzis
+
+        * Fix build on systems that don't have android properties. (aacb74c)
+
+2016-02-11 CI Train Bot
+
+        * Releasing 0.4.2+16.04.20160211.2-0ubuntu1 (4cb7f11)
+
+2016-02-11 Alexandros Frantzis
+
+        * Release 0.4.2
+          Fixes: #1543495 (3c45770)
+        * Fix build on systems that don't have android properties (96bdcba)
+        * Fix build on systems that don't have android properties (a336d4b)
+        * Update for 0.4.2 release (5614ce5)
+        * Sync with latest released version (4318f1b)
+        * Implement a stub cookie authority (08c1cfd)
+        * Orient the spinner according to the native orientation of the
+          device. (72fe946)
+          Fixes:
+          https://bugs.launchpad.net/bugs/1543495.
+
+2016-02-11 Brandon Schaefer
+
+        * Set the size of the vector to the expected size internally. This is
+          just a workaround until we fix some things in mir!.
+          (486b085)
+
+2016-02-11 Alexandros Frantzis
+
+        * Orient the spinner according to the native orientation of the
+          device.
+          Fixes: https://bugs.launchpad.net/bugs/1543495.
+          (c3f5bc9)
+
+2016-02-10 Alexandros Frantzis
+
+        * Update mir::graphics::Display mock with new method. (b09f9bc)
+        * Fix incomplete type (46cd2e6)
+        * Add override (153b5cf)
+        * Update mir::graphics::Display mock with new method (9ab469c)
+        * Orient the spinner according to the native orientation of the
+          device (22bc5cc)
+
+2016-02-08 Brandon Schaefer
+
+        * Workaround for the cookie size, needs to equal the blob internal
+          size.   Just a work around until things are fixed in Mir
+          (a03b69d)
+
+2016-02-08 Thomas Voß
+
+        * Address reviewer comments. (8703325)
+
+2016-02-03 CI Train Bot
+
+        * Releasing 0.4.1+16.04.20160203-0ubuntu1 (c6ae90c)
+
+2016-02-03 Kevin Gunn
+
+        * point release 0.4.1 better reporting Approved by: PS Jenkins bot
+          (864688a)
+
+2016-02-02 Alexandros Frantzis
+
+        * Sync with lp:usc/ubuntu (b1087f3)
+
+2016-02-02 Kevin Gunn
+
+        * grab the improved reporting change (23e90ca)
+
+2016-02-02 Alan Griffiths
+
+        * MirScreen makes calls to reconfigure Mir that can fail by throwing
+          exceptions. Log these errors instead of crashing.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1528384. (f9c220a)
+
+2016-02-02 Kevin Gunn
+
+        * update to 0.4.1 (0c801b9)
+
+2016-02-02 Alexandros Frantzis
+
+        * Sync debian and build files with release 0.4.0 (4470d79)
+        * build: Update USC version to 0.4.0 (37689e5)
+
+2016-02-02 Brandon Schaefer
+
+        * Fix up for the new changes coming in mir 0.19. (6b36b63)
+
+2016-02-02 Alexandros Frantzis
+
+        * Sync with latest released version (97de10a)
+
+2016-02-02 Thomas Voß
+
+        * Merge trunk. (36485cb)
+
+2016-02-01 Alan Griffiths
+
+        * MirScreen has a convention that functions that do not end "_l" need
+          to acquire a lock before accessing member data or calling
+          functions that do end "_l". Also functions that end "_l"
+          may not call functions that don't end "_l". (8121290)
+
+2016-01-28 CI Train Bot
+
+        * Releasing 0.4.0+16.04.20160128.1-0ubuntu1 (f2b3651)
+
+2016-01-28 Brandon Schaefer
+
+        * Release 4.0 (c860441)
+
+2016-01-28 Alan Griffiths
+
+        * merge
+          lp:~alan-griffiths/unity-system-compositor/be-consistent-about-locking-MirScreen/
+          (61c2e93)
+        * merge lp:unity-system-compositor (f4e88f8)
+        * merge lp:unity-system-compositor (fa464f5)
+        * fix DeadlockLP1491566.* tests (0978695)
+
+2016-01-27 Brandon Schaefer
+
+        * Lets undo all! (4939930)
+        * Undo cookie stub, causing crash. Need to figure this out
+          (dfa9758)
+        * Update to use 0.19! (6ab7b93)
+        * Bump to 0.19 mir (7ebb918)
+        * Mir 0.19 compat (7a11a66)
+        * New upstream release 0.4.0 . Stub the cookie authority so we dont
+          depend on entropy (LP: #1536662) (252b25f)
+        * Set the cookie authority to a stub that does not do anything
+          because we dont need cookies in USC (b25a9a8)
+        * Set the cookie authority to a stub that does not do anything
+          because we dont need cookies in USC. (696a42e)
+
+2016-01-26 Brandon Schaefer
+
+        * 0.4 placeholder (2ebe24e)
+        * [ CI Train Bot ];  No-change rebuild. [ Alexandros Frantzis .
+          Unblank the screen when a pointer or key event arrives.
+          (LP: #1488413) [ Andreas Pokorny ];  Implement a DBus
+          interface for setting pointer speed/acceleration.   (LP:
+          #1536383) [ Alexandros Frantzis ];  tests: Fix build
+          failure with gcc-4.9 [ Andrea Cimitan ];  Updated
+          wallpaper for spinner from unity8. [ Andreas Pokorny .
+          Add clone method to StubdisplayConfigurations;  Change
+          keyboard handling to scan codes. (LP: #1514059, #1520422)
+          * do not premultiply RGB images;  follow the deprecation
+          warning and use tobytes instead of tostring. [ Kevin
+          DuBois ];  Accommodate RGB images (LP: #1528279.
+          Accommodate RGB images (LP: #1528279) (744170c)
+        * Fix for 0.19 compatibility (b9c2703)
+
+2016-01-26 Alan Griffiths
+
+        * Handle and log errors reconfiguring MirScreen (b33fd1c)
+
+2016-01-25 Alan Griffiths
+
+        * Follow the (dubious) convention of _l for functions that must be
+          invoked under lock (bac38d4)
+        * Follow the (dubious) convention of _l for functions that must be
+          invoked under lock (687ac99)
+
+2016-01-23 Thomas Voß
+
+        * Adjust whitespace issues. (3cc8de2)
+        * Revert changes pulled in by originally branching from 0.3.
+          (a272028)
+
+2016-01-22 Brandon Schaefer
+
+        * Wait for release branch to do this (3075c57)
+        * Bump to 0.19 (c369181)
+        * Set the cookie authority to a stub that does not do anything
+          because we dont need cookies in USC (5c6f613)
+
+2016-01-22 Thomas Voß
+
+        * Adhere to existing setup for the_ in src/server.cpp. (2106c42)
+        * Enable dynamic performance boosting whenever the screen is on.
+          (1d8ba59)
+
+2016-01-21 CI Train Bot
+
+        * Releasing 0.3.1+16.04.20160121.1-0ubuntu1 (36022af)
+        * Release 0.3.1 (c53205a)
+
+2016-01-21 Alexandros Frantzis
+
+        * Prepare files for 0.3.1 (e2df66c)
+        * Merge in changes from trunk (b33d972)
+        * Unblank the screen when a pointer or key event arrives.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1488413. (6037b48)
+
+2016-01-21 Michael Terry
+
+        * Properly clamp mouseCursorSpeed and touchpadCursorSpeed settings.
+          (9cd8b08)
+
+2016-01-20 Michael Terry
+
+        * And clamp touchpad speed (d6cf76c)
+        * Fix typo (4f402d6)
+
+2016-01-20 Andreas Pokorny
+
+        * Split out the single DBusConnectionHandle from DBusConnectionThread
+          (8a65785)
+        * Move Mocks around and integration test utilities to reuse them in
+          further tests. (adbe689)
+
+2016-01-20 Alexandros Frantzis
+
+        * Unblank the screen when a pointer or key event arrives (461e59d)
+
+2016-01-20 Andreas Pokorny
+
+        * Add integration test that sets up a server with both services
+          (0f2fcb0)
+        * merge prereq (03d5922)
+        * Move Mocks around and integration test utilities to reuse them in
+          further tests (7732779)
+
+2016-01-19 Andreas Pokorny
+
+        * wrong header (fa9af92)
+        * merge usc (73e849c)
+        * merge updated change log and version (5762a61)
+        * Split out the single DBusConnectionHandle from DBusConnectionThread
+          (e8f6156)
+
+2015-12-22 CI Train Bot
+
+        * Releasing 0.2.0+16.04.20151222.1-0ubuntu1 (e7b082a)
+
+2015-12-22 Kevin DuBois
+
+        * Accommodate RGB images (011f79e)
+        * merge in 0.3 (d21a713)
+        * Accommodate RGB images (b8124a7)
+          Fixes: LP: #1528279
+
+2015-12-21 Kevin DuBois
+
+        * cherry pick rev 264 from lp:unity-system-compositor. Fixes LP:
+          #1528279 (1d22e70)
+
+2015-12-16 CI Train Bot
+
+        * Releasing 0.2.0+16.04.20151216.1-0ubuntu1 (57b83ef)
+
+2015-12-16 Andreas Pokorny
+
+        * Merge trunk into 0.3.0 Approved by: Andreas Pokorny (39b6647)
+
+2015-12-07 Andreas Pokorny
+
+        * Use actual image.bytes_per_pixel to decide about GL format of pixel
+          data. (1dbc71f)
+
+2015-12-02 Andreas Pokorny
+
+        * Use bytes per pixel to decide about GL format of pixel data
+          (c59a546)
+
+2015-12-01 Andreas Pokorny
+
+        * Catch all devices with pointer or touchpad capabilities and forward
+          input configuration changes to them. (7bddd05)
+        * more spacing fixed (3f26ada)
+        * fix spacing (e885616)
+        * merge usc and fix test cases (33482b9)
+
+2015-12-01 Kevin DuBois
+
+        * merge in ubuntu release (de8aca1)
+
+2015-12-01 Andreas Pokorny
+
+        * Change keyboard handling to scan codes. (9260004)
+
+2015-12-01 Andrea Cimitan
+
+        * Updated wallpaper for spinner from unity8. (b3b4f40)
+
+2015-12-01 Andreas Pokorny
+
+        * do not premultiply RGB images (c670aeb)
+        * follow the deprecation warning and use tobytes instead of tostring.
+          (7c122da)
+
+2015-11-30 Andreas Pokorny
+
+        * do not premultiply RGB images (00b05e3)
+        * follow the deprecation warning (161635d)
+        * rebuild (0edd0bb)
+
+2015-11-12 Alexandros Frantzis
+
+        * tests: Fix build failure with gcc-4.9 (df39592)
+        * tests: Fix build failure with gcc-4.9 (109921a)
+
+2015-11-12 Andreas Pokorny
+
+        * Add clone method to StubdisplayConfigurations (38baf43)
+        * this test too (c61f144)
+        * move to usc::test namespace (c61100a)
+        * move files (041eb4b)
+
+2015-11-10 Andreas Pokorny
+
+        * Add clone method to StubdisplayConfigurations (577225f)
+
+2015-11-07 Andreas Pokorny
+
+        * Change keyboard handling to scan codes. (2b25ccc)
+
+2015-11-04 Andreas Pokorny
+
+        * update to new mir (7537e64)
+
+2015-11-03 Andreas Pokorny
+
+        * Connect input configuration DBus interface with mir interfaces
+          (4dcebb6)
+
+2015-10-23 Stephen M. Webb
+
+        * added -t to the wrap-and-sort on debian/control to re-add the
+          trailing commas (b006657)
+
+2015-10-21 Stephen M. Webb
+
+        * remove debug output (3894695)
+        * added integration tests to autopkgtest (7407f11)
+        * packaged up integration tests so they can be run by autopkgtest
+          (2ddb200)
+        * made integration tests installable (3f6bd37)
+
+2015-10-08 CI Train Bot
+
+        * Releasing 0.2.0+15.10.20151008.1-0ubuntu1 (31ae939)
+
+2015-10-08 Alexandros Frantzis
+
+        * Release 0.2.0 Approved by: PS Jenkins bot (ad617c3)
+        * Sync with lp:unity-system-compositor/ubuntu (d7167db)
+
+2015-10-07 Alexandros Frantzis
+
+        * Update files for 0.2.0 release (282648c)
+        * Use new mir::events::make_event() overload. (fb21087)
+        * Use new mir::events::make_event() overload (5a85c79)
+        * Sync debian and build files with 0.1.4 release. (5a3d013)
+        * Sync debian and build files with 0.1.4 release (b40bd1f)
+
+2015-09-30 CI Train Bot
+
+        * Releasing 0.1.4+15.10.20150930.1-0ubuntu1 (adf4fb4)
+
+2015-09-30 Alexandros Frantzis
+
+        * Release 0.1.4 (40b9d88)
+        * Update files for release 0.1.4 (a95bb45)
+        * Merge r254 from trunk (95a77be)
+        * Improve proximity handling and screen blanking for voice calls.
+          (17f2936)
+        * Use the more accurate and general term "snap-decision" instead of
+          "call" in names (831a996)
+
+2015-09-29 Alexandros Frantzis
+
+        * Improve proximity handling and screen blanking for voice calls
+          (6a7b968)
+        * Sync debian/changelog with version from released package (4570423)
+
+2015-09-25 CI Train Bot
+
+        * Releasing 0.1.3+15.10.20150925.1-0ubuntu1 (088ece3)
+
+2015-09-25 Alexandros Frantzis
+
+        * Release 0.1.3 (a629d50)
+        * Merge fix for LP #1491566 from trunk (9488ad7)
+        * Fix deadlock by ensuring our alarm handlers acquire locks in the
+          correct order.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1491566. (da814a3)
+        * Sync debian/changelog with package version (f0fcd24)
+
+2015-09-23 Alexandros Frantzis
+
+        * Make MirScreen alarm handlers overridable for test purposes
+          (798a5ed)
+
+2015-09-22 CI Train Bot
+
+        * Releasing 0.1.2+15.10.20150922-0ubuntu1 (43c8332)
+
+2015-09-22 Cemil Azizoglu
+
+        * USC 0.1.2 release corresponding to Mir 0.16.0 release. Approved by:
+          PS Jenkins bot (398d488)
+        * Update version in the changelog (2516f2f)
+
+2015-09-22 Alexandros Frantzis
+
+        * Fix deadlock by ensuring our alarm handlers acquire locks in the
+          correct order (a9d92e2)
+
+2015-09-22 Cemil Azizoglu
+
+        * Use the original make_event() (0aa300d)
+
+2015-09-15 Cemil Azizoglu
+
+        * update version to 0.12 (f21ba14)
+        * Merge trunk (6778713)
+
+2015-09-11 Alexandros Frantzis
+
+        * Sync debian/changelog with version from released package (c3a9f26)
+
+2015-09-09 Andreas Pokorny
+
+        * Adds com.Canonical.Unity.Input to unity-system-compositor (4cce8ba)
+
+2015-09-06 Andreas Pokorny
+
+        * Move DBusConnection DBusEventLoop and the thread creation to a
+          dedicated structure (e129eec)
+
+2015-09-04 CI Train Bot
+
+        * Releasing 0.1.1+15.10.20150904-0ubuntu1 (1a9f430)
+
+2015-09-04 Michał Sawicz
+
+        * No change rebuild against mir 0.15.1 Approved by: PS Jenkins bot
+          (38652fd)
+        * Add changelog entry (30832e5)
+        * Merge wily release (7928ff9)
+
+2015-09-02 CI Train Bot
+
+        * Releasing 0.1.1+15.10.20150902-0ubuntu1 (576221d)
+
+2015-09-02 Alberto Aguirre
+
+        * Release 0.1.1 for wily (40b0e29)
+
+2015-08-29 Andreas Pokorny
+
+        * add dbus interface in install file (0df9fe2)
+        * fix install rule (f877357)
+        * use a single file for both usc interfaces (dd3f9fb)
+
+2015-08-28 Andreas Pokorny
+
+        * Input.conf missing in debian install file (443976e)
+        * use dbus_bool_t instead for boolean values (088e2c7)
+        * merge prereq (fbc5abc)
+        * merge lp:unity-system-compositor (a6fe453)
+
+2015-08-27 Andrea Cimitan
+
+        * Used new wallpaper from unity8 shell (590a8d3)
+
+2015-08-26 Alan Griffiths
+
+        * Add conf option: --display-config arg (=sidebyside)
+          [{clone,sidebyside,single}]. (71d5255)
+        * report the reason for a connection failure. (It may be of
+          interest.). (dbfd764)
+        * merge lp:unity-system-compositor (2dc8917)
+        * Follow a Mir API change. (9e33303)
+
+2015-08-26 Andreas Pokorny
+
+        * merge prereq (827d7ba)
+        * wiring the UnityInputService to the system compositor (b3e989b)
+        * Adding Unity Input Service as a DBus Service (9034793)
+
+2015-08-25 Alberto Aguirre
+
+        * No change rebuild against mir 0.15.1 (f23c062)
+
+2015-08-25 Alan Griffiths
+
+        * merge
+          lp:~alan-griffiths/unity-system-compositor/match-Mir-API-changes
+          (c2c444f)
+        * Workaround Mir API change (12ded57)
+        * Report reason on connection error (bec7885)
+
+2015-08-25 Andreas Pokorny
+
+        * header not needed (eda4f6d)
+        * merge prereq branch (6c6f633)
+        * methods not used (e9828cc)
+        * merge prereq (c45906f)
+        * Separate dbus event loop and connetion from UnityScreenService
+          (f74f2fc)
+
+2015-08-24 CI Train Bot
+
+        * Releasing 0.1.1+15.04.20150824.1-0ubuntu1 (55fc1d3)
+
+2015-08-24 Alexandros Frantzis
+
+        * Release 0.1.1 Approved by: PS Jenkins bot (12523cf)
+
+2015-08-24 Alberto Aguirre
+
+        * bzr merge lp:unity-system-compositor (d82766d)
+        * merge lp:unity-system-compositor/ubuntu (bd7f764)
+        * Also allow proximity to turn screen on, after an inactivity event
+          turned it off. (0898f83)
+        * Update test name (ebb2950)
+        * Also allow proximity to turn screen on, after an inactivity event
+          turned it off. (72be989)
+
+2015-08-24 Alexandros Frantzis
+
+        * Update for 0.1.1 release (233bc0f)
+        * Merge latest changes from trunk (150a8e1)
+
+2015-08-24 Alberto Aguirre
+
+        * Allow proximity to turn on screen. (60ae8e3)
+
+2015-08-24 Alexandros Frantzis
+
+        * Merge debian/changelog changes from ubuntu branch (1950e00)
+
+2015-08-21 Alexandros Frantzis
+
+        * spinner: Don't specify EGL_COLOR_BUFFER_TYPE EGL attribute
+          (13461ba)
+
+2015-08-21 Alberto Aguirre
+
+        * Allow proximity to turn on screen. (aa1ac30)
+
+2015-08-21 Alexandros Frantzis
+
+        * Cancel active timeouts and ignore notification timeouts when
+          inactivity timeouts are zero (LP: #1485737).
+          Fixes:
+          https://bugs.launchpad.net/bugs/1485737. (8813f2b)
+
+2015-08-20 Alexandros Frantzis
+
+        *  examples: Don't specify EGL_COLOR_BUFFER_TYPE EGL attribute
+          (d5118b0)
+
+2015-08-19 Robert Ancell
+
+        * Use [Seat:*] section for LightDM configuration instead of
+          deprecated [SeatDefaults]. (ea1bd4c)
+
+2015-08-18 Alexandros Frantzis
+
+        * Simplify code based on mterry's suggestion (6a5daec)
+        * Restore proper handling (=ignoring) of negative inactivity timeouts
+          (b4f5739)
+        * Touching the screen after a notification should keep the display on
+          forever if the inactivity timeouts are non positive
+          (cff4691)
+        * Respect notification timeout if screen is initially off regardless
+          of the values of the inactivity timeouts (30c74f7)
+        * Cancel active timeouts and ignore notification timeouts when
+          inactivity timeouts are nonpositive (0dd95ed)
+
+2015-08-17 CI Train Bot
+
+        * Releasing 0.1.0+15.10.20150817-0ubuntu1 (c57e05b)
+
+2015-08-17 Alberto Aguirre
+
+        * No change rebuild against mir 0.15 Approved by: PS Jenkins bot
+          (73bcabf)
+
+2015-08-11 Alberto Aguirre
+
+        * merge changelog from archive (07afa8e)
+
+2015-08-07 Robert Ancell
+
+        * Use [Seat:*] section for LightDM configuration instead of
+          deprecated [SeatDefaults] (6c5cef6)
+
+2015-07-31 Alberto Aguirre
+
+        * No change rebuild against mir 0.15 (ed02ba5)
+
+2015-07-29 Alan Griffiths
+
+        * merge lp:unity-system-compositor (9f04c6b)
+
+2015-07-28 CI Train Bot
+
+        * Releasing 0.1.0+15.10.20150728.1-0ubuntu1 (d561b69)
+
+2015-07-28 Alexandros Frantzis
+
+        * Release 0.1.0 Approved by: PS Jenkins bot (c316215)
+        * Update debian/changelog for 0.1.0 release (6121cfb)
+        * Merge debian/changelog from lp:unity-system-compositor/ubuntu
+          branch (b9bf799)
+
+2015-07-28 Alan Griffiths
+
+        * Port to mir SystemCompositorWindowManager. (a369368)
+
+2015-07-28 Alexandros Frantzis
+
+        * debian: Don't force gcc 4.9 when building the package. (c6853b1)
+        * Don't enable proximity for notifications when the screen is already
+          on. (db9d24f)
+        * Introduce new versioning scheme. (8ef46cd)
+
+2015-07-27 Alexandros Frantzis
+
+        * Introduce new versioning scheme (40bd05c)
+        * Don't enable proximity for notifications when the screen is already
+          on (5673b4c)
+        * debian: Don't force gcc 4.9 when building the package (3903a05)
+
+2015-07-27 Robert Ancell
+
+        * Depend on the new xmir package instead of the obsolete
+          xserver-xorg-xmir.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1204505. (880c00d)
+
+2015-07-27 Alexandros Frantzis
+
+        * Enable and handle proximity events properly.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1291455. (905ce53)
+        * Support different screen timeout values for notifications.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1426115. (0618f64)
+
+2015-07-22 CI Train Bot
+
+        * Releasing 0.0.5+15.10.20150722-0ubuntu1 (0cef14f)
+
+2015-07-22 Alan Griffiths
+
+        * Release in step with Mir 0.14.0
+          Fixes: #1355609 (9d7ab9e)
+
+2015-07-21 Robert Ancell
+
+        * Revert the enable-hardware-cursor change - I mistakenly thought
+          this file was in ubuntu-desktop-mir package but this
+          change would apply to all u-s-c users, i.e. the phone
+          (ec49ebe)
+
+2015-07-20 Alan Griffiths
+
+        * Remove pointless alpha option (d760de5)
+
+2015-07-20 Daniel van Vugt
+
+        * Drop build dep on g++-4.9 (LP: #1452347).
+          Fixes:
+          https://bugs.launchpad.net/bugs/1452347. (560ce80)
+
+2015-07-20 Alexandros Frantzis
+
+        * Don't leave zombie spinner processes.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1473061. (90e612a)
+
+2015-07-20 Alan Griffiths
+
+        * merge lp:unity-system-compositor (ba481f0)
+        * merge lp:unity-system-compositor (5e055a5)
+        * Update to use mir0.14 support (727aebb)
+
+2015-07-20 Alexandros Frantzis
+
+        * Wait a bit for spinner process to appear in AnExternalSpinner
+          tests.
+          Fixes: https://bugs.launchpad.net/bugs/1473418.
+          (dfe8602)
+
+2015-07-17 Alexandros Frantzis
+
+        * Enable and handle proximity events properly (9768d55)
+
+2015-07-16 Kevin Gunn
+
+        * clean up change log mess, this should work (cd3cc87)
+        * changelog update to trick it2 (61688b6)
+        * changelog update to trick it (4384674)
+        * one more changelog update to trick it (efd18ec)
+        * removed bad paste from changelog (4a55d45)
+        * update changelog to something proper (5f2f23d)
+
+2015-07-16 Andreas Pokorny
+
+        * update changelog (d98be1e)
+
+2015-07-15 Alexandros Frantzis
+
+        * Make notification timeouts configurable using Mir configuration
+          options (0e9bc86)
+        * Use MirScreen::Timeouts instead of individual values (6bea994)
+        * Interaction between timeouts (047e539)
+        * Introduce usc::Clock and pass it to MirScreen (e3f47b8)
+        * First pass (0c36b94)
+
+2015-07-15 Daniel van Vugt
+
+        * Drop build dep on g++-4.9 (LP: #1452347) (5053278)
+
+2015-07-14 Alexandros Frantzis
+
+        * Ensure inactivity timers are enabled when turning the screen on
+          using the power button.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1473979. (4f88a67)
+
+2015-07-13 Alexandros Frantzis
+
+        * Don't restart the inactivity timers when receiving invalid dbus
+          calls or uninteresting dbus events (f1a17df)
+
+2015-07-13 CI Train Bot
+
+        * Releasing 0.0.5+15.04.20150713-0ubuntu1 (7551c40)
+
+2015-07-13 Alexandros Frantzis
+
+        * Don't restart the inactivity timers when receiving invalid dbus
+          calls or uninteresting dbus events (c735881)
+        * Ensure inactivity timers are enabled when turning the screen on
+          using the power button (7f6beb1)
+
+2015-07-10 Alexandros Frantzis
+
+        * Don't leave zombie spinner processes (4364c6f)
+        * Add forgotten files (957a489)
+        * Wait a bit for spinner process to appear in AnExternalSpinner tests
+          (d58ca79)
+
+2015-07-08 Alexandros Frantzis
+
+        * Don't restart the inactivity timers when receiving invalid or
+          uninteresting dbus calls (e9cd077)
+        * Don't restart the inactivity timers when receiving invalid or
+          uninteresting dbus calls (007b5c8)
+
+2015-07-06 Mirco Müller
+
+        * Updated visuals of spinner boot-anim to latest spec from Design.
+          (30cbdf7)
+        * Merged with trunk. (7b9c448)
+
+2015-07-03 Mirco Müller
+
+        * Updated backdrop/wallpaper with the newer origami-style image.
+          (5509f18)
+
+2015-06-30 Andreas Pokorny
+
+        * add wily changelog entry from last release. (13fd6b8)
+        * Somehow the changelog entriy for wily was not commited anywhere.
+          (16c0853)
+
+2015-06-30 CI Train Bot
+
+        * merge lp:unity-system-compositor/ubuntu. (386d213)
+
+2015-06-30 Mirco Müller
+
+        * Totally forgot to enable trilinear texture-filtering. (d7a7a43)
+        * Use the grid-unit value of the krillin as default/safeguard
+          fallback. (10a3be4)
+        * Tweaking positions of logo and dots some more. (255226e)
+        * Now really use grid-units for sizing and positioning assets on the
+          screen. (bd0321c)
+        * Fixed 2D-projection-matrix, using absolute pixel-coordinates
+          instead of normalized ones. (d1f6447)
+
+2015-06-29 Mirco Müller
+
+        * Added the use of a projection-matrix in preparation for using
+          pixel- and GU-values for sizing and positioning assets on
+          screen. (03d10a9)
+
+2015-06-26 Mirco Müller
+
+        * Added dot/progress-animation. (3d9e236)
+        * First iteration of sizing and positioning logo and dots. (0bdc911)
+
+2015-06-25 Mirco Müller
+
+        * Rotate the background's texture-coordinates to match the design.
+          (75ffde0)
+        * Removed old assets and animation-code, updated drawing of new
+          background. (cb45b32)
+        * Added new artwork-assets. (14a602e)
+
+2015-06-16 Alan Griffiths
+
+        * Simplify code for this context (a6ae052)
+        * Copy example DisplayConfigurationPolicy (9dc629f)
+
+2015-06-11 Alan Griffiths
+
+        * Fix weird, unintended change (9f1e646)
+        * Port to SystemCompositorWindowManager (b7dc3f4)
+        * Incorporate logo into spinner binary. (227b0c2)
+        * Mark image data const (395ef00)
+
+2015-06-11 Alexandros Frantzis
+
+        * merge
+          lp:~afrantzis/unity-system-compositor/incorporate-logo-into-spinner-binary-auto-image-header
+          (d5ed1db)
+        * spinner: Produce image data header files from image files at build
+          time (66933a6)
+
+2015-06-11 Alan Griffiths
+
+        * merge lp:unity-system-compositor (acd4ab2)
+
+2015-06-11 Alexandros Frantzis
+
+        * spinner: Fix failure to run on Android (fadc56d)
+
+2015-06-10 Alexandros Frantzis
+
+        * spinner: Specify surface size when drawing on a specific output
+          (44d06c4)
+        * spinner: Fix failure to run on Android (6432be4)
+
+2015-06-05 Alan Griffiths
+
+        * Code cleanup (48ef097)
+        * Hack a premultiply (8699efd)
+        * Don't install the (now non-existant) image directory (67615f9)
+        * Remove dependency on cairo (f8ecde4)
+        * Update copyright (2bedd10)
+
+2015-06-04 Kevin DuBois
+
+        * accommodate the pixel_format gimp gave us (200d591)
+
+2015-06-04 Alan Griffiths
+
+        * Incorporate logo into spinner binary (8595bea)
+        * Decouple the WindowManager from the display manager message handler
+          (DMMessageHandler). (298e79a)
+        * merge lp:unity-system-compositor (6aef4fc)
+        * Regroup contents of SessionMonitor definition (ca6c5cb)
+        * Change the session activation logic to use Mir-0.14.0
+          SurfaceReadyObserver. (d972fdb)
+
+2015-06-03 Michael Terry
+
+        * Wake screen immediately upon a power button press, not its release.
+          (fe36f6a)
+
+2015-06-03 Alan Griffiths
+
+        * debug option to startup without a display manager. (6919b7a)
+        * Comment consistently (70fba95)
+        * Put SessionMonitor in its own header (24673e0)
+        * merge lp:~alan-griffiths/unity-system-compositor/debug-without-dm
+          (94c12f8)
+        * Add --debug-active-session-name (9775c0c)
+        * merge lp:unity-system-compositor (b1da4e6)
+        * merge lp:~alan-griffiths/unity-system-compositor/debug-without-dm
+          (4f76f43)
+        * Hoist SessionMonitor interface out of SessionSwitcher (791d9ef)
+        * Drop local SurfaceReadyObserver for the Mir one (adca07d)
+        * merge lp:unity-system-compositor (0cdb7a0)
+
+2015-06-03 Robert Ancell
+
+        * Support the new XMir. Depend on the new xmir package. Enable the
+          hardware cursor when running the compositor. (317f7fc)
+
+2015-06-01 Alan Griffiths
+
+        * Fix whitespace! (cfabfda)
+        * merge lp:~alan-griffiths/unity-system-compositor/spinner-rework
+          (90a36ba)
+
+2015-05-28 Alan Griffiths
+
+        * Remove another chunk of pointless code (733af67)
+        * Simplifications suggested by Alexandros (3a98c5e)
+
+2015-05-27 Alan Griffiths
+
+        * Remove debug code, ensure timeout doesn't start before noting start
+          time (a318b14)
+        * Debug code for CI failure (3571d2c)
+
+2015-05-26 Alan Griffiths
+
+        * Avoid some implicit narrowing conversions (d2ee8a1)
+        * Kill a bunch of c-style casts (8bd4244)
+        * More consistent whitespace (f51ebe9)
+        * Cleanup of egl resources (e7c1bbc)
+        * More code tidyup (c837873)
+        * Support -o option correctly (f4bc627)
+        * Refactor for readability (f97dd5e)
+        * A surface for each output (edeb3b2)
+        * Use real size of surfaces, not size of dirst display (4d3c201)
+        * Pixel format selection is independent of surface parameters
+          (9e8707d)
+        * Separate out app and surface initialization (784fa54)
+        * Allow mir_eglapp_init to return a surface per output (6638e9c)
+        * Make painting a surface a template method (17d0bd5)
+        * Remove assumption of a single surface (0384fd2)
+        * More separation of concerns (4c22218)
+        * Reformatting and unused headers (eca0917)
+        * More separation of concerns (008bdd4)
+        * Start separating out concerns: parsing command line, Mir API and
+          EGL API (0bfc078)
+        * Delete dead macro (a6fa450)
+        * Less leaky abstractions (de1d7d8)
+        * Some encapsulation (39f8600)
+        * First pass at extracting an app class (34852bb)
+        * First pass at extracting a surface class (f42919b)
+        * merge lp:~mir-team/unity-system-compositor/respond-to-event-cleanup
+          (508160f)
+
+2015-05-20 Alan Griffiths
+
+        * Align surface activation with mir 0.14.0 support (c3fc2a5)
+
+2015-05-19 robert.carr@canonical.com
+
+        * Update make_event calls (07ce019)
+
+2015-05-06 CI Train Bot
+
+        * Releasing 0.0.5+15.04.20150506.1-0ubuntu1 (4cc4130)
+
+2015-05-06 Ricardo Mendoza
+
+        * Release in step with Mir 0.13.0
+          Fixes: #1355609 Approved by:
+          Alexandros Frantzis (e7ee476)
+
+2015-05-06 Alan Griffiths
+
+        * Lose the magic '~' (10aca2b)
+
+2015-05-01 Ricardo Salveti de Araujo
+
+        * merge lp:unity-system-compositor/ubuntu. (46b06bb)
+
+2015-04-30 Ricardo Mendoza
+
+        * Check if the android.conf file is present which means we are on the
+          new way of defining device specific environment variables.
+          (523b32f)
+
+2015-04-30 CI Train Bot
+
+        * Releasing 0.0.5+15.04.20150430-0ubuntu1 (e0c57f3)
+
+2015-04-30 Ricardo Salveti de Araujo
+
+        * Check if the android.conf file is present which means we are on the
+          new way of defining device specific environment variables.
+          (5d9b5f4)
+        * Check if the android.conf file is present which means we are on the
+          new way of defining device specific environment variables.
+          (e94cea6)
+
+2015-04-30 Ricardo Mendoza
+
+        * Braces (8cdc848)
+
+2015-04-29 Ricardo Mendoza
+
+        * Make sure we use the right android.conf file for non-hardcoded
+          GRID_UNIT_PX devices (91ce5de)
+
+2015-04-29 Michael Terry
+
+        * Merge from trunk (87071f9)
+        * Fix test (510c41e)
+
+2015-04-28 Alexandros Frantzis
+
+        * Reimplement PowerdMediator without Qt.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1389187. (5a8ac2d)
+
+2015-04-24 Alexandros Frantzis
+
+        * Misc fixes (3a02370)
+        * Sync with lp:unity-system-compositor (d386644)
+        * Update eglapp.c for latest lp:mir. (750fdfb)
+        * Update eglapp.c for latest lp:mir (e2a7459)
+
+2015-04-22 Michael Terry
+
+        * Wake screen upon power down PRESS instead of release (85997a0)
+
+2015-04-09 Alexandros Frantzis
+
+        * Reimplement ExternalSpinner without Qt. (7b1a56f)
+        * Update code for lp:mir r2462. (45c1166)
+        * Update code for lp:mir r2462 (6b23d16)
+
+2015-04-07 Alexandros Frantzis
+
+        * Fix typo (1c16324)
+        * Reimplement PowerdMediator without Qt (d9b084e)
+        * Sync with lp:unity-system-compositor (0fe9c96)
+
+2015-04-03 Alexandros Frantzis
+
+        * Introduce UnityScreenService and tests. (9e310c6)
+        * Update code for Mir r2454. (44c3806)
+        * Update code for Mir r2454 (fcd29e4)
+        * Sync with lp:unity-system-compositor (d666069)
+
+2015-04-01 Alexandros Frantzis
+
+        * Rename pids_of_spinners to spinner_pids (f515fb7)
+        * Reimplement ExternalSpinner without Qt (33e22a2)
+        * Introduce custom DBus infrastructure. (ba3fc12)
+
+2015-04-01 Alan Griffiths
+
+        * Use the new mir::shell::WindowManager interface instead of wrapping
+          the default shell. (34d1cee)
+
+2015-03-31 Alan Griffiths
+
+        * Use today's client API (61dd229)
+        * A different incantation (627f1b7)
+        * We need a newer mirclient-dev (3942fc3)
+
+2015-03-30 Alan Griffiths
+
+        * Make use of mir::Shell::override_the_window_manager_builder()
+          (607cc47)
+        * Track Mir changes (350dbc4)
+
+2015-03-18 Alexandros Frantzis
+
+        * Introduce UnityScreenService (cdb3272)
+        * Improvements to DBusClient helper class (fb7622d)
+        * Use BOOST_THROW_EXCEPTION (1bb06e5)
+        * Moved std::mutex member variable to avoid confusion about which
+          member variables are guarded by it (536458a)
+        * Delete CopyAssign and make ScopedDBusErro destructor more efficient
+          (3817c62)
+
+2015-03-17 Alexandros Frantzis
+
+        * Add custom DBus infrastructure (62d3177)
+
+2015-03-17 Alan Griffiths
+
+        * merge lp:unity-system-compositor (9e3279c)
+
+2015-03-16 Alexandros Frantzis
+
+        * Add unit tests for components managing screen state. (0997408)
+        * Use 0.13.0~ as required mir version to be able to use daily builds
+          (c652c06)
+        * Update for latest lp:mir (0084989)
+
+2015-03-13 Alan Griffiths
+
+        * Remove dead code (9f42666)
+        * We need less code if we reuse NullWindowManager (aea135d)
+        * We don't need SurfaceConfigurator as default does nothing (bf6786a)
+        * Revert spurious whitespace (4fa41fe)
+        * Zap usc::Shell (130d4fb)
+        * Move logic from Shell to WindowManager (4907165)
+        * Replace wrapping with a shell using our own window manager
+          (f36ff44)
+        * Add a copy of the default window manager (009d739)
+
+2015-03-11 Alan Griffiths
+
+        * Compatibilty with Mir API changes (3a6b593)
+        * Compatibilty with Mir API changes (e97bbf4)
+
+2015-02-27 CI Train Bot
+
+        * Releasing 0.0.5+15.04.20150227-0ubuntu1 (e5d54af)
+
+2015-02-27 Kevin DuBois
+
+        * No change rebuild for Mir 0.12 Approved by: PS Jenkins bot
+          (8fe397b)
+
+2015-02-24 Kevin DuBois
+
+        * no change rebuild for Mir 0.12 (9ab6305)
+
+2015-02-18 Alexandros Frantzis
+
+        * Add unit tests for components managing screen state (5ec2971)
+
+2015-02-09 CI Train Bot
+
+        * Releasing 0.0.5+15.04.20150209-0ubuntu1 (f33a7b2)
+
+2015-02-09 Andreas Pokorny
+
+        * Port USC to event 2.0 API Approved by: Andreas Pokorny (5026859)
+
+2015-02-09 Alan Griffiths
+
+        * Port to the msh::Shell API in Mir Approved by: Alberto Aguirre
+          (733d7d8)
+
+2015-02-05 Andreas Pokorny
+
+        * handle pointer events too (a412265)
+
+2015-02-04 Robert Carr
+
+        * Correct typo (aba6282)
+
+2015-02-03 Robert Carr
+
+        * Fix typo (29fcf33)
+
+2015-02-02 Alan Griffiths
+
+        * merge lp:unity-system-compositor (2cf667a)
+
+2015-01-28 Alan Griffiths
+
+        * debug option to startup without dosplay manager (4733f88)
+
+2015-01-27 Alan Griffiths
+
+        * Don't forget debian/control (e40aa8a)
+        * Port to lp:~alan-griffiths/mir/MVC-introduce-msh-Shell (d2a7071)
+
+2015-01-26 CI Train Bot
+
+        * Releasing 0.0.5+15.04.20150126.1-0ubuntu1 (9469542)
+
+2015-01-26 Ricardo Mendoza
+
+        * Make sure the compositor is running before starting the screen
+          state handler. Approved by: Kevin DuBois, PS Jenkins bot
+          (2bcd686)
+        * More info (24ff8a5)
+
+2015-01-26 Robert Carr
+
+        * Merge trunk (625cecc)
+
+2015-01-26 Ricardo Mendoza
+
+        * Make sure compositor threads are running before the handler is
+          first started. (0e308e1)
+
+2015-01-08 CI Train Bot
+
+        * Releasing 0.0.5+15.04.20150108.2-0ubuntu1 (df12cec)
+
+2015-01-08 Cemil Azizoglu
+
+        * Rebuild for Mir 0.10.
+          Fixes: #1355005 (dbe3753)
+
+2015-01-07 Cemil Azizoglu
+
+        * Do away with libxkbcommon. It should be on mir side. (ab14b93)
+        * Add xkbcommon as a dependency. (d7d0e9b)
+
+2015-01-05 Cemil Azizoglu
+
+        * Add header. (5a85330)
+        * Do away with old header. (c051373)
+        * Bump server ABI. (e4bc156)
+        * Merge trunk (21e9ce5)
+
+2014-12-11 Robert Carr
+
+        * Port USC to new event access API (70386cb)
+
+2014-12-04 CI Train Bot
+
+        * Releasing 0.0.5+15.04.20141204-0ubuntu1 (25ad0ae)
+
+2014-12-04 Alan Griffiths
+
+        * Migration of unity-system-compositor from the legacy Mir API
+          Approved by: Alberto Aguirre, PS Jenkins bot, Alexandros
+          Frantzis (16e5da5)
+
+2014-11-28 Alan Griffiths
+
+        * Restore lifetme of dm_connection (671df5e)
+        * Merge rest of spike migration to mir::Server API (b99e1af)
+        * Merge more of spike migration to mir::Server API (9390efb)
+        * Merge a conflicting rev of spike migration to mir::Server API
+          (454329b)
+        * Merge more of spike migration to mir::Server API (9d4080e)
+        * Merge start of spike migration to mir::Server API (6408193)
+
+2014-11-26 CI bot
+
+        * Resync trunk (eff234b)
+
+2014-11-24 CI bot
+
+        * Releasing 0.0.5+15.04.20141124-0ubuntu1 (a0bd89b)
+
+2014-11-24 Alberto Aguirre
+
+        * No-change rebuild against mir 0.9.0 Approved by: PS Jenkins bot
+          (d1ef4a8)
+
+2014-11-18 Alberto Aguirre
+
+        * no change rebuild against mir 0.9.0 (5107fd2)
+
+2014-11-09 CI bot
+
+        * Releasing 0.0.5+15.04.20141109-0ubuntu1 (9639744)
+
+2014-11-09 josharenson
+
+        * Use explicit keyword to avoid implicit conversions Approved by:
+          Alberto Aguirre, Alan Griffiths, PS Jenkins bot (1421960)
+
+2014-11-09 Alan Griffiths
+
+        * Restore the tests that have been commented out Approved by: Alberto
+          Aguirre, PS Jenkins bot (76751f9)
+
+2014-11-06 Alan Griffiths
+
+        * Rename ServerConfiguration => Server (dc7bb3d)
+        * Privatize use of mir::Server (58ddc40)
+        * Simplify diff (86e4e70)
+        * Restore the config filename (016ca40)
+
+2014-11-04 Alan Griffiths
+
+        * Uncomment tests (489d110)
+        * Frig around the core (ebb9601)
+
+2014-11-03 Alan Griffiths
+
+        * Delete dead code (2d810ac)
+        * Spike migration to mir::Server API (ffe39d6)
+
+2014-10-22 josharenson
+
+        * Add 'explicit' to all single argument constructors (524222d)
+        * Change NULL to nullptr (6fdd6c6)
+
+2014-10-20 CI bot
+
+        * Releasing 0.0.5+14.10.20141020~rtm-0ubuntu1 (74cdd5a)
+
+2014-10-20 Ricardo Mendoza
+
+        * When exiting usc, check if backlight is on and turn it off.
+          Fixes:
+          1364865 Approved by: Alberto Aguirre, PS Jenkins bot
+          (f2f1f85)
+
+2014-10-10 CI bot
+
+        * Releasing 0.0.5+14.10.20141010.1-0ubuntu1 (5c72097)
+
+2014-10-10 Alexandros Frantzis
+
+        * debian: Make u-s-c abort on fatal errors when run from lightdm
+          (bec6dee)
+
+2014-10-10 Charles Kerr
+
+        * Fix a typo that caused removeDisplayOnRequest to not correctly
+          remove cookies.
+          Fixes: 1365557 Approved by: Alberto
+          Aguirre, PS Jenkins bot (87950e5)
+
+2014-10-10 CI bot
+
+        * Releasing 0.0.5+14.10.20141010-0ubuntu1 (a9a73da)
+
+2014-10-10 Robert Carr
+
+        * Implement DBus interface for toggling touch visualization as
+          required by autopilot. Approved by: Alberto Aguirre, Cemil
+          Azizoglu (f4e5492)
+        * Add explicit G++ dependency Approved by: Alberto Aguirre, Cemil
+          Azizoglu, PS Jenkins bot (54c6640)
+
+2014-10-08 Alexandros Frantzis
+
+        * debian: Make u-s-c abort on fatal errors when run from lightdm
+          (330e159)
+
+2014-10-07 Charles Kerr
+
+        * create the caller_requests local by reference rather than by value
+          (9ee31c3)
+
+2014-09-29 Robert Carr
+
+        * Even more explicit G++ dependencies (67809e2)
+        * No need to bump client version dep (48b3c2f)
+        * Bump mir dependency (7fef257)
+
+2014-09-22 Robert Carr
+
+        * Merge upstream (9755bd1)
+
+2014-09-17 CI bot
+
+        * Releasing 0.0.5+14.10.20140917-0ubuntu1 (377b0b3)
+
+2014-09-17 Alberto Aguirre
+
+        * Add worker thread to handle incoming DBus requests. (c66d711)
+
+2014-09-17 Ricardo Mendoza
+
+        * Check first (e6deeb4)
+        * Turn off backlight when exiting (63cdc4c)
+
+2014-09-16 Alberto Aguirre
+
+        * Small cleanup (bde0191)
+
+2014-09-15 Alberto Aguirre
+
+        * Add worker thread to handle incoming dbus requests. (7ba6915)
+
+2014-09-10 CI bot
+
+        * Releasing 0.0.5+14.10.20140910-0ubuntu1 (707b1ed)
+
+2014-09-10 Vojtech Bocek
+
+        * This fixes backlight problems on Nexus 5. Android does things in
+          this order, and the kernel drivers don't work correctly if
+          the brightness is set after the panel is powered down.
+          Approved by: Alberto Aguirre (d4c69f9)
+
+2014-09-08 Cemil Azizoglu
+
+        * Force rebuild. (7c49ad6)
+
+2014-09-05 Vojtech Bocek
+
+        * Set screen brightness to 0 before powering down the panel (02b67a4)
+
+2014-09-05 Robert Carr
+
+        * Add explicit G++ dependency (d39682e)
+
+2014-09-04 Robert Carr
+
+        * Implement dbus interface for touch visualizer (3032da6)
+        * Preparation work for touch visualization toggling (1d67e3e)
+
+2014-08-29 CI bot
+
+        * Releasing 0.0.5+14.10.20140829-0ubuntu1 (219696f)
+
+2014-08-29 Daniel van Vugt
+
+        * Rebuild for the Mir 0.7.0 release.
+          Fixes: 1355005 (e1e259d)
+
+2014-08-26 Cemil Azizoglu
+
+        * Force rebuild. (a1d490c)
+
+2014-08-18 Daniel van Vugt
+
+        * Merge latest changes back from trunk. (c8e57f7)
+
+2014-08-15 Daniel van Vugt
+
+        * When building static library "usc.a" make sure you use
+          MIRSERVER_STATIC_LDFLAGS or else the Requires.private
+          information from mirserver.pc won't be used, leading to
+          linkage failure (LP: #1355609) (5d59fbd)
+
+2014-08-14 CI bot
+
+        * Releasing 0.0.5+14.10.20140814-0ubuntu1 (d483cd0)
+
+2014-08-14 Alberto Aguirre
+
+        * Request disabling of system suspend on first boot or when powerd
+          restarts (if needed)
+          Fixes: 1353647 Approved by: Michael
+          Terry, Kevin DuBois, PS Jenkins bot (7abc5be)
+        * Add DBus method to configure inactivity timeouts
+          Fixes: 1230345
+          Approved by: Michael Terry, PS Jenkins bot (0bd0e17)
+        * Cancel timers when configuring timeouts in case timers are
+          disabled. (5c27296)
+        * Simplify logic to disable timers (05f83e8)
+        * Allow individual inactivity timers to be disabled if timeout is 0.
+          (6781e0b)
+        * Simplify changes (bbb4266)
+        * Merge lp:unity-system-compositor (632df04)
+        * Add DBus method to configure inactivity timeouts (1e1121b)
+
+2014-08-12 Daniel van Vugt
+
+        * Document! (3ecfd57)
+        * When building static library "usc.a" make sure you use
+          MIRSERVER_STATIC_LDFLAGS or else the Requires.private
+          information from mirserver.pc won't be used, leading to
+          linkage failure (LP: #1355609) (135a3f2)
+
+2014-08-11 CI bot
+
+        * Releasing 0.0.4+14.10.20140811-0ubuntu1 (f133184)
+
+2014-08-11 Alan Griffiths
+
+        * Bump ABI for Mir 0.6.0 release. Ignore unknown command line
+          arguments. Use the libraries suggested by mirserver
+          package config.
+          Fixes: 1355005 Approved by: Cemil Azizoglu
+          (65b48ef)
+
+2014-08-11 Alberto Aguirre
+
+        * Request disabling of system suspend on first boot or when powerd
+          restarts (if needed) (865a7c9)
+
+2014-08-11 Alan Griffiths
+
+        * Ignore unknown command line arguments (e1f3590)
+
+2014-08-05 Alan Griffiths
+
+        * Use the libraries suggested by mirserver package config. (15ab770)
+
+2014-08-05 Cemil Azizoglu
+
+        * Merge trunk back. (1fc85e9)
+
+2014-08-05 Alan Griffiths
+
+        * Link against mirserver (785a68b)
+
+2014-08-04 CI bot
+
+        * Releasing 0.0.4+14.10.20140804-0ubuntu1 (0d0d3aa)
+
+2014-08-04 Alberto Aguirre
+
+        * SessionSwitcher: check if a session is being tracked before
+          attempting to remove it
+          Fixes: 1351444 Approved by:
+          Michael Terry, PS Jenkins bot, Alexandros Frantzis
+          (dd5aa99)
+
+2014-08-04 Alan Griffiths
+
+        * Link against mirserver (26a08d9)
+
+2014-08-01 Alberto Aguirre
+
+        * SessionSwitcher: check if a session is being tracked before
+          attempting to remove (35dcf02)
+
+2014-07-30 Cemil Azizoglu
+
+        * Merge trunk back. (2ebc076)
+
+2014-07-23 Kevin Gunn
+
+        * bump dep to mir0.6 (64a76a6)
+
+2014-07-22 Kevin Gunn
+
+        * merge trunk (302614e)
+
+2014-07-22 CI bot
+
+        * Releasing 0.0.4+14.10.20140722-0ubuntu1 (634c493)
+
+2014-07-22 Alberto Aguirre
+
+        * Turn screen on when long press alarm fires (LP: #1344101)
+          Fixes:
+          1344101 Approved by: PS Jenkins bot, Alexandros Frantzis
+          (5815c3d)
+        * Attempt to sync up sys state when powerd is already up (LP:
+          #1343919)
+          Fixes: 1343919 Approved by: PS Jenkins bot,
+          Alexandros Frantzis (d99a9f0)
+        * Make power_key_ignore_timeout default to two-seconds. (3a1e1cd)
+
+2014-07-21 Alberto Aguirre
+
+        * Attempt to sync up sys state when powerd is already up (LP:
+          #1343919) (d543a6e)
+        * Turn screen on when long press alarm fires (LP: #1344101) (eb9a676)
+
+2014-07-18 CI bot
+
+        * Releasing 0.0.4+14.10.20140718-0ubuntu1 (01a9d7c)
+
+2014-07-18 Alexandros Frantzis
+
+        * First steps of refactoring to improve code comprehensibility and
+          testability
+          Fixes: 1339843 Approved by: Michael Terry,
+          Alan Griffiths, PS Jenkins bot, Alberto Aguirre (aa559d3)
+        * Mark sessions as ready after two posted frames (ff8a8ba)
+        * Sync with lp:unity-system-compositor (fbea5db)
+
+2014-07-17 CI bot
+
+        * Releasing 0.0.4+14.10.20140717-0ubuntu1 (5e09422)
+
+2014-07-17 Robert Carr
+
+        * Mir display server 0.5.0 release. Approved by: kevin gunn (f8c1fa8)
+
+2014-07-17 Cemil Azizoglu
+
+        * merge trunk back. (dfb59b6)
+
+2014-07-16 CI bot
+
+        * Releasing 0.0.4+14.10.20140716-0ubuntu1 (618b763)
+
+2014-07-16 Alberto Aguirre
+
+        * Avoid blocking QT DBus thread (LP: #1342745)
+          Fixes: 1342745
+          Approved by: PS Jenkins bot (b3edea8)
+        * Avoid blocking QT DBus thread (LP: #1342745) (1aca27c)
+
+2014-07-15 CI bot
+
+        * Releasing 0.0.4+14.10.20140715-0ubuntu1 (dadd747)
+
+2014-07-15 Alberto Aguirre
+
+        * Block turning on backlight or display until powerd signals we are
+          completely out of suspend mode. Approved by: PS Jenkins
+          bot (79f60e1)
+        * Only modify backlight when display is on. (e1319f0)
+        * Encapsulate wait for active state  in powerd_mediator. (a04f292)
+
+2014-07-15 Robert Carr
+
+        * Remove forwarding override of add_prompt_provider_process_for as it
+          has been deleted upstream (9ec8759)
+
+2014-07-15 Alberto Aguirre
+
+        * merge lp:~ricmm/unity-system-compositor/block-until-power-state
+          (7e339c8)
+
+2014-07-15 Cemil Azizoglu
+
+        * Bump Mir dependency. (b696370)
+        * merge lp:u-s-c/trunk (dae866e)
+
+2014-07-14 Alexandros Frantzis
+
+        * Destroy objects properly to avoid Qt warnings (ceee0f9)
+
+2014-07-11 Alexandros Frantzis
+
+        * Ensure the QCoreApplication will quit when we are shutting down
+          (666e757)
+
+2014-07-09 Alexandros Frantzis
+
+        * Fix session switching requirements (754b547)
+        * First steps of refactoring to improve code comprehensibility and
+          testability (c724652)
+
+2014-07-03 CI bot
+
+        * Releasing 0.0.4+14.10.20140703.1-0ubuntu1 (5c0615c)
+
+2014-07-03 Alberto Aguirre
+
+        * Disable inactivity and power key handling for desktop. Fixes LP:
+          #1337325
+          Fixes: 1337325 (0416475)
+        * Update command line since we are not using bool_switch anymore
+          (fda9bfc)
+        * Undo version bump in replaces/breaks (0f5b923)
+        * Make bool options consistent in use (i.e. avoid bool_switch)
+          (be164a3)
+        * Change powerd from Recommends to Suggests as it's not needed in
+          desktop. (cb6f46d)
+        * Disable inactivity and power key handling for desktop (68ecca9)
+        * Add option to disable inactivity and power key handling. (62cdb92)
+        * Fix version numbers (3e021ce)
+
+2014-07-02 Ricardo Mendoza
+
+        * Allow for waiting for powerd state changes in order to block
+          compositor starting/stopping on the correct power state
+          being settled (096351a)
+
+2014-07-02 CI bot
+
+        * Releasing 0.0.4+14.10.20140702-0ubuntu1 (7c7d548)
+
+2014-07-02 Cemil Azizoglu
+
+        * Bump Mir dependencies for 0.4.0 release. (4f66ead)
+
+2014-07-01 Alberto Aguirre
+
+        * merge lp:unity-system-compositor (3d2aa3b)
+
+2014-07-01 CI bot
+
+        * Releasing 0.0.4+14.10.20140701-0ubuntu1 (dab48b2)
+
+2014-07-01 Alberto Aguirre
+
+        * Request disabling suspend before turning backlight/display on (LP:
+          #1336411)
+          Fixes: 1336411 (181955d)
+        * Request disabling suspend before turning backlight/display on (LP:
+          #1336411) (830a39c)
+
+2014-06-26 Alberto Aguirre
+
+        * merge lp:unity-system-compositor (8569134)
+
+2014-06-26 Daniel d'Andrada
+
+        * Update to latest lp:mir/devel (b046a33)
+        * Update to lp:mir/devel revision 1723 with
+          lp:~andreas-pokorny/mir/input-sender on top (515594c)
+
+2014-06-26 Cemil Azizoglu
+
+        * Bump mir dependencies to 0.4.0. (7afbd06)
+
+2014-06-25 CI bot
+
+        * Releasing 0.0.4+14.10.20140625-0ubuntu1 (51ee0f3)
+
+2014-06-25 Alberto Aguirre
+
+        * Migrate display power state handling from powerd to usc (26dca91)
+        * Always watch for powerd interface restart (0cc3d64)
+        * Rename is_invalid_reason to avoid double negatives. (d15c076)
+
+2014-06-24 Alberto Aguirre
+
+        * Add dbus watcher to wait for powerd to become available if its DBus
+          interface is not available when usc starts. (762d84d)
+
+2014-06-23 Alberto Aguirre
+
+        * Turn off screen during clean shutdown (176c256)
+
+2014-06-20 Alberto Aguirre
+
+        * Update changelog (6e6e5df)
+        * merge trunk - fix simple conflict (bf454c9)
+
+2014-06-19 CI bot
+
+        * Releasing 0.0.3+14.10.20140619-0ubuntu1 (45f7e81)
+
+2014-06-19 Michael Terry
+
+        * Kill the boot animation spinner when not needed, saving resources
+
+          Fixes: 1331550, 1332314 (5a26564)
+        * Kill spinner when not needed (46df912)
+
+2014-06-19 Alberto Aguirre
+
+        * Add powerd to Recommends (c22bb88)
+        * Only start compositor when turning on screen. (f648119)
+        * Use new create_alarm api (3a85ae4)
+        * merge trunk (d923d03)
+
+2014-06-18 CI bot
+
+        * Releasing 0.0.3+14.10.20140618.1-0ubuntu1 (ff81501)
+
+2014-06-18 Cemil Azizoglu
+
+        * Updated for Mir 0.3.0 release. (9496fc8)
+
+2014-06-18 Alberto Aguirre
+
+        * Add trust session apis to session and shell wrappers (fb54914)
+
+2014-06-17 Alberto Aguirre
+
+        * Reset timers when changing timeout values. (b17afce)
+        * Turn on screen when a keepDisplayOn request is received (1dd5846)
+        * Refactor backlight state machine (9105116)
+
+2014-06-16 Alberto Aguirre
+
+        * Change default inactivity timeouts (04b9771)
+        * fix auto_brightness state machine (19527a5)
+        * Proxy brightness and auto brightness parameters. (fb6d32d)
+        * Add some logging (1b14cbe)
+        * Add console dbus access policy as in powerd (77359a4)
+        * merge trunk (2a440bb)
+
+2014-06-13 Cemil Azizoglu
+
+        * Bump Mir server dependency for Mir 0.3.0 release. (ddb1abe)
+
+2014-06-12 Cemil Azizoglu
+
+        * Merge trunk. (1f41df3)
+
+2014-06-12 Alberto Aguirre
+
+        * Add cursor apis to session wrapper (065d9f3)
+
+2014-06-09 Alberto Aguirre
+
+        * Merge trunk. (da690dd)
+
+2014-06-05 CI bot
+
+        * Releasing 0.0.3+14.10.20140605-0ubuntu1 (93c01ef)
+
+2014-06-05 Cemil Azizoglu
+
+        * Bumped Mir server ABI to 20. (86d72e7)
+
+2014-06-03 Alberto Aguirre
+
+        * Compatiblity changes with mir 0.2.0 (89555c8)
+        * Remove cyclic dependency between the_scene() and
+          the_system_compositor_shell() Mark sessions ready after
+          one swap buffers not two. (0ebb517)
+
+2014-06-03 Kevin Gunn
+
+        * update debian changelog (166a0ab)
+
+2014-06-02 Cemil Azizoglu
+
+        * Bumped Mir server ABI version to 20. (e490b1e)
+
+2014-06-02 Alberto Aguirre
+
+        * One more override (7f798c8)
+        * Add more override (613a161)
+        * Compatibility changes with mir 0.2.0 (2526a8c)
+
+2014-06-02 Michał Sawicz
+
+        * Merge trunk. (0cb760a)
+
+2014-05-30 Alberto Aguirre
+
+        * Add support for keeping display on (e813ef1)
+
+2014-05-29 CI bot
+
+        * Releasing 0.0.3+14.10.20140529-0ubuntu1 (24d6149)
+
+2014-05-29 Michael Terry
+
+        * Wait until a session has content ready to display before switching
+          to it. (7068604)
+        * This branch adds a new option "--spinner=/path" which allows for an
+          interstitial 'busy wait' program to be specified during
+          boot and between greeter and user sessions. (31d5209)
+        * Bump version (cf032fa)
+
+2014-05-28 Alberto Aguirre
+
+        * Avoid turning off display when power key is held on a short time.
+          (fbebf24)
+
+2014-05-21 Alberto Aguirre
+
+        * Add headers to source list (326c5f7)
+        * Remove power key dbus conf install from debin install rules
+          (fedc7a2)
+        * Remove powerkey dbus conf install step (bcd571c)
+        * Reset backlight to normal brightness when screen is already on and
+          a power on state change is requested (c70b0a6)
+
+2014-05-20 Alberto Aguirre
+
+        * Remove emitting signal on long press of power key Change default
+          timeout for long press detection of power key to 5secs
+          Initiate a system shutdown when detecting long press of
+          power key Emit and accept reasons for display power state
+          changes (44ab02c)
+
+2014-05-13 Alberto Aguirre
+
+        * Use mir timer support (33bc7b7)
+
+2014-05-06 Michael Terry
+
+        * Merge from new-gl-spinner (7c24694)
+        * Make libandroid-properties optional and only build-dep on it on
+          supported architectures (a5386de)
+        * Add scene override so we only show the surfaces USC wants to
+          (f5b2471)
+
+2014-05-02 Alberto Aguirre
+
+        * merge main branch (b4f9aaa)
+        * merge main branch (be04f9c)
+
+2014-05-01 Michael Terry
+
+        * Merge from new-gl-screen (6173ab9)
+        * Merge from trunk (fc7d734)
+
+2014-04-30 CI bot
+
+        * Releasing 0.0.2+14.10.20140430.1-0ubuntu1 (e8d7dbc)
+
+2014-04-30 Alexandros Frantzis
+
+        * Keep the compositor running even when the screen is turned off
+          (c8166bb)
+
+2014-04-30 Alberto Aguirre
+
+        * mir019 (7a3d462)
+
+2014-04-25 Alberto Aguirre
+
+        * Use powerd's dim value now that is exposed (2eb2c11)
+
+2014-04-15 Alberto Aguirre
+
+        * Compatibility with Mir 0.1.9 (d83e29d)
+
+2014-04-11 CI bot
+
+        * Releasing 0.0.2+14.04.20140411-0ubuntu1 (e278dc7)
+
+2014-04-11 Kevin Gunn
+
+        * unchanged, rebuild (9254a60)
+
+2014-04-10 Michael Terry
+
+        * Merge from new-gl-screen (8daea5c)
+
+2014-04-10 Mirco Müller
+
+        * Removed all the perspective projection... hooked up the gu-based
+          size-calculation... thus had to make the geometry static
+          and animate the texture-coordinates. (528085d)
+        * Leave spinning-speed at 360°/6 sec. *sigh* (8601db9)
+
+2014-04-09 Mirco Müller
+
+        * Also drawing and fading in the glow behind the logo now... made the
+          whole spinning a bit slower... now needs 8 sec. instead of
+          6 secs. for a full 360°-turn... design wanted it a tad
+          slower but didn't give any exact values, so this is my
+          best guess. (44d2794)
+        * Forgot the architecture switch from all to any... otherwise the
+          packages for ubuntu-desktop-mir and
+          unity-system-compositor-autopilot don't build under
+          cross-compiling. (3aee0ff)
+        * Fix debian/control to make u-s-c work with cross-compiling.
+          (e1e71e3)
+
+2014-04-08 Alexandros Frantzis
+
+        * Keep the compositor running even when the screen is turned off
+          (f6d4981)
+
+2014-04-08 Michael Terry
+
+        * Merge from new-gl-screen (0a91fe8)
+        * Merge from trunk (56832fd)
+
+2014-04-07 Michael Terry
+
+        * Undo Mir 0.1.9 API changes, we'll re-focus against 0.1.8 (ffaae0e)
+
+2014-04-07 Kevin Gunn
+
+        * rebuild commit (2b158ef)
+
+2014-04-04 Michael Terry
+
+        * Update for Mir changes (b19343d)
+        * Merge from new-gl-screen (b367c96)
+        * Don't fade out logo, until we get fancier synchronization with
+          greeter (ac798a6)
+
+2014-04-03 CI bot
+
+        * Releasing 0.0.2+14.04.20140403-0ubuntu1 (e63e17e)
+
+2014-04-03 Robert Carr
+
+        * allow hw cursor option
+          Fixes: 1289072 (4004922)
+
+2014-04-02 Michael Terry
+
+        * More changes to match Mir upstream (612f527)
+
+2014-04-02 Alberto Aguirre
+
+        * Add handler for managing screen power state. (8c5f4f7)
+
+2014-04-02 Robert Carr
+
+        * Remove stray n (2fc7c3f)
+
+2014-04-02 Mirco Müller
+
+        * Seperated glow from logo and made them two files... updated
+          makefile and source to reflect this. (0c97252)
+
+2014-03-31 Michael Terry
+
+        * Update for latest Mir changes (c02279d)
+
+2014-03-28 Mirco Müller
+
+        * Added support to read GRID-UNIT value directly from settings file.
+          (c2e0f4c)
+        * Don't spin like devil... we want it clock-wise :) (7c5991f)
+        * Got rid of unused variables. (7455695)
+        * Forgot do update the build-dependency in debian/control. (597a636)
+        * Implemented time-based/fps-independent animation based on
+          Design-spec. (2577095)
+
+2014-03-27 Mirco Müller
+
+        * Updated spinner-asset with new artwork from Design. (91f624f)
+
+2014-03-21 Michael Terry
+
+        * Wait for next to be ready before showing active on boot (306fbd5)
+        * Merge from new-gl-screen branch (9e764f0)
+        * Make background black and remove text (b4d5199)
+
+2014-03-19 Michael Terry
+
+        * Use raise() rather than set_focus_to() for next session, to avoid
+          showing it momentarily (bd6ba56)
+
+2014-03-19 Robert Carr
+
+        * Add option to enable hardware cursor (ab07062)
+
+2014-03-19 Michael Terry
+
+        * Wait to switch to new session until we have buffers for it
+          (8a21656)
+
+2014-03-18 Michael Terry
+
+        * Merge from trunk (c18f705)
+
+2014-03-17 Michael Terry
+
+        * Merge from trunk (58589ac)
+
+2014-03-17 CI bot
+
+        * Releasing 0.0.2+14.04.20140317.2-0ubuntu1 (dbae301)
+
+2014-03-17 Kevin Gunn
+
+        * bump to mir0.1.7 (d0f76d3)
+
+2014-03-17 Alan Griffiths
+
+        * Changes for Mir 0.1.7 (866018b)
+        * Remove environment override for opsolete Mir option (5a2ec6f)
+        * merge
+          lp:~kgunn72/unity-system-compositor/update-configure-output-removal
+          (88c6a63)
+        * merge lp:unity-system-compositor (6a1ed1e)
+
+2014-03-14 Kevin Gunn
+
+        * bump debian build dep to mir0.1.7 (369bc45)
+
+2014-03-11 Michael Terry
+
+        * Don't need to specify LIBEXECDIR anymore (e638739)
+        * Move spinner executable to more accessible location; don't use it
+          by default until design is finished (3485e97)
+        * Merge from trunk (55b1671)
+
+2014-03-11 Alan Griffiths
+
+        * weaken coupling (5811526)
+        * Tidy up config options (ebd52f2)
+
+2014-03-11 CI bot
+
+        * Releasing 0.0.2+14.04.20140311.2-0ubuntu1 (a7bf822)
+        * No change rebuild against Qt 5.2.1. (19ed42e)
+        * Releasing 0.0.2+14.04.20140311.1-0ubuntu1 (21b1c24)
+
+2014-03-11 Michael Terry
+
+        * Make sure that the active session has focus when multiple sessions
+          are opened. (3d4161c)
+
+2014-03-11 CI bot
+
+        * Add an optional delay when powering off screen. (d263fc1)fixes: lp:
+          #1233564
+          Fixes: 1233564
+
+2014-03-11 Robert Ancell
+
+        * Install LightDM configuration into /usr/share so it's not kept
+          around by dpkg (5fbfb64)
+
+2014-03-11 CI bot
+
+        * Releasing 0.0.2+14.04.20140311-0ubuntu1 (83cbb32)
+
+2014-03-11 Kevin Gunn
+
+        * bump debian dep to mir0.1.6 (3181b3d)
+
+2014-03-10 Michael Terry
+
+        * Move update_focus call to after the surface is created, not after
+          session is opened (0f26181)
+        * Some tweaks (e71b991)
+        * Add some info for logs (b5217a9)
+        * Make session-raising logic separate and hopefully more clear
+          (43a141f)
+        * Add initial French translation so that the packaging has something
+          to install in /usr/share/locale (e9e6eed)
+        * Add missing locale.h header (3770afa)
+        * Add translation support (b811ece)
+        * Fix possible uninitialized variable (bb0af30)
+        * Integrate Mirco's spinner app (76d2975)
+
+2014-03-08 Michael Terry
+
+        * hide and show spinner session as needed (5762a79)
+        * Use spinner session as fallback (8dba08f)
+        * Merge in greeter-depth branch (989fbee)
+        * Snapshot spinner app and launch work (7f94599)
+
+2014-03-05 Kevin Gunn
+
+        * bring option file parsing back (d8e3af6)
+        * resolve merge conflict, merge
+          lp:~albaguirre/unity-system-compositor/add-power-off-delay-option
+          (78033e8)
+
+2014-03-03 Kevin Gunn
+
+        * updated for removing configure_output, direct config item setting
+          (cd38c05)
+        * Updates for new mir server config options (63a3160)
+
+2014-03-03 Alan Griffiths
+
+        * Rework configuration to match Mir 0.1.6 (328aebc)
+
+2014-03-01 Alberto Aguirre
+
+        * Update to address server config changes in mir (d5a0443)
+
+2014-02-28 Kevin Gunn
+
+        * bump debian dep to mir 0.1.6 (0c29637)
+
+2014-02-26 Michael Terry
+
+        * Drop depthId fiddling, now that we more actively police the active
+          focus (b7913b0)
+        * Slight cleanup (ff56730)
+        * Restore focus when new sessions open too (f8088b0)
+        * Add another log line for ease of future debugging (35a3008)
+        * Add support for queuing up an active session as well as giving back
+          keyboard focus to an active session when setting the next
+          one (b57c702)
+
+2014-02-26 Alberto Aguirre
+
+        * Add an optional delay when powering off screen. (535dbb3)
+
+2014-02-24 Michael Terry
+
+        * Merge from trunk (5f09d9b)
+
+2014-02-21 Michael Terry
+
+        * Update for Mir changes (e67cb1c)
+
+2014-02-12 CI bot
+
+        * Releasing 0.0.2+14.04.20140212.1-0ubuntu1 (15467a6)
+
+2014-02-12 Alan Griffiths
+
+        * bump dep to mir0.1.5 and update shell interfaces (2ab835e)
+
+2014-02-10 Michael Terry
+
+        * Merge from trunk (6ce3826)
+
+2014-02-10 Alan Griffiths
+
+        * Forward parameters to open_session() correctly (0b40598)
+
+2014-02-08 Kevin Gunn
+
+        * update pid for shell inheritence (be3abe8)
+
+2014-02-06 Kevin Gunn
+
+        * bump dep on mir0.1.5 debian version (2b41b8d)
+
+2014-02-04 CI bot
+
+        * Releasing 0.0.2+14.04.20140204-0ubuntu1 (a0f3fc9)
+
+2014-02-04 Kevin Gunn
+
+        * bump debian version for mir to 0.1.4 (ef1ba07)
+
+2014-02-03 Kevin Gunn
+
+        * update extra arg feild for configure_output func call to mir
+          (dedc13d)
+
+2014-01-28 Kevin Gunn
+
+        * update use of configure_output signature (8d72d75)
+
+2014-01-17 Automatic PS uploader
+
+        * Releasing 0.0.2+14.04.20140116-0ubuntu1 (revision 110 from
+          lp:unity-system-compositor). (1498377)
+
+2014-01-16 Automatic PS uploader
+
+        * Releasing 0.0.2+14.04.20140116-0ubuntu1, based on r110 (9c36e86)
+
+2014-01-14 Michael Terry
+
+        * Force the screen to redraw after turning the display back on (LP:
+          #1255045). Also stop the compositor when the screen is
+          off. Otherwise it will spin in the background, eating
+          battery.
+          Fixes: https://bugs.launchpad.net/bugs/1255045.
+          (e12a13b)
+
+2014-01-14 Kevin Gunn
+
+        * bump debian version for mir dependency to 0.1.4 (9e2563f)
+
+2014-01-13 Michael Terry
+
+        * Adjust for mir API changes (578de22)
+
+2014-01-10 Michael Terry
+
+        * Force the screen to redraw after turning the display back on (LP:
+          #1255045). Also stop the compositor when the screen is
+          off. Otherwise it will spin in the background, eating
+          battery.
+          Fixes: https://bugs.launchpad.net/bugs/1255045.
+          (2935e05)
+
+2014-01-08 Automatic PS uploader
+
+        * Releasing 0.0.2+14.04.20140108.1-0ubuntu1 (revision 108 from
+          lp:unity-system-compositor). (92779c5)
+        * Releasing 0.0.2+14.04.20140108.1-0ubuntu1, based on r108 (1031bd7)
+
+2014-01-08 Kevin Gunn
+
+        * bump debian version dependency for mir to 0.1.3 to force rebuild.
+          (7624db5)
+
+2014-01-07 Robert Ancell
+
+        * Commit to wakeup Jenkins. WAKE UP! (e828384)
+        * Install LightDM configuration into /usr/share so it's not kept
+          around by dpkg (b4dd463)
+
+2014-01-02 Kevin Gunn
+
+        * bump debian version dependency for mir to 0.1.3 to force rebuild
+          (4255c60)
+
+2013-12-11 Michael Terry
+
+        * LightDM recently got support for proper fallback support when one
+          seat type can't be used.  As a result, LightDM took out
+          the built-in support in the unity seat type to fallback to
+          xlocal.  Let's add it back in using the new syntax.
+          (4e83f52)
+
+2013-12-10 Michael Terry
+
+        * Use new fallback syntax in lightdm to use X if
+          unity-system-compositor can't run (1bd574f)
+
+2013-12-09 Michael Terry
+
+        * Override surface factory rather than using shell's
+          create_surface_for call (19646f3)
+
+2013-12-01 Michael Terry
+
+        * Merge from trunk (815f7cc)
+
+2013-11-28 Automatic PS uploader
+
+        * Releasing 0.0.2+14.04.20131128.2-0ubuntu1 (revision 105 from
+          lp:unity-system-compositor). (9c85677)
+        * Releasing 0.0.2+14.04.20131128.2-0ubuntu1, based on r105 (4e0b1a3)
+
+2013-11-26 Alan Griffiths
+
+        * Implement a SystemCompositorShell to keep track of sessions instead
+          of abusing the (soon to be private)
+          mir::shellSessionContainer. (b514111)
+
+2013-11-25 Kevin Gunn
+
+        * update mir build dep debian 0.1.2 (37f6712)
+
+2013-11-24 Michael Terry
+
+        * Merge from trunk (5392d1b)
+
+2013-11-22 Alan Griffiths
+
+        * merge lp:unity-system-compositor (a52e8b9)
+        * merge
+          lp:~alan-griffiths/unity-system-compositor/dont-use-SessionContainer
+          (c4d2300)
+
+2013-11-22 Kevin Gunn
+
+        * update mir build dep debian 0.1.2 (3a72813)
+
+2013-11-21 Alan Griffiths
+
+        * ApplicationSession is a Mir implementation class that shouldn't be
+          used by USC. Use shell::Session instead. (92538d6)
+
+2013-11-20 Automatic PS uploader
+
+        * Releasing 0.0.2+14.04.20131120.1-0ubuntu1 (revision 101 from
+          lp:unity-system-compositor). (1b4961f)
+        * Releasing 0.0.2+14.04.20131120.1-0ubuntu1, based on r101 (8fb02e5)
+
+2013-11-20 Timo Jyrinki
+
+        * Clean the moved conffile when upgrading from previous version. (LP:
+          #1253008).
+          Fixes: https://bugs.launchpad.net/bugs/1253008.
+          (5901584)
+        * Use a .maintscript instead (af58b72)
+
+2013-11-20 Alan Griffiths
+
+        * merge lp:unity-system-compositor (d50e1ea)
+
+2013-11-20 Timo Jyrinki
+
+        * Clean the moved conffile when upgrading from previous version.
+          (b0f1a99)
+
+2013-11-20 Kevin Gunn
+
+        * mir server abi and api broke, updating dependency to deb 0.1.1
+          (2fcd41d)
+
+2013-11-19 Michael Terry
+
+        * Add DBus interface for com.canonical.Unity.Screen to USC. (7c070a7)
+        * Merge from trunk (f2b556c)
+
+2013-11-19 Robert Bruce Park
+
+        * Stop depending on libboost-all-dev, it is verboten. (ab7b6a2)
+
+2013-11-19 Michael Terry
+
+        * Merge from trunk (afedcd6)
+
+2013-11-19 Robert Bruce Park
+
+        * Fix trunk merge mistake. (3cf53c4)
+
+2013-11-19 Michael Terry
+
+        * Clean some lintian warnings. (f5d52d8)
+
+2013-11-19 Robert Bruce Park
+
+        * wrap-and-sort -a -t again. (f5793ae)
+        * Merge trunk. (3ce6b39)
+        * Add some missing deps. (b34e66d)
+
+2013-11-19 Michael Terry
+
+        * Don't have unity-system-compositor depend on xmir. (b8b0bf6)
+
+2013-11-19 Robert Bruce Park
+
+        * wrap-and-sort -a -t (767936b)
+        * libboost-all-dev is verboten. (912a2ee)
+
+2013-11-13 Alan Griffiths
+
+        * Remove dependency on SessionContainer (a7201eb)
+        * merge lp:~alan-griffiths/unity-system-compositor/fix-local-build
+          (c98b856)
+        * mir/shell/focus_setter.h has gone private, use
+          mir/shell/focus_controller.h instead (4380ebd)
+        * Delete unused code (86cc313)
+        * Use the Mir libraries detected by pkg_check_modules (be0c427)
+
+2013-11-12 Alan Griffiths
+
+        * merge lp:unity-system-compositor (7c303d9)
+
+2013-11-12 Michael Terry
+
+        * Separate out xmir dependency (73cc4a2)
+
+2013-11-05 Michael Terry
+
+        * Merge from trunk (7a7e850)
+
+2013-10-31 Michael Terry
+
+        * Fix debhelper token (29efdfc)
+        * Clean up some lintian warnings (0d6f9a2)
+
+2013-10-31 Kevin Gunn
+
+        * mirserver api & abi break, bump build dep (5fa85e5)
+
+2013-10-31 Michael Terry
+
+        * Use ScopeGuard for qt thread too (16437d9)
+        * Move an include from a header into a source file (acff1d3)
+        * Default to a public file socket, if one is used. (2c38b87)
+        * Fix tabbing (409f3f0)
+        * Join outside of run_mir (cb73571)
+        * Run QCoreApplication in a new thread (d58629a)
+        * Simplify policy file; start dbus service later (09f3d3a)
+        * Generate interface file and adaptor automatically (3212595)
+        * Move com.canonical.Unity.Screen interface from unity-mir to u-s-c
+          (b55ecfc)
+
+2013-10-30 Michael Terry
+
+        * Default to --public-socket=true (87476b1)
+
+2013-10-29 Alan Griffiths
+
+        * ApplicationSession is a Mir implementation class that shouldn't be
+          used by USC. Use shell::Session instead (9671c38)
+
+2013-10-28 Automatic PS uploader
+
+        * Releasing 0.0.1+14.04.20131028.1-0ubuntu1 (revision 92 from
+          lp:unity-system-compositor). (aab2f15)
+        * Releasing 0.0.1+14.04.20131028.1-0ubuntu1, based on r92 (6d47c21)
+
+2013-10-28 Michael Terry
+
+        * Bump required version of Mir to 0.1.0.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1244192. (e007720)
+
+2013-10-25 Michael Terry
+
+        * Bump Mir version for libmirserver9 (350e3e5)
+
+2013-10-24 Michael Terry
+
+        * Mir trunk changed some symbols on us, so we shall follow suit.
+          (f46d268)
+
+2013-10-21 Michael Terry
+
+        * Bump required Mir (3dd60f4)
+        * Update pause/resume listener for mir trunk changes (be4f1cc)
+        * Set other surfaces at depth 0 (9d7151f)
+
+2013-10-17 Michael Terry
+
+        * First pass at assigning greeter a different depth than other
+          sessions (eeaf089)
+
+2013-10-15 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20131015-0ubuntu1 (revision 89 from
+          lp:unity-system-compositor). (0f4d8a2)
+        * Releasing 0.0.1+13.10.20131015-0ubuntu1, based on r89 (8221584)
+
+2013-10-15 Kevin Gunn
+
+        * bump mir build dep 0.0.15 & libmirserver7. (c4f04d6)
+
+2013-10-14 Kevin Gunn
+
+        * bump mir build dep 0.0.15 (4d1def3)
+
+2013-10-10 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20131009.3-0ubuntu1 (revision 87 from
+          lp:unity-system-compositor). (dd3c3c5)
+
+2013-10-09 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20131009.3-0ubuntu1, based on r87 (96fdd42)
+
+2013-10-09 Kevin Gunn
+
+        * bump mir build dep 0.0.14. (433fa35)
+
+2013-10-08 Kevin Gunn
+
+        * bump mir build dep to 0.0.14 (412bf2a)
+
+2013-10-03 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20131003.1-0ubuntu1 (revision 85 from
+          lp:unity-system-compositor). (1befb61)
+        * Releasing 0.0.1+13.10.20131003.1-0ubuntu1, based on r85 (c82f2dc)
+
+2013-10-02 Kevin Gunn
+
+        * bump the dependency on mir deb 0.0.13, libmirserver5 (c51088b)
+
+2013-09-30 Michael Terry
+
+        * Default to standalone=true. (067669b)
+        * Default to standalone=true (a03ce11)
+
+2013-09-26 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130926.1-0ubuntu1 (revision 82 from
+          lp:unity-system-compositor). (d06155d)
+        * Releasing 0.0.1+13.10.20130926.1-0ubuntu1, based on r82 (554675f)
+
+2013-09-26 Kevin Gunn
+
+        * bump build dep for new mirserver soname. (ee44d25)
+
+2013-09-25 Michael Terry
+
+        * Make the global socket we tell clients to talk to world-writable.
+          (ed26081)
+
+2013-09-25 Kevin Gunn
+
+        * bump build dependency on Mir to rebuild against latest soname
+          (9cfd064)
+
+2013-09-25 Michael Terry
+
+        * Add --public-socket option to control behavior, defaults to off
+          (f7bae14)
+
+2013-09-25 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130925-0ubuntu1 (revision 79 from
+          lp:unity-system-compositor). (e793cf0)
+        * Releasing 0.0.1+13.10.20130925-0ubuntu1, based on r79 (25e586e)
+
+2013-09-24 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130924.1-0ubuntu1 (revision 77 from
+          lp:unity-system-compositor). (9fe7b34)
+
+2013-09-24 Michael Terry
+
+        * Merge from trunk (d61f98b)
+        * Bump build dependency on Mir, to rebuild against latest SONAME.
+          (ba50ac7)
+
+2013-09-24 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130924.1-0ubuntu1, based on r77 (3157b92)
+
+2013-09-23 Michael Terry
+
+        * Bump build dependency on Mir, to rebuild against latest SONAME
+          (34552d3)
+
+2013-09-20 Robert Ancell
+
+        * Implement regex blacklist for supported OpenGL drivers (copied from
+          Compiz blacklist).
+          Fixes:
+          https://bugs.launchpad.net/bugs/1226713. (64b4747)
+        * Log the blacklist (30f23ff)
+        * Load command line options (7876393)
+        * Merge with trunk (5d579af)
+        * Set lifecycle state for clients when setting the active session.
+
+          Fixes: https://bugs.launchpad.net/bugs/1192843. (6faa184)
+        * Override mir::DefaultServerConfiguration::parse_options() correctly
+          (234d1ea)
+        * Take the opportunity to correct the add_options() usage (6915c36)
+        * Add build-dep on libgles2-mesa-dev (081c179)
+
+2013-09-19 Robert Ancell
+
+        * Load config file and use it for blacklist (cfd2561)
+        * Use new Mir interface name ServerStatus->PauseResumeListener
+          (d5064ca)
+        * Merge with trunk (5dc9d87)
+
+2013-09-18 Michael Terry
+
+        * Move chmod to main() (8d233ba)
+
+2013-09-18 Robert Ancell
+
+        * Run blacklist (6ac1c9f)
+
+2013-09-17 Robert Ancell
+
+        * Get GL strings for blacklist (9092915)
+        * Actually initialize compositor (a928d8f)
+
+2013-09-17 Michael Terry
+
+        * Whoops, duh.  Return the socket file (7857db9)
+        * Print any chmod errors (d659c8b)
+        * Make USC socket world-writable (25b19e5)
+
+2013-09-12 Robert Ancell
+
+        * Use ServerStatus to handle pause/resume (9d11e81)
+
+2013-09-11 Robert Ancell
+
+        * Use correct variable for casting to ApplicationSession (422cc62)
+
+2013-09-11 Mathieu Trudel-Lapierre
+
+        * Release 0.0.1+13.10.20130903-0ubuntu2 which was uploaded manually.
+          (e4ea5f3)
+
+2013-09-11 Robert Ancell
+
+        * Merge with trunk (e82e6a4)
+
+2013-09-10 Mathieu Trudel-Lapierre
+
+        * releasing package unity-system-compositor version
+          0.0.1+13.10.20130903-0ubuntu2 (21cc5a1)
+
+2013-09-10 Robert Ancell
+
+        * Set lifecycle state for clients when setting the active session
+          (99a28be)
+
+2013-09-06 Robert Ancell
+
+        * Prompt to restart after installing unity-system-compositor.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1221209. (8a5ce82)
+        * Get root permissions to attach lightdm and u-s-c logs. Also attach
+          the .old logs.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1221506. (bb44b08)
+        * Get root permissions to attach lightdm and u-s-c logs. Also attach
+          the .old logs (edca211)
+        * Prompt to restart after installing unity-system-compositor
+          (c2087d1)
+
+2013-09-03 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130903-0ubuntu1 (revision 71 from
+          lp:unity-system-compositor). (626b123)
+        * Releasing 0.0.1+13.10.20130903-0ubuntu1, based on r71 (43c866d)
+
+2013-08-30 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130830.1-0ubuntu1 (revision 70 from
+          lp:unity-system-compositor). (8707025)
+        * Releasing 0.0.1+13.10.20130830.1-0ubuntu1, based on r70 (2696e01)
+        * Releasing 0.0.1+13.10.20130830-0ubuntu1 (revision 69 from
+          lp:unity-system-compositor). (7aef790)
+        * Releasing 0.0.1+13.10.20130830-0ubuntu1, based on r69 (be0cc57)
+
+2013-08-29 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130829.2-0ubuntu1 (revision 68 from
+          lp:unity-system-compositor). (6829450)
+        * Releasing 0.0.1+13.10.20130829.2-0ubuntu1, based on r68 (d7cc99a)
+        * Releasing 0.0.1+13.10.20130829.1-0ubuntu1 (revision 67 from
+          lp:unity-system-compositor). (33989e3)
+        * Releasing 0.0.1+13.10.20130829.1-0ubuntu1, based on r67 (3e4c8cf)
+        * Releasing 0.0.1+13.10.20130829-0ubuntu1 (revision 66 from
+          lp:unity-system-compositor). (2e0febe)
+        * Releasing 0.0.1+13.10.20130829-0ubuntu1, based on r66 (3625a75)
+
+2013-08-28 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130828.1-0ubuntu1 (revision 65 from
+          lp:unity-system-compositor). (f9442e9)
+        * Releasing 0.0.1+13.10.20130828.1-0ubuntu1, based on r65 (846af0d)
+        * Releasing 0.0.1+13.10.20130828-0ubuntu1 (revision 64 from
+          lp:unity-system-compositor). (2731e62)
+        * Releasing 0.0.1+13.10.20130828-0ubuntu1, based on r64 (f5fda16)
+
+2013-08-28 Timo Jyrinki
+
+        * Sync to archive version to let daily release work. (094f5e0)
+        * Sync to archive version to let daily release work. (2e2ea5d)
+
+2013-08-27 Robert Ancell
+
+        * Build on the same architectures as Mir so we don't wait for
+          dependencies that will never exist (i.e. PowerPC).
+          (7e8c2f7)
+        * Build on the same architectures as mir so we don't wait for
+          dependencies that will never exist (i.e. on ppc) (ad88107)
+
+2013-08-26 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130826.1-0ubuntu1 (revision 61 from
+          lp:unity-system-compositor). (6e8582d)
+        * Releasing 0.0.1+13.10.20130826.1-0ubuntu1, based on r61 (0882fa0)
+
+2013-08-26 Robert Ancell
+
+        * Fix sleep wrapper around unity-system-compositor - currently
+          LightDM only quits the script, not the compositor due to
+          the way it is run. (54c41de)
+
+2013-08-25 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130825.1-0ubuntu1 (revision 59 from
+          lp:unity-system-compositor). (06f2ba9)
+        * Releasing 0.0.1+13.10.20130825.1-0ubuntu1, based on r59 (01ba332)
+        * Releasing 0.0.1+13.10.20130825-0ubuntu1 (revision 58 from
+          lp:unity-system-compositor). (804c5a4)
+        * Releasing 0.0.1+13.10.20130825-0ubuntu1, based on r58 (266945f)
+
+2013-08-24 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130823.3-0ubuntu1 (revision 57 from
+          lp:unity-system-compositor). (3e9bf95)
+
+2013-08-24 Robert Ancell
+
+        * Fix sleep wrapper around unity-system-compositor - currently
+          LightDM only quits the script, not the compositor due to
+          the way it is run (9239225)
+
+2013-08-23 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130823.3-0ubuntu1, based on r57 (36da93c)
+        * Releasing 0.0.1+13.10.20130823.1-0ubuntu1 (revision 56 from
+          lp:unity-system-compositor). (925cb3d)
+        * Releasing 0.0.1+13.10.20130823.1-0ubuntu1, based on r56 (98fe52e)
+        * Releasing 0.0.1+13.10.20130823-0ubuntu1 (revision 55 from
+          lp:unity-system-compositor). (5b66229)
+        * Releasing 0.0.1+13.10.20130823-0ubuntu1, based on r55 (06b5a9d)
+
+2013-08-22 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130822.2-0ubuntu1 (revision 54 from
+          lp:unity-system-compositor). (3ddf313)
+        * Releasing 0.0.1+13.10.20130822.2-0ubuntu1, based on r54 (f7f561f)
+        * Releasing 0.0.1+13.10.20130822.1-0ubuntu1 (revision 53 from
+          lp:unity-system-compositor). (ccdd3b7)
+        * Releasing 0.0.1+13.10.20130822.1-0ubuntu1, based on r53 (a7e7ff1)
+        * Releasing 0.0.1+13.10.20130822-0ubuntu1 (revision 52 from
+          lp:unity-system-compositor). (9d12c50)
+        * Releasing 0.0.1+13.10.20130822-0ubuntu1, based on r52 (fb2da6a)
+
+2013-08-21 Michael Terry
+
+        * Add the API needed for LightDM to be able to set the 'next session'
+          (but leave actually implementing the API to later).
+          (0240677)
+
+2013-08-21 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130821.1-0ubuntu1 (revision 50 from
+          lp:unity-system-compositor). (3fd50b8)
+
+2013-08-21 Michael Terry
+
+        * Drop implementation for now, but leave interface in place (04eabd9)
+        * Merge from trunk (6e961e6)
+
+2013-08-21 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130821.1-0ubuntu1, based on r50 (d25de38)
+        * Releasing 0.0.1+13.10.20130821-0ubuntu1 (revision 49 from
+          lp:unity-system-compositor). (94d6bc1)
+        * Releasing 0.0.1+13.10.20130821-0ubuntu1, based on r49 (5ff4102)
+
+2013-08-19 Robert Ancell
+
+        * Attach lightdm and unity-system-compositor logs in apport
+          submissions. (18deed1)
+        * Install apport hook.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1204284. (0963ba6)
+        * Attach PCI graphics card info to apport report. (aa8ac4f)
+        * Attach PCI graphics card info to apport report (4ad600b)
+        * Install apport hook (178ff4d)
+
+2013-08-15 Michael Terry
+
+        * Lazily create surface_builder, fixing problem where we didn't
+          recognize our own command line arguments (ecc62b6)
+
+2013-08-14 Michael Terry
+
+        * Separate greeter from normal sessions by depth id (a7e06d3)
+
+2013-08-13 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130813.1-0ubuntu1 (revision 45 from
+          lp:unity-system-compositor). (a40b3c6)
+        * Releasing 0.0.1+13.10.20130813.1-0ubuntu1, based on r45 (8318c76)
+
+2013-08-12 Michael Terry
+
+        * Merge from trunk (b83f8df)
+
+2013-08-12 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130812.4-0ubuntu1 (revision 44 from
+          lp:unity-system-compositor). (45ea49b)
+        * Releasing 0.0.1+13.10.20130812.4-0ubuntu1, based on r44 (df1cfb2)
+        * Releasing 0.0.1+13.10.20130812.3-0ubuntu1 (revision 43 from
+          lp:unity-system-compositor). (36f451a)
+        * Releasing 0.0.1+13.10.20130812.3-0ubuntu1, based on r43 (a7c6cdd)
+        * Releasing 0.0.1+13.10.20130812.2-0ubuntu1 (revision 42 from
+          lp:unity-system-compositor). (3ed20e5)
+        * Releasing 0.0.1+13.10.20130812.2-0ubuntu1, based on r42 (e1dc24a)
+
+2013-08-12 Robert Ancell
+
+        * Attach lightdm and unity-system-compositor logs in apport
+          submissions (b493884)
+
+2013-08-10 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130810.1-0ubuntu1 (revision 41 from
+          lp:unity-system-compositor). (62cc083)
+        * Releasing 0.0.1+13.10.20130810.1-0ubuntu1, based on r41 (0002077)
+
+2013-08-09 Automatic PS uploader
+
+        * Releasing 0.0.1+13.10.20130809.1-0ubuntu1 (revision 40 from
+          lp:unity-system-compositor). (3af7a4c)
+        * Releasing 0.0.1+13.10.20130809.1-0ubuntu1, based on r40 (5102c7d)
+
+2013-08-08 Robert Ancell
+
+        * Re-enable input since Mir now handles alt+ctrl+Fn keys. (406f632)
+        * Re-enable input since Mir now handles alt+ctrl+Fn keys (2527bc2)
+
+2013-08-01 Robert Carr
+
+        * Disable hardware cursor.
+          Fixes:
+          https://bugs.launchpad.net/bugs/1192916. (d6e5bbb)
+
+2013-07-25 Christopher James Halse Rogers
+
+        * Add Depends: on xserver-xorg-xmir to ensure a supported XServer.
+          (88cfe8b)
+        * Add Depends: on xserver-xorg-xmir to ensure a supported XServer
+          (172e1eb)
+
+2013-07-24 Didier Roche
+
+        * disable input for u-s-c on tvoss' advice to start on some ATI card.
+
+          Fixes: https://bugs.launchpad.net/bugs/1203070. (eaa1e7c)
+        * disable input for u-s-c on tvoss' advice to start on some ATI card
+          (f40fc4b)
+
+2013-07-18 Didier Roche
+
+        * add a dirty sleep to workaround a race when starting
+          unity-system-compositor from lightdm
+          (unity-system-compositor fails on a module load error,
+          strace workarounds it as well). (4f91af6)
+        * add a dirty sleep to workaround a race when starting
+          unity-system-compositor from lightdm (3df9ab1)
+        * Add autopilot test to ensure u-s-c is running in supported
+          configurations. (75baac8)
+
+2013-07-18 Thomi Richards
+
+        * Merge didrocks' packaging fixes. (333f61a)
+        * add an extra log message to make things more clear. (5e44f5b)
+
+2013-07-18 Didier Roche
+
+        * install autopilot tests in a cleaner way (f13ca0b)
+
+2013-07-18 Thomi Richards
+
+        * Test now checks both supported and unsupported cases. (2ad9278)
+        * Update control file to depend on autopilot. (1825e35)
+        * Merged packaging code. (1b0ba59)
+
+2013-07-18 Robert Ancell
+
+        * Package autopilot tests (46d0358)
+
+2013-07-18 Thomi Richards
+
+        * copyright header fix. (be1ad5e)
+        * Autopilot test added, verified it passes on proprietary driver.
+          (96240bf)
+
+2013-07-17 Thomi Richards
+
+        * Add COPYING file. (db46589)
+
+2013-07-18 Thomi Richards
+
+        * Added license file. (342c348)
+
+2013-07-10 Robert Carr
+
+        * Disable hardware cursor, but leave the input stack on so we can
+          later use it to manage vts (f37e7a1)
+
+2013-07-09 Michael Terry
+
+        * Rough cut at supporting a DM message to set the next sessio.
+          doesn't do anything once that message is received yet
+          (43e79a5)
+
+2013-07-03 Robert Ancell
+
+        * Fix --from-dm-fd and --to-dm-fd command line options being broken.
+
+          Fixes: https://bugs.launchpad.net/bugs/1197232. (3cf8087)
+        * Fix --from-dm-fd and --to-dm-fd command line options being broken
+          (747650a)
+
+2013-07-01 Robert Ancell
+
+        * Add a --version option. (a78ed02)
+
+2013-06-30 Didier Roche
+
+        * use correct DEP5 url. (44e5dd0)
+
+2013-06-28 Didier Roche
+
+        * use correct debian/copyright url (9cc84bc)
+
+2013-06-28 Robert Ancell
+
+        * Add a --version option (ee4d253)
+
+2013-06-27 Didier Roche
+
+        * Prepare unity system compistor to follow daily release packaging
+          guidelines. As per discussion, move unity-system-compistor
+          to sbin. (00a56e3)
+        * remove protobuf-compiler build-dep (30469a8)
+        * lightdm is handling the fallback, nor Mir (8c6e11e)
+
+2013-06-26 Didier Roche
+
+        * changelog bootstrap + move to sbin (de46513)
+        * misc minor fixes in debian/control (7d06149)
+        * build in parallel and prepare in case we ship multiple files
+          (6f723ae)
+
+2013-06-21 Robert Ancell
+
+        * Use lighdm.conf.d instead of debconf. (cd80e8b)
+        * Add missing files (8f5939d)
+        * Use lighdm.conf.d instead of debconf (e8a0b60)
+
+2013-06-20 Robert Ancell
+
+        * Allow use of standard Mir command line args. (fcd3fd4)
+        * Allow use of standard Mir command line args (02b4959)
+
+2013-06-13 Christopher James Halse Rogers
+
+        * Automatically enable unity-system-compositor on install, gated on a
+          debconf question. (30f32d7)
+        * packaging: Automatically enable unity-system-compositor, gated on a
+          (low priority) debconf question (30438b8)
+
+2013-06-11 Stephen M. Webb
+
+        * Fix FTBFS using GCC 4.8. (4dc6d00)
+
+2013-06-10 Stephen M. Webb
+
+        * fix FTBFS with GCC 4.8 (9ae90df)
+        * put project into bzr-builddeb split mode (9790be9)
+
+2013-05-09 Alan Griffiths
+
+        * Tidy up error reporting logic. (5df6bb2)
+        * Move implementation detail out of header (5b098de)
+        * merge lp:unity-system-compositor (f947772)
+        * Tidy up again (ebbe318)
+        * Move error reporting to main() (c14ffd5)
+
+2013-05-09 Robert Ancell
+
+        * Don't override mir::MainLoop, use a thread instead. (f5b26c6)
+
+2013-05-09 Alan Griffiths
+
+        * merge
+          lp:~robert-ancell/unity-system-compositor/dont-override-mir-main-loop
+          (4382808)
+        * tidy up (e0267e6)
+
+2013-05-02 Robert Ancell
+
+        * Only start thread once when Mir is ready. Only join thread if it is
+          joinable. (899e3a4)
+        * Don't override mir::MainLoop, use a thread instead (9c0ae85)
+
+2013-05-01 Robert Ancell
+
+        * Use std::endl. (29964ca)
+        * Fix syntax (291f9cd)
+        * Use std::endl (4f1e885)
+
+2013-04-26 Robert Ancell
+
+        * Remove some debugging (9ecba83)
+        * Correctly connect to signals from DM (193deee)
+        * Add missing breaks into protcol switch statement (c8057c7)
+        * Copy AsioMainLoop so we can get access to boost::asio::io_service
+          (bee7ca5)
+        * Get session name from set_active_session. Improve debugging
+          (624fa33)
+        * Remove unused protobuf usage (53bd234)
+
+2013-04-24 Robert Ancell
+
+        * Remove mir::shell::Session.name() workaround (1e03a7e)
+
+2013-04-23 Robert Ancell
+
+        * Fix depends (534f56a)
+        * Workaround ambiguous name method in mir::shell::Session (dd34e0c)
+        * Only send ready when display server is ready (7fe8bc3)
+
+2013-04-19 Robert Ancell
+
+        * Update for latest usage of mir::run_mir (43d05bd)
+        * Check correct command line arguments passed (890712b)
+        * Set focus using shell APIs (c6cb4ec)
+
+2013-04-17 Robert Ancell
+
+        * Fix cxx flags not being set reliably (804b0fb)
+
+2013-04-10 Robert Ancell
+
+        * Add initial packaging (743df3b)
+        * Fix comment about C++11 (71af25f)
+        * Implement DM-Compositor protocol (279d654)
+        * Make system compositor as DMMessageHandler (c553e58)
+
+2013-04-09 Robert Ancell
+
+        * Add a system compositor class (8ca638e)
+        * Add a message handler (553ef0c)
+        * Work on a DM-System compositor protocol (41cbcb4)
+
+2013-03-13 Robert Ancell
+
+        * Stand-alone system compositor start (32ef771)
