@@ -22,3 +22,4 @@
 5003_wayland-frontend-tablet-unstable-v2.patch
 4004_wayland-buffers-external-images-drawn-as-rgba.patch
 3003_input-method-v2-grab-keyboard-while-inactive.patch
+4005_wayland-buffers-external-images-sampled-directly.patch

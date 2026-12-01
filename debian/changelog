@@ -1,3 +1,15 @@
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro8) resolute; urgency=medium
+
+  * debian/patches/4005: external (YUV) images are no longer drawn into an
+    RGBA texture for every video frame. The image is kept as it is, on a
+    GL_TEXTURE_EXTERNAL_OES texture of its own, and offered through
+    mir::graphics::gl::ExternalImageTexture; qtmir samples it with a
+    samplerExternalOES, and nothing is copied. Texture::bind() and reading
+    back still give RGBA, drawn the first time they are used.
+    MIR_EXTERNAL_IMAGE_SAMPLING=0 brings back 4004's copy on arrival.
+
+ -- lexia lim <limlexia@gmail.com>  Tue, 01 Dec 2026 19:27:20 +0900
+
 mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro7) resolute; urgency=medium
 
   * debian/patches/3003: an input method may grab the keyboard while it is
