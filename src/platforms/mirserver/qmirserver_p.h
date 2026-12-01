@@ -37,6 +37,7 @@
 #include "qtmir/displayconfigurationpolicy.h"
 #include "qtmir/windowmanagementpolicy.h"
 #include "qtmir/displayconfigurationstorage.h"
+#include "systemcompositorservices.h"
 
 //miral
 #include <miral/runner.h>
@@ -107,6 +108,10 @@ public:
     qtmir::WindowManagmentPolicyBuilder m_windowManagementPolicy;
     qtmir::BasicSetDisplayConfigurationStorage m_displayConfigurationStorage;
     miral::SetApplicationAuthorizer<WrappedSessionAuthorizer> m_wrappedSessionAuthorizer;
+#if MIR_SERVER_VERSION >= MIR_VERSION_NUMBER(2, 0, 0)
+    // lomiri-system-compositor's D-Bus services when Mir drives the display
+    qtmir::SystemCompositorServices m_systemCompositorServices;
+#endif
 private:
     miroil::OpenGLContext       m_openGLContext;
     miroil::MirServerHooks      m_mirServerHooks;
