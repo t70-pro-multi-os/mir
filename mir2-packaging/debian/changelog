@@ -1,0 +1,916 @@
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro8) resolute; urgency=medium
+
+  * debian/patches/4005: external (YUV) images are no longer drawn into an
+    RGBA texture for every video frame. The image is kept as it is, on a
+    GL_TEXTURE_EXTERNAL_OES texture of its own, and offered through
+    mir::graphics::gl::ExternalImageTexture; qtmir samples it with a
+    samplerExternalOES, and nothing is copied. Texture::bind() and reading
+    back still give RGBA, drawn the first time they are used.
+    MIR_EXTERNAL_IMAGE_SAMPLING=0 brings back 4004's copy on arrival.
+
+ -- lexia lim <limlexia@gmail.com>  Tue, 01 Dec 2026 19:27:20 +0900
+
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro7) resolute; urgency=medium
+
+  * debian/patches/3003: an input method may grab the keyboard while it is
+    not active. fcitx5 grabs when it handles an activate; when the text
+    field lost the input method first, Mir threw on the grab_keyboard
+    ("when input method was not active") and disconnected fcitx5 (Wayland
+    error 71), and Korean input was dead until fcitx5 restarted. The grab
+    is now made and takes the keys only while the input method is active.
+
+ -- lexia lim <limlexia@gmail.com>  Tue, 01 Dec 2026 15:49:42 +0900
+
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro6) resolute; urgency=medium
+
+  * debian/patches/4004: Wayland buffers whose EGLImage is an external image
+    (libhybris reports every non-RGB android_wlegl buffer so, such as a video
+    decoder's YUV output in Waydroid's per-app windows) are drawn once into
+    an RGBA texture when they arrive. Bound to GL_TEXTURE_2D they were
+    incomplete: video with sound and a black picture.
+
+ -- lexia lim <limlexia@gmail.com>  Tue, 01 Dec 2026 12:00:00 +0900
+
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro5) resolute; urgency=medium
+
+  * debian/patches/5001-5003: tablet tools (pens). Pointer events carry a
+    tool's state (also kept by miroil for qtmir); the Wayland platform takes
+    the host's tablet tools (lomiri-system-compositor's
+    zwp_tablet_manager_v2); the Wayland frontend serves tablet-unstable-v2,
+    with a touch for the tip to clients that do not use it.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 22:50:00 +0900
+
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro4) resolute; urgency=medium
+
+  * debian/patches/4003: the nested Wayland output binds the host's
+    wp_viewporter (with the pass-through switch) and scales passed client
+    buffers to their elements' size on the host; without the host's
+    viewporter such elements are still refused.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 22:37:23 +0900
+
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro3) resolute; urgency=medium
+
+  * debian/patches/4001, 4002: client buffer pass-through, off unless
+    /var/lib/lomiri-system-compositor/hwc2-device-composition exists (the
+    system compositor's overlay switch). A libhybris client's Wayland
+    buffer exposes its gralloc handle (ClientBufferPassthrough), protected
+    ones get no EGL image and sample black, and the nested Wayland output
+    shows client buffers on subsurfaces below its own surface, handed to
+    the host as android_wlegl buffers (ClientBufferPassthroughSink), for
+    the host's overlay planes.
+
+ -- lexia lim <limlexia@gmail.com>  Mon, 30 Nov 2026 22:04:01 +0900
+
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro2) resolute; urgency=medium
+
+  * debian/patches: the input method v2 keyboard grab sends the keys (it
+    sent none), leaves out the input method's own virtual keyboard (its
+    forwarded keys looped back to it) and the power, volume and sleep keys.
+
+ -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 13:55:58 +0900
+
+mir (2.28.0-2ubports1+0~20261127142639.7+ubports26.04.1~1.gbpbb509f+t70pro1) resolute; urgency=medium
+
+  * debian/patches: input method v1 contexts live as long as their
+    resources; Lomiri aborted on a request to a freed context.
+
+ -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 12:17:25 +0900
+
+mir (2.28.0-2ubports1) resolute; urgency=medium
+
+  [ Alexandre Hamamdjian ]
+  * debian/ubports.source_location:
+    + Bump package version to 2.28.0.
+
+  [ Mike Gabriel ]
+  * debian/rules:
+    + Disable WLCS tests on armhf platform.
+  * debian/ubports.skip_distro:
+    + Don't build for 24.04-2.x anymore. 26.04-1.x is the future.
+
+ -- Alexandre Hamamdjian <alexandre.hamamdjian@volla.online>  Thu, 30 Apr 2026 17:42:19 +0700
+
+mir (2.28.0-2) unstable; urgency=medium
+
+  * Re-upload to unstable as is.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 20 Jun 2026 11:07:36 +0200
+
+mir (2.28.0-1) experimental; urgency=medium
+
+  * New upstream release.
+    - mircommon ABI bumped to 12
+    - miroil ABI bumped to 9
+    - mirserver ABI bumped to 67
+    - mirwayland ABI bumped to 6
+  * Rename packages for ABI bumps.
+  * Drop reverse-applicable patches:
+    - 1005_typo-fixes.patch
+    - 1007_evdev-only-remove-FDs-from-FdStore-if-the-path-is-gone.patch
+  * Drop libmircommon-internal-dev, it is no longer shipped.
+  * Depend on pkg-config -> pkgconf for the autopkgtest.
+  * Update the copyright file.
+    - Update auto-generated copyright.in file.
+    - Update copyright attributions for debian/.
+  * Update Lintian overrides.
+  * Refresh the upstream signing key.
+  * Upgrade the watch file to version 5.
+
+ -- Simon Quigley <tsimonq2@debian.org>  Wed, 17 Jun 2026 08:09:42 -0500
+
+mir (2.25.2-6) unstable; urgency=medium
+
+  * debian/control:
+    + Mark mir-wlcs-integration as 'Multi-Arch: same'. Thanks, Multiarch Hinter.
+  * debian/patches:
+    + Add 0001_miral-basic-window-manager-only-constrain-resize-of-a-window-if-
+      needed.patch. Fix window positioning in Lomiri. Let windows be positioned
+      on-screen always, not partially off-screen.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 07 Jun 2026 13:02:38 +0200
+
+mir (2.25.2-5) unstable; urgency=medium
+
+  * debian/control:
+    + Add more B:/R: relations to fix the upgrade path from MIr 2.20.2-2
+      (trixie) to Mir >= 2.25.2-1 (forky). (Closes: #1133997).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 16 Apr 2026 11:49:27 +0200
+
+mir (2.25.2-4) unstable; urgency=medium
+
+  * debian/patches/:
+    + Add 1007_evdev-only-remove-FDs-from-FdStore-if-the-path-is-gone.patch.
+      Fix tablet/notebook mode transition on convertible devices.
+  * debian/control:
+    + Bump Standards-Version: to 4.7.4. No changes needed.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Wed, 15 Apr 2026 21:11:38 +0200
+
+mir (2.25.2-3) unstable; urgency=medium
+
+  * debian/control:
+    + Add D: (mir-wlcs-integration): mir-platform-rendering-egl-generic.
+      Fixes timeouts in autopkgtests. (Closes: #1129737).
+    + Replace B-D on dbus by 'default-dbus-system-bus | dbus-system-bus'.
+      (Closes: #1122676).
+  * debian/{control,patches/1006_libxml++5.patch}:
+    + Build against libxml++-5. Thanks to Sébastien Noel for providing the
+      patch. (Closes: #1121322).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 19 Mar 2026 22:44:40 +0100
+
+mir (2.25.2-2) unstable; urgency=medium
+
+  * Re-upload to unstable as is.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 01 Mar 2026 09:12:43 +0100
+
+mir (2.25.2-1) experimental; urgency=medium
+
+  * New upstream release.
+  * debian/:
+    + SOVERSION major bump.
+  * debian/patches/:
+    + Rebase patches 1003, 2003 and 2005.
+    + Add 1005_typo-fixes.patch. Fix typo in TEST names.
+    + Drop 1004_fix-autopkgtest.patch. Applied upstream.
+    + Forward upstream: 1003_cross.patch and 1005_typo-fixes.patch.
+  * debian/control:
+    + Apply wrap-and-sort -t -n -a.
+    + Drop Pre-Depends: fields.
+    + Drop Priority: optional.
+    + Update B-Ds for v2.25.2.
+    + Bump Standards-Version: to 4.7.3.
+    + Adjust dev:pkgs to new version.
+    + Drop libboost-system-dev. (Closes: #1127238).
+  * debian/rules:
+    + Adopt from upstream's DEB packaging Git.
+    + Fix setting of XDG_RUNTIME_DIR in ptest environment.
+    + Fail build on test failure.
+    + Set DPKG_EXPORT_BUILDFLAGS to 1.
+  * debian/*.install:
+    + Adjust (and wrap-and-sort) to new version.
+  * debian/{control,rules}:
+    + Drop pkg-kde-tools. Stop maintaining .symbols files with pkgkde-symbols-
+      helper.
+  * debian/source/lintian-overrides:
+    + Fix line number in file.
+    + Drop reference to file not in upstream source tree anymore.
+  * debian/tests/control:
+    + Apply wrap-and-sort.
+  * debian/copyright:
+    + Update auto-generated copyright.in file.
+    + Update copyright attributions.
+    + Update attributions for debian/.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 28 Feb 2026 23:49:27 +0100
+
+mir (2.20.2-2ubports1) unstable; urgency=medium
+
+  * debian/
+    + add ubports CI configuration files
+  * debian/ubports.source_location
+    + bump package version to 2.20.2
+
+ -- Alexandre Hamamdjian <alexandre.hamamdjian@volla.online>  Wed, 11 Jun 2025 12:30:19 +0700
+
+mir (2.20.2-2) unstable; urgency=medium
+
+  * debian/patches:
+    + Trivially rebase patches 2003 and 2005.
+    + Add 1004_fix-autopkgtest.patch. In tests/acceptance-tests/wayland/
+      CMakeLists.txt: Reference expected_wlcs_failures.list with full-path
+      relative to builddir, so that autopkgtest's cmake call succeeds in
+      finding the file.
+  * debian/tests/wlcs:
+    + Typo fix in comment.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Tue, 22 Apr 2025 11:41:40 +0200
+
+mir (2.20.2-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/copyright:
+    + Update auto-generated copyright.in file.
+    + Update copyright attributions.
+  * debian/mir-wlcs-integration.install:
+    + Add a new file to mir-wlcs-integration.
+  * debian/source/lintian-overrides:
+    + Adjust file-line in very-long-line-length-in-source-file override.
+  * debian/man:
+    + Drop mir-shell.1. No such script anymore in Mir.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 17 Apr 2025 15:44:03 +0200
+
+mir (2.20.1-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/patches:
+    + Drop 1004_fix-lomiri-crash-on-app-close.patch. Patch rejected upstream.
+      Different solution provided in qtmir (>= 0.8.0~git20250319.5ab362a-1).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 28 Mar 2025 10:21:00 +0100
+
+mir (2.20.0-4) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 1004_fix-lomiri-crash-on-app-close.patch. Fix Lomiri session crash
+      when closing apps.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 16 Mar 2025 21:39:50 +0100
+
+mir (2.20.0-3) unstable; urgency=medium
+
+  * debian/libmiroil7.symbols.armhf:
+    + Also drop armhf-specific libmiroil7 symbols. This fixes build failure on
+      the armhf architecture.
+  * debian/rules:
+    + Remove build-generated version.h include files during dh_auto_clean.
+      (Closes: #1049012).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 16 Mar 2025 17:41:41 +0100
+
+mir (2.20.0-2) unstable; urgency=medium
+
+  * debian/rules:
+    + Run dh_makeshlibs on libmiral7 with -V flag (as there is no .symbols file
+      for it anymore).
+  * debian/patches:
+    + Add 2005_skip-check-miroil-symbols.patch. Skip check-miroil-symbols. Fix
+      FTBFS after removal of debian/libmiroil7.symbols.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 16 Mar 2025 09:37:37 +0100
+
+mir (2.20.0-1) unstable; urgency=medium
+
+  * Re-upload to unstable as is.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 15 Mar 2025 08:31:17 +0100
+
+mir (2.20.0-1~exp2) experimental; urgency=medium
+
+  * debian/control:
+    + Add to D: (libmirplatform-dev): libgpm-dev.
+  * debian/libmiroil7.symbols:
+    + Drop file. Too hard to maintain cross-distro. Not worth the effort.
+  * debian/copyright:
+    + Update auto-generated copyright.in file.
+    + Update copyright attributions.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 14 Mar 2025 08:53:24 +0100
+
+mir (2.20.0-1~exp1) experimental; urgency=medium
+
+  [ Simon Quigley ]
+  * New upstream release.
+    - Rename packages for ABI bumps as noted in the upstream changelog.
+  * Update the upstream signing key.
+  * Update Standards-Version to 4.7.2, no changes needed.
+  * Remove the symbols files. While I would very much like to keep and
+    maintain these long-term, these block current progress and the rest of the
+    team does not wish to maintain them. Drop them for now, with the intention
+    that they will be back, if I do future updates.
+  * Use ${DEB_HOST_MULTIARCH} instead of usr/lib/* in debian/*.install.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Wed, 12 Mar 2025 08:23:51 +0100
+
+mir (2.19.3-2) experimental; urgency=medium
+
+  * Update symbols from build logs.
+
+ -- Simon Quigley <tsimonq2@debian.org>  Fri, 21 Feb 2025 13:44:11 -0600
+
+mir (2.19.3-1) experimental; urgency=medium
+
+  * New upstream release:
+    - Rename binary packages for ABI bumps:
+      + libmirserver58t64 -> libmirserver62
+      + libmirplatform26t64 -> libmirplatform30
+      + libmircommon9t64 -> libmircommon11
+      + mir-platform-graphics-x20 -> mir-platform-graphics-x22
+      + mir-platform-graphics-gbm-kms20 -> mir-platform-graphics-gbm-kms22
+      + mir-platform-graphics-eglstream-kms20 ->
+        mir-platform-graphics-eglstream-kms22
+      + mir-platform-graphics-wayland20 -> mir-platform-graphics-wayland22
+      + mir-platform-rendering-egl-generic20 ->
+        mir-platform-rendering-egl-generic22
+      + mir-platform-input-evdev8 -> mir-platform-input-evdev10
+      + libmiral5t64 -> libmiral7
+      + libmiroil3t64 -> libmiroil5
+      + libmirwayland4t64 -> libmirwayland5
+    - Add several additional packages.
+    - Refresh patches:
+      + debian/patches/1003_cross.patch
+      + debian/patches/2002_dont-dpkg-gensymbols-by-upstream.patch
+      + debian/patches/2003_ignore-package-abi-test.patch
+    - Remove patches (applied upstream):
+      + debian/patches/0001_add-missing-header-for-count_if.patch
+      + debian/patches/1002_arch-indep-only-install-target.patch
+      + debian/patches/2001_time64.patch
+    - Add a build dependency on libxcb-randr0-dev.
+    - debian/mir-demos.install: refresh installed files.
+  * Add symbols files for each library file based on upstream's.
+  * Remove the mir-doc package, upstream replaced it with online
+    documentation.
+  * Remove dh_missing --fail-missing, it is redundant in recent debhelper.
+  * Add symbols files for shared libraries and update from amd64 build logs.
+  * Add debian/upstream/signing-key.asc from upstream's signing key.
+
+ -- Simon Quigley <tsimonq2@debian.org>  Fri, 21 Feb 2025 02:51:41 -0600
+
+mir (2.14.1-8) unstable; urgency=medium
+
+  * debian/control:
+    + Add B-D: libclang-dev.
+  * debian/rules:
+    + Set XDG_RUNTIME_DIR to /tmp during unit tests.
+    + Set more compiler quirks on ppc64el and apply them when build with gcc-12,
+      gcc-13 and gcc-14.
+    + Set compiler quirks on riscv64 for gcc-12, gcc-13 and gcc-14.
+    + Disable pre-compiled headers for gcc-12, gcc-13 and gcc-14.
+    + Provide build home and rundir for unit tests.
+    + Build on arm64, armhf and armel with -DMIR_LINK_TIME_OPTIMIZATION=ON.
+    + Always disable LTO. (Closes: #1081267).
+    + Move some code blocks further up to better match with upstream's d/rules
+      file.
+    + Build with -DMIR_RUN_ACCEPTANCE_TESTS=OFF on arm64 (cherry-picked from
+      upstream).
+    + Ignore test failures for now.
+  * debian/patches:
+    + Add 2003_ignore-package-abi-test.patch.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 20 Jan 2025 17:11:48 +0100
+
+mir (2.14.1-7) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 0001_add-missing-header-for-count_if.patch. Fix FTBFS against GCC-14.
+      (Closes: #1075277).
+  * debian/*.symbols:
+    + Drop files. (Closes: #1015543).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 16 Aug 2024 10:37:55 +0200
+
+mir (2.14.1-6) unstable; urgency=medium
+
+  [ Helmut Grohne ]
+  * debian/:
+    + Improve cross building: Use packages mir_wayland_generator during cross
+      builds. (Closes: #1069578)
+  * debian/control:
+    + Fix noinsttest build profile: skip package mir-wlcs-integration.
+
+  [ Mike Gabriel ]
+  * debian/control:
+    + Bump Standards-Version to 4.7.0. No changes needed.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 21 Apr 2024 10:25:29 +0200
+
+mir (2.14.1-5) unstable; urgency=medium
+
+  [ Matthias Klose ]
+  * debian/patches:
+    + Add 2001_time64.patch. Fix FTBFS with time_t64. (Closes: #1064171).
+
+  [ Mike Gabriel ]
+  * debian/patches:
+    + Trivially rebase 2002_dont-dpkg-gensymbols-by-upstream.patch.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 23 Mar 2024 07:29:01 +0100
+
+mir (2.14.1-4.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * Rename libraries for 64-bit time_t transition.  Closes: #1064171
+
+ -- Benjamin Drung <bdrung@debian.org>  Wed, 28 Feb 2024 20:03:56 +0000
+
+mir (2.14.1-4) unstable; urgency=medium
+
+  * debian/control: Bump required wlcs version
+
+ -- Marius Gripsgard <mariogrip@debian.org>  Thu, 10 Aug 2023 23:40:32 +0200
+
+mir (2.14.1-3) unstable; urgency=medium
+
+  * debian/tests: Add missing dummy function required with newer cmake
+
+ -- Marius Gripsgard <mariogrip@debian.org>  Mon, 07 Aug 2023 02:58:35 +0200
+
+mir (2.14.1-2) unstable; urgency=medium
+
+  * Upload to unstable
+  * debian/control: Bump standard version
+
+ -- Marius Gripsgard <mariogrip@debian.org>  Sun, 06 Aug 2023 20:05:14 +0200
+
+mir (2.14.1-1) experimental; urgency=medium
+
+  * New upstream release v2.14.1
+  * debian/*: Bump libmirplatform abi/SONAME to 26
+  * debian/symbols: Add new symbols from upstream release
+  * debian/*: Add new package mir-platform-rendering-egl-generic to reflect
+    upstream release
+  * Revert "debian/watch: Pull releases out of the GitHub API endpoint."
+    as upstream stopped shipping gpg signatures (or forgot to publish?)
+  * debian/patches: Drop unused patch
+  * debian/lintial-overrides: Drop unused override
+  * debian/control: Add my new debian email
+  * debian/control: Fixup lintian warnings
+  * debian/copyright: refresh copyright to match upstream
+
+ -- Marius Gripsgard <mariogrip@debian.org>  Sat, 29 Jul 2023 01:26:30 +0200
+
+mir (2.13.0-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/libmiral5.symbols:
+    + Add symbols from new upstream release
+  * debian/patches/2001_dfsg-disable-shared-libraries-tests.patch:
+    + Drop; we no longer strip the data for these tests from the upstream
+      tarball, so we don't need to disable these tests.
+  * debian/watch:
+    + Pull releases from the GitHub API endpoint
+    + Use new upstream GPG signing key
+  * debian/control:
+    + Update for libmirplatform24->libmirplatform25 SONAME bump
+    + Move off transitional Build-Depends:
+      - libfreetype6-dev -> libfreetype-dev
+      - libgles2-mesa-dev -> libgles-dev
+      - libegl1-mesa-dev -> libegl-dev
+      - pkg-config -> pkgconf
+    + Add xwayland Build-Depends; now needed for test suite
+
+ -- Christopher James Halse Rogers <raof@ubuntu.com>  Thu, 23 Mar 2023 17:15:27 +1100
+
+mir (2.12.1-1) unstable; urgency=medium
+
+  [ Christopher James Halse Rogers ]
+  * debian/copyright:
+    + Don't repack original tarball
+  * debian/tests/:
+    + Add DEP8 test using WLCS
+
+  [ Mike Gabriel ]
+  * New upstream release.
+  * debian/rules:
+    + In get-orig-source target, don't repack orig tarball anymore.
+  * debian/copyright:
+    + Update auto-generated copyright.in file.
+    + Update copyright attributions.
+  * debian/tests/wlcs:
+    + Assure that a test-HOME and a test-XDG_RUNTIME_DIR exist.
+  * debian/watch:
+    + Drop dversionmangle and repacksuffix options.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Tue, 28 Feb 2023 15:50:51 +0100
+
+mir (2.12.0+dfsg-3) unstable; urgency=medium
+
+  * debian/control:
+    + Add to D (libmirwayland-dev): libwayland-dev and libmircommon-dev, to
+      fulfill the requirements of the pkg-config file of libmirwayland-dev.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Wed, 15 Feb 2023 09:36:37 +0100
+
+mir (2.12.0+dfsg-2) unstable; urgency=medium
+
+  * debian/control:
+    + Make mir-platform-graphics-eglstream-kms only available on amd64+i386
+      architectures. (Closes: #1030206).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 02 Feb 2023 21:43:08 +0100
+
+mir (2.12.0+dfsg-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/patches:
+    + Drop patches 1003 and 1004 (applied upstream, obsolete), trivially rebase
+      1002 and 2001.
+  * debian/control:
+    + Bump versioned B-D: wlcs (>= 1.5.0).
+  * debian/mir-demos.install:
+    + Drop script fake-mir-kiosk. Discontinued upstream.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 29 Jan 2023 20:11:29 +0100
+
+mir (2.11.0+dfsg-4) unstable; urgency=medium
+
+  * Re-upload as is to unstable.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 13 Jan 2023 13:21:20 +0100
+
+mir (2.11.0+dfsg-3) experimental; urgency=medium
+
+  [ Mike Gabriel ]
+  * debian/control: Work-around libmiral{5,-dev} having another version
+    number when depending on other Mir bin:pkgs of the same build.
+
+ -- Marius Gripsgard <marius@ubports.com>  Mon, 09 Jan 2023 23:09:26 +0100
+
+mir (2.11.0+dfsg-2) experimental; urgency=medium
+
+  * debian/patches:
+    + Trivial rebase of patches 1002, 2001 and 2022.
+    + Add 1003_typo-fixes.patch and 1004_sh-using-bashisms.patch.
+  * debian/control:
+    + Drop duplicate B-D libxcb-composite0-dev.
+    + Add B-Ds: symlinks, rdfind.
+  * debian/rules:
+    + Apply symlinks and rdfind to API doc files.
+  * debian/copyright:
+    + Update once more, drop now unused license texts.
+  * debian/libmir*.symbols:
+    + Add Build-Depends-Package: meta data fields.
+  * debian/man/:
+    + Drop maintainer man pages for binaries removed from Mir upstream.
+  * debian/mir-test-tools.manpages:
+    + Adjust to man page removal.
+  * lintian:
+    + Adjust overrides to new lintian syntax.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 09 Jan 2023 15:40:38 +0100
+
+mir (2.11.0+dfsg-1) experimental; urgency=medium
+
+  * Upload to experimental.
+
+  [ Marius Gripsgard ]
+  * New upstream release.
+  * debian/*:
+    + Adjust to build mir 2.11.
+  * debian/patches:
+    + Drop upstreamed patches.
+    + Refresh patches.
+
+  [ Mike Gabriel ]
+  * debian/copyright:
+    + Update auto-generated copyright.in file for 2.10.0.
+    + Update auto-generated copyright.in file for 2.11.0.
+    + Merge in copyright changes from copyright.in file, more manual fine-tuning
+      needed (for 2.10.0).
+    + Manually fine-tune attributions until maintainer and lintian are happy
+      (for 2.10.0).
+    + Adjust attributions for 2.11.0.
+  * debian/source/lintian-overrides:
+    + Adjust lintian overrides to Mir 2.10.0.
+  * debian/control:
+    + Dependency fixes missed by Marius after upstream SOVERSION bumps.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 08 Jan 2023 00:06:55 +0100
+
+mir (1.8.2+dfsg-5) unstable; urgency=medium
+
+  [ Anton Gladky ]
+  * Add debian/.gitlab-ci.yml
+
+  [ Mike Gabriel ]
+  * debian/libmirprotobuf3.symbols:
+    + Update .symbols after upload of new protobuf library. (Closes: #1025262).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 01 Dec 2022 21:38:44 +0100
+
+mir (1.8.2+dfsg-4) unstable; urgency=medium
+
+  * Team upload.
+  * debian/patches:
+    + Fix Alpine/edge (gtest).
+    + Fix FTBFS with GCC-12. (Closes: #1012998)
+  * debian/control:
+    + Update standards version to 4.6.1, no changes needed.
+    + Set upstream metadata fields: Repository.
+  * Remove obsolete field Name from debian/upstream/metadata.
+
+ -- Anton Gladky <gladk@debian.org>  Sat, 08 Oct 2022 08:29:30 +0200
+
+mir (1.8.2+dfsg-3) unstable; urgency=medium
+
+  * debian/control:
+    + Switch to B-D valgrind-if-vailable.
+  * debian/patches:
+    + Add 1004_xlib-workaround.patch. Work around Xlib/capnproto naming conflict
+      in capnproto 0.9.1. (Closes: #1006416).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 25 Feb 2022 13:52:29 +0100
+
+mir (1.8.2+dfsg-2) unstable; urgency=medium
+
+  * debian/patches: Update patch to include more fixes for ICE bug
+
+ -- Marius Gripsgard <marius@ubports.com>  Wed, 26 Jan 2022 00:52:55 +0100
+
+mir (1.8.2+dfsg-1) unstable; urgency=medium
+
+  * New upstream release (v1.8.2)
+  * debian/patches: Drop upstreamed patches
+    + 0001_Fix-Rawhide-FTBFS.patch
+      0002_Delete-obsolete-gmock-hack.patch
+      0003_Instantiate-parameterized-test-suite-DisplayOrientat.patch
+      0004_Add-missing-include.patch
+      0005_Fix-compiler-errors.patch
+      0006_Fix-FTBFS-when-building-with-gcc-11.patch
+      0007_Fix-missing-includes-for-GCC-11.patch
+  * debian/patches: Refresh patch
+    + 1001_typo-fixes.patch
+  * debian/patches: Add 1003-workaround-gcc-ICE-bug (Closes: 1003275)
+
+ -- Marius Gripsgard <marius@ubports.com>  Mon, 24 Jan 2022 04:06:33 +0100
+
+mir (1.8.0+dfsg1-19) unstable; urgency=medium
+
+  [ Marius Gripsgard ]
+  * debian/patches:
+    + Add 0006_Fix-FTBFS-when-building-with-gcc-11.patch,
+      0007_Fix-more-missing-includes-for-GCC-11.patch and
+      0008_Fix-more-missing-includes-for-GCC-11.patch. Fix FTBFS when building
+      with gcc 11. (Closes: 984239).
+
+  [ Mike Gabriel ]
+  * debian/control:
+    + Bump Standards-Version: to 4.6.0. No changes needed.
+  * debian/patches:
+    + Comply with patch naming scheme. (See d/p/README).
+    + Mark Debian-specific patches as such.
+    + Add 0009_use-python3.patch. 'python' is not a valid shebang interpreter
+      anymore.
+  * debian/control:
+    + Shorten synopsis of libmirwayland* bin:pkgs.
+    + Add to R (mir-doc): python3 and python3-pil (for png2header.py script in
+      examples/ folder).
+  * debian/source/lintian-overrides:
+    + Ignore several very-long-line-lengh-in-source-file reports. Thanks
+      lintian, but these are ok.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 11 Nov 2021 09:35:39 +0100
+
+mir (1.8.0+dfsg1-18) unstable; urgency=medium
+
+  * debian/rules:
+    + Run unit tests, but ignore test failures for now, they tend to be flaky
+      on some architectures. (Closes: #987909).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 10 May 2021 10:35:42 +0200
+
+mir (1.8.0+dfsg1-17) unstable; urgency=medium
+
+  * debian/watch:
+    + Fix Github watch URL and switch to format version 4.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 29 Apr 2021 14:35:55 +0200
+
+mir (1.8.0+dfsg1-16) unstable; urgency=medium
+
+  * debian/control:
+    + Add missing D (libmircore-dev): libmircore1 (same binary version).
+      (Closes: #985503).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Tue, 30 Mar 2021 09:59:45 +0200
+
+mir (1.8.0+dfsg1-15) unstable; urgency=medium
+
+  * debian/libmiral3.symbols:
+    + Update symbols for mip64el and ppc64.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 20 Dec 2020 20:58:00 +0100
+
+mir (1.8.0+dfsg1-14) unstable; urgency=medium
+
+  * debian/*.symbols:
+    + Update for mips64el and ppc64 architectures.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 19 Dec 2020 17:01:46 +0100
+
+mir (1.8.0+dfsg1-13) unstable; urgency=medium
+
+  [ Mike Gabriel ]
+  * debian/control:
+    + Drop line-wrappings in some SYNOPSIS fields, improve some LONG_DESCRIPTION
+      fields. (Closes: #977270).
+
+  [ Christopher James Halse Rogers ]
+  * debian/man/*:
+    + Update a few man pages
+
+  [ Alexander Volkov ]
+  * debian/{control,rules}:
+    + Don't build tests when noinsttest profile is enabled
+
+  [ Adrian Bunk ]
+  * debian/rules:
+    + Disable LTO also on mips64el and ppc64
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 17 Dec 2020 11:18:07 +0100
+
+mir (1.8.0+dfsg1-12) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 0004_Add-missing-include.patch and 0005_Fix-compiler-errors.patch.
+      Fixes FTBFS after Boost 1.74 transition. (Closes: #977227).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 12 Dec 2020 20:14:00 +0100
+
+mir (1.8.0+dfsg1-11) unstable; urgency=medium
+
+  * debian/patch:
+    + Add 0001_Fix-Rawhide-FTBFS.patch (cherry-picked from upstream). Fix FTBFS
+      against latest Mesa. (Closes: #973088).
+    + Add 0002_Delete-obsolete-gmock-hack.patch. Drop obsolete GMock hack
+      (causing an FTBFS against recent GMock versions).
+    + Add 0003_Instantiate-parameterized-test-suite-DisplayOrientat.patch.
+      Instantiate parameterized test suite DisplayOrientationSetting. Fix
+      test failure against recent GMock.
+    + Update patch headers of patches 1001 and 1002.
+  * debian/*.symbols:
+    + Update for building on arch:alpha.
+  * debian/rules:
+    + Set MIR_ENABLE_WLCS_TESTS option to off. As recommended by upstream for
+      wlcs 1.2.0 and older mir 1.8.0.
+    + Add include directive for buildflags.mk.
+  * debian/mir-test-tools.install:
+    + Drop miral_wlcs_integration.so. Not being built with
+      -DMIR_ENABLE_WLCS_TESTS=off.
+  * debian/control:
+    + Bump Standards-Version: to 4.5.1. No changes needed.
+  * debian/lib*.lintian-overrides:
+    + Drop files. All shared lib bin:pkgs now have .symbols files.
+  * debian/mirtest-dev.lintian-overrides:
+    + Drop file. Contains unknown lintian tag
+      pkg-config-references-unknown-shared-library.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 07 Dec 2020 08:30:23 +0100
+
+mir (1.8.0+dfsg1-10) unstable; urgency=medium
+
+  * debian/libmiral3.symbols:
+    + One more slight adaptation for s390x builds.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sun, 27 Sep 2020 20:25:49 +0200
+
+mir (1.8.0+dfsg1-9) unstable; urgency=medium
+
+  * debian/*.symbols:
+    + Update symbols files using pkgkde-symbolshelper script (next iteration).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 26 Sep 2020 23:19:50 +0200
+
+mir (1.8.0+dfsg1-8) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 2001_dont-dpkg-gensymbols-by-upstream.patch. Don't touch
+      debian/*.symbols files during build via upstream's CMakeLists.txt
+      configuration.
+  * debian/libmiral3.symbols:
+    + Fix upstream version numbers. The libmiral3 bin:pkg's version is different
+      from source:Version.
+    + Mark three symbols as MISSING since libmiral3 bin:pkg verison 2.9.
+      (Closes: #970232).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Tue, 15 Sep 2020 09:16:29 +0000
+
+mir (1.8.0+dfsg1-7) unstable; urgency=medium
+
+  * debian/*.symbols:
+    + Update symbols files using pkgkde-symbolshelper script (next iteration).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 14 Sep 2020 21:58:47 +0200
+
+mir (1.8.0+dfsg1-6) unstable; urgency=medium
+
+  * debian/control:
+    + Make sure, we don't build on non-Linux architectures. (Two bin:pkgs were
+      still arch:any instead of arch:linux-any).
+  * debian/*.symbols:
+    + Update symbols files using pkgkde-symbolshelper script.
+  * debian/rules:
+    + Disable unit tests on mispel and riscv64. They simply take to long on
+      these architectures and encounter a googletest timeout (600s).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 11 Sep 2020 12:22:58 +0200
+
+mir (1.8.0+dfsg1-5) unstable; urgency=medium
+
+  * debian/control:
+    + Add UBports team to Uploaders: field.
+    + Add B-D pkg-kde-tools.
+  * debian/rules:
+    + Set -DMIR_USE_LD=ld configure flag.
+    + Enable pkgkde_symbolshelper DH add-on.
+  * debian/*.symbols:
+    + Create/update symbols files with pkgkde_symbolshelper tool.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Thu, 10 Sep 2020 08:45:06 +0200
+
+mir (1.8.0+dfsg1-4) unstable; urgency=medium
+
+  * debian/rules:
+    + Binary-only builds require Doxygen run still, so requiring
+      override_dh_auto_build-indep for override_dh_auto_build-arch.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Sat, 18 Jul 2020 00:47:56 +0000
+
+mir (1.8.0+dfsg1-3) unstable; urgency=medium
+
+  * debian/patches:
+    + Add 1002_arch-indep-only-install-target.patch. Fully support
+      arch-indep-only builds (esp. the install target).
+  * debian/rules:
+    + Don't run unit tests on arch-indep-only builds.
+    + Define an arch-indep-only dh_auto_install override target.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 17 Jul 2020 21:47:46 +0200
+
+mir (1.8.0+dfsg1-2) unstable; urgency=medium
+
+  * d/changelog:
+    + Fix changelog entry under debian/patches for previous upload stanza.
+  * debian/mir-demos.lintian-overrides:
+    + Override desktop-command-not-in-package for miral-shell.desktop.
+  * debian/rules:
+    + Ignore missing doc files on binary-only builds. Fixes FTBFS for
+      'dpkg-buildpackage -B' builds.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Fri, 17 Jul 2020 15:30:18 +0000
+
+mir (1.8.0+dfsg1-1) unstable; urgency=medium
+
+  * New upstream release. (Closes: #965019).
+  * debian/copyright:
+    + Update auto-generated copyright.in file.
+    + Update copyright attributions.
+  * debian/patches:
+    + Drop 0001_Correct-logic-to-locate-gmock-when-gtest-has-package.patch.
+      Applied upstream.
+    + Rebase 2001_dfsg-disable-shared-libraries-tests.patch.
+  * debian/{control,libmirplatform*.install}:
+    + Bump SOVERSION (17 -> 18).
+  * debian/control:
+    + Bump Standards-Version: to 4.5.0. No changes needed.
+    + Bump DH compat level to version 13.
+    + Add to R (miral-demos): qtwayland5, xwayland.
+    + Don't let libmiral-dev depend on bin:pkg version of libmirclient-dev,
+      rather on the same source version.
+  * debian/mir-*.install:
+    + Update for 1.8.0 release.
+  * debian/man/:
+    + Drop man pages that no longer have executables.
+    + Add mir-shell and miral-terminal man pages.
+    + Adapt man page date to 1.8.0 release date.
+  * debian/*.manpages:
+    + Adjust to added/removed man pages.
+  * debian/libmiral3.symbols:
+    + Update symbols.
+  * debian/rules:
+    + Add MIR_FATAL_COMPILE_WARNINGS to COMMON_COMPILE_FLAGS and set it to
+      'off'.
+  * lintian: Several minor adaptations.
+
+ -- Mike Gabriel <sunweaver@debian.org>  Tue, 14 Jul 2020 08:17:04 +0200
+
+mir (1.7.0+dfsg1-1) unstable; urgency=medium
+
+  * Initial upload to Debian. (Closes: #904305).
+
+ -- Mike Gabriel <sunweaver@debian.org>  Mon, 03 Feb 2020 15:03:35 +0100

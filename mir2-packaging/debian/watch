@@ -1,0 +1,6 @@
+Version: 5
+Source: https://api.github.com/repos/canonical/@PACKAGE@/releases
+Matching-Pattern: https:\/\/github.com\/canonical\/@PACKAGE@\/releases\/download\/@ANY_VERSION@\/@PACKAGE@-@ANY_VERSION@.tar.xz
+Pgpsigurlmangle: s/$/.asc/
+Searchmode: plain
+Uversionmangle: s/(\d+\.\d+\.\d+).*/$1/

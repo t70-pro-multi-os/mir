@@ -1,0 +1,679 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TheKit <thekit@disroot.org>
+Date: Fri, 13 Nov 2026 21:10:00 +0200
+Subject: [PATCH] platforms/wayland: use the host's relative pointer motion
+
+The motion was the change in the host pointer position. The host clamps
+that position at the edges of its outputs, so the shell's cursor stopped
+moving there. Use zwp_relative_pointer_v1 when the host offers it, like
+the Mir 1 nested platform used the relative axes.
+---
+--- a/src/platforms/wayland/displayclient.cpp	2026-11-13 20:48:21.090838130 +0200
++++ b/src/platforms/wayland/displayclient.cpp	2026-11-13 20:48:21.115117675 +0200
+@@ -617,6 +617,12 @@
+                     scale,
+                     form_factor)));
+     }
++    else if (strcmp(interface, zwp_relative_pointer_manager_v1_interface.name) == 0)
++    {
++        self->relative_pointer_manager = static_cast<zwp_relative_pointer_manager_v1*>(
++            wl_registry_bind(registry, id, &zwp_relative_pointer_manager_v1_interface, 1));
++        self->bind_relative_pointer();
++    }
+     else if (strcmp(interface, xdg_wm_base_interface.name) == 0)
+     {
+         static xdg_wm_base_listener const shell_listener{
+@@ -851,8 +857,9 @@
+                 [](void* self, auto... args) { static_cast<DisplayClient*>(self)->pointer_axis_discrete(args...); },
+             };
+ 
+-        struct wl_pointer *pointer = wl_seat_get_pointer(seat);
++        pointer = wl_seat_get_pointer(seat);
+         wl_pointer_add_listener (pointer, &pointer_listener, this);
++        bind_relative_pointer();
+     }
+ 
+     if (capabilities & WL_SEAT_CAPABILITY_KEYBOARD)
+@@ -892,6 +899,32 @@
+ #pragma GCC diagnostic pop
+ }
+ 
++void mgw::DisplayClient::relative_pointer_motion(
++    zwp_relative_pointer_v1* /*relative_pointer*/,
++    uint32_t /*utime_hi*/,
++    uint32_t /*utime_lo*/,
++    wl_fixed_t /*dx*/,
++    wl_fixed_t /*dy*/,
++    wl_fixed_t /*dx_unaccel*/,
++    wl_fixed_t /*dy_unaccel*/)
++{
++}
++
++void mgw::DisplayClient::bind_relative_pointer()
++{
++    // The manager and the pointer can arrive in either order
++    if (!pointer || !relative_pointer_manager || relative_pointer)
++        return;
++
++    static zwp_relative_pointer_v1_listener relative_pointer_listener =
++        {
++            [](void* self, auto... args) { static_cast<DisplayClient*>(self)->relative_pointer_motion(args...); },
++        };
++
++    relative_pointer = zwp_relative_pointer_manager_v1_get_relative_pointer(relative_pointer_manager, pointer);
++    zwp_relative_pointer_v1_add_listener(relative_pointer, &relative_pointer_listener, this);
++}
++
+ void mgw::DisplayClient::seat_name(wl_seat* /*seat*/, const char */*name*/)
+ {
+ }
+--- a/src/platforms/wayland/displayclient.h	2026-11-13 20:48:21.090838130 +0200
++++ b/src/platforms/wayland/displayclient.h	2026-11-13 20:48:21.103116935 +0200
+@@ -27,6 +27,7 @@
+ #include <mir/executor.h>
+ 
+ #include "protocol/xdg-shell-client.h"
++#include "protocol/relative-pointer-unstable-v1-client.h"
+ #include <wayland-client.h>
+ #include <EGL/egl.h>
+ 
+@@ -96,6 +97,17 @@
+     virtual void pointer_axis_stop(wl_pointer* pointer, uint32_t time, uint32_t axis);
+     virtual void pointer_axis_discrete(wl_pointer* pointer, uint32_t axis, int32_t discrete);
+ 
++    virtual void relative_pointer_motion(
++        zwp_relative_pointer_v1* relative_pointer,
++        uint32_t utime_hi,
++        uint32_t utime_lo,
++        wl_fixed_t dx,
++        wl_fixed_t dy,
++        wl_fixed_t dx_unaccel,
++        wl_fixed_t dy_unaccel);
++    /// Whether the host sends relative motion, which it does not clamp at its output edges
++    bool has_relative_pointer() const { return relative_pointer != nullptr; }
++
+     virtual void touch_down(
+         wl_touch* touch,
+         uint32_t serial,
+@@ -143,6 +155,9 @@
+     xdg_wm_base* shell = nullptr;
+     wl_seat* seat = nullptr;
+     wl_shm* shm = nullptr;
++    wl_pointer* pointer = nullptr;
++    zwp_relative_pointer_manager_v1* relative_pointer_manager = nullptr;
++    zwp_relative_pointer_v1* relative_pointer = nullptr;
+ 
+     static void new_global(
+         void* data,
+@@ -160,6 +175,8 @@
+     void seat_capabilities(wl_seat* seat, uint32_t capabilities);
+     void seat_name(wl_seat* seat, const char* name);
+ 
++    void bind_relative_pointer();
++
+     static void add_shm_listener(DisplayClient* self, wl_shm* shm);
+     void shm_format(wl_shm *wl_shm, uint32_t format);
+     MirPixelFormat shm_pixel_format{mir_pixel_format_invalid};
+--- a/src/platforms/wayland/display.cpp	2026-11-13 20:48:21.090838130 +0200
++++ b/src/platforms/wayland/display.cpp	2026-11-13 21:13:57.153584937 +0200
+@@ -66,6 +66,7 @@
+     void pointer_motion(
+         std::chrono::nanoseconds,
+         geom::PointF const&,
++        std::optional<geom::DisplacementF> const&,
+         geom::DisplacementF const&) override
+     {
+     }
+@@ -74,6 +75,7 @@
+         MirPointerAxisSource,
+         std::chrono::nanoseconds,
+         mir::geometry::PointF const&,
++        std::optional<mir::geometry::DisplacementF> const&,
+         mir::geometry::DisplacementF const&) override
+     {
+     }
+@@ -348,6 +350,26 @@
+     DisplayClient::pointer_motion(pointer, time, x, y);
+ }
+ 
++void mir::graphics::wayland::Display::relative_pointer_motion(
++    zwp_relative_pointer_v1* relative_pointer,
++    uint32_t utime_hi,
++    uint32_t utime_lo,
++    wl_fixed_t dx,
++    wl_fixed_t dy,
++    wl_fixed_t dx_unaccel,
++    wl_fixed_t dy_unaccel)
++{
++    {
++        std::lock_guard lock{sink_mutex};
++        // Not scaled: pointer_scale is for the host surface under the host's pointer, which can be a
++        // different output from the one our cursor is on. Mir 1's nested platform passed it unscaled too.
++        pointer_relative = pointer_relative + geom::DisplacementF{wl_fixed_to_double(dx), wl_fixed_to_double(dy)};
++        pointer_time = std::chrono::microseconds{(uint64_t{utime_hi} << 32) | utime_lo};
++    }
++
++    DisplayClient::relative_pointer_motion(relative_pointer, utime_hi, utime_lo, dx, dy, dx_unaccel, dy_unaccel);
++}
++
+ void mir::graphics::wayland::Display::pointer_button(wl_pointer* pointer, uint32_t serial, uint32_t time, uint32_t button, uint32_t state)
+ {
+     {
+@@ -393,17 +415,23 @@
+     {
+         std::lock_guard lock{sink_mutex};
+ 
++        // The host clamps pointer_pos at the edges of its outputs, but not the relative motion
++        std::optional<geom::DisplacementF> motion;
++        if (has_relative_pointer())
++            motion = pointer_relative;
++
+         if (pointer_axis_source_ == mir_pointer_axis_source_none)
+         {
+-            pointer_sink->pointer_motion(pointer_time, pointer_pos, pointer_scroll);
++            pointer_sink->pointer_motion(pointer_time, pointer_pos, motion, pointer_scroll);
+         }
+         else
+         {
+-            pointer_sink->pointer_axis_motion(pointer_axis_source_, pointer_time, pointer_pos, pointer_scroll);
++            pointer_sink->pointer_axis_motion(pointer_axis_source_, pointer_time, pointer_pos, motion, pointer_scroll);
+         }
+ 
+         pointer_axis_source_ = mir_pointer_axis_source_none;
+         pointer_scroll = {};
++        pointer_relative = {};
+     }
+ 
+     DisplayClient::pointer_frame(pointer);
+--- a/src/platforms/wayland/display.h	2026-11-13 20:48:21.090838130 +0200
++++ b/src/platforms/wayland/display.h	2026-11-13 20:48:21.119117921 +0200
+@@ -101,6 +101,15 @@
+ 
+     void pointer_frame(wl_pointer* pointer) override;
+ 
++    void relative_pointer_motion(
++        zwp_relative_pointer_v1* relative_pointer,
++        uint32_t utime_hi,
++        uint32_t utime_lo,
++        wl_fixed_t dx,
++        wl_fixed_t dy,
++        wl_fixed_t dx_unaccel,
++        wl_fixed_t dy_unaccel) override;
++
+     void pointer_axis_source(wl_pointer* pointer, uint32_t axis_source) override;
+ 
+     void pointer_enter(wl_pointer* pointer, uint32_t serial, wl_surface* surface, wl_fixed_t x, wl_fixed_t y) override;
+@@ -135,6 +144,7 @@
+     std::shared_ptr<input::wayland::TouchInput> touch_sink;
+     geometry::PointF pointer_pos;
+     geometry::DisplacementF pointer_scroll;
++    geometry::DisplacementF pointer_relative;
+     std::chrono::nanoseconds pointer_time;
+     MirPointerAxisSource pointer_axis_source_ = mir_pointer_axis_source_none;
+     std::vector<events::TouchContact> touch_contacts;
+--- a/src/platforms/wayland/display_input.h	2026-11-13 20:48:21.090838130 +0200
++++ b/src/platforms/wayland/display_input.h	2026-11-13 20:48:21.135118907 +0200
+@@ -25,6 +25,7 @@
+ #include <xkbcommon/xkbcommon.h>
+ 
+ #include <chrono>
++#include <optional>
+ #include <vector>
+ 
+ namespace mir
+@@ -58,15 +59,19 @@
+         int button,
+         geometry::PointF const& pos,
+         geometry::DisplacementF const& scroll) = 0;
++    /// \param motion the host's relative motion, if the host sends it.
++    ///        Otherwise the motion is the change in pos.
+     virtual void pointer_motion(
+         std::chrono::nanoseconds event_time,
+         geometry::PointF const& pos,
++        std::optional<geometry::DisplacementF> const& motion,
+         geometry::DisplacementF const& scroll) = 0;
+ 
+     virtual void pointer_axis_motion(
+         MirPointerAxisSource pointer_axis_source,
+         std::chrono::nanoseconds event_time,
+         geometry::PointF const& pos,
++        std::optional<geometry::DisplacementF> const& motion,
+         geometry::DisplacementF const& scroll) = 0;
+ 
+     PointerInput() = default;
+--- a/src/platforms/wayland/input_device.cpp	2026-11-13 20:48:21.090838130 +0200
++++ b/src/platforms/wayland/input_device.cpp	2026-11-13 20:48:21.147119647 +0200
+@@ -212,11 +212,12 @@
+ void miw::PointerInputDevice::pointer_motion(
+     std::chrono::nanoseconds event_time,
+     geom::PointF const& pos,
++    std::optional<geom::DisplacementF> const& motion,
+     geom::DisplacementF const& scroll)
+ {
+     enqueue([=, this](EventBuilder* b)
+     {
+-        auto const movement = pos - cached_pos;
++        auto const movement = motion.value_or(pos - cached_pos);
+         cached_pos = pos;
+         return b->pointer_event(
+             event_time,
+@@ -234,11 +235,12 @@
+     MirPointerAxisSource pointer_axis_source,
+     std::chrono::nanoseconds event_time,
+     mir::geometry::PointF const& pos,
++    std::optional<mir::geometry::DisplacementF> const& motion,
+     mir::geometry::DisplacementF const& scroll)
+ {
+     enqueue([=, this](EventBuilder* b)
+     {
+-        auto const movement = pos - cached_pos;
++        auto const movement = motion.value_or(pos - cached_pos);
+         cached_pos = pos;
+         return b->pointer_event(
+             event_time,
+--- a/src/platforms/wayland/input_device.h	2026-11-13 20:48:21.090838130 +0200
++++ b/src/platforms/wayland/input_device.h	2026-11-13 20:48:21.143119401 +0200
+@@ -112,11 +112,13 @@
+     void pointer_motion(
+         std::chrono::nanoseconds event_time,
+         geometry::PointF const& pos,
++        std::optional<geometry::DisplacementF> const& motion,
+         geometry::DisplacementF const& scroll) override;
+ 
+ public:
+     void pointer_axis_motion(
+         MirPointerAxisSource pointer_axis_source, std::chrono::nanoseconds event_time, geometry::PointF const& pos,
++        std::optional<geometry::DisplacementF> const& motion,
+         geometry::DisplacementF const& scroll) override;
+ };
+ 
+--- a/src/platforms/wayland/protocol/CMakeLists.txt	2026-11-13 20:48:21.090786499 +0200
++++ b/src/platforms/wayland/protocol/CMakeLists.txt	2026-11-13 20:48:21.155120140 +0200
+@@ -1,3 +1,4 @@
+ target_sources(mirplatformwayland-graphics PRIVATE
+     xdg-shell-client.c          xdg-shell-client.h
++    relative-pointer-unstable-v1-client.c relative-pointer-unstable-v1-client.h
+ )
+--- a/src/platforms/wayland/protocol/relative-pointer-unstable-v1-client.c	1970-01-01 02:00:00.000000000 +0200
++++ b/src/platforms/wayland/protocol/relative-pointer-unstable-v1-client.c	2026-11-13 20:48:21.163120634 +0200
+@@ -0,0 +1,80 @@
++/* Generated by wayland-scanner 1.25.0 */
++
++/*
++ * Copyright © 2014      Jonas Ådahl
++ * Copyright © 2015      Red Hat Inc.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining a
++ * copy of this software and associated documentation files (the "Software"),
++ * to deal in the Software without restriction, including without limitation
++ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
++ * and/or sell copies of the Software, and to permit persons to whom the
++ * Software is furnished to do so, subject to the following conditions:
++ *
++ * The above copyright notice and this permission notice (including the next
++ * paragraph) shall be included in all copies or substantial portions of the
++ * Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
++ * THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
++ * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
++ * DEALINGS IN THE SOFTWARE.
++ */
++
++#include <stdbool.h>
++#include <stdlib.h>
++#include <stdint.h>
++#include "wayland-util.h"
++
++#ifndef __has_attribute
++# define __has_attribute(x) 0  /* Compatibility with non-clang compilers. */
++#endif
++
++#if (__has_attribute(visibility) || defined(__GNUC__) && __GNUC__ >= 4)
++#define WL_PRIVATE __attribute__ ((visibility("hidden")))
++#else
++#define WL_PRIVATE
++#endif
++
++extern const struct wl_interface wl_pointer_interface;
++extern const struct wl_interface zwp_relative_pointer_v1_interface;
++
++static const struct wl_interface *relative_pointer_unstable_v1_types[] = {
++	NULL,
++	NULL,
++	NULL,
++	NULL,
++	NULL,
++	NULL,
++	&zwp_relative_pointer_v1_interface,
++	&wl_pointer_interface,
++};
++
++static const struct wl_message zwp_relative_pointer_manager_v1_requests[] = {
++	{ "destroy", "", relative_pointer_unstable_v1_types + 0 },
++	{ "get_relative_pointer", "no", relative_pointer_unstable_v1_types + 6 },
++};
++
++WL_PRIVATE const struct wl_interface zwp_relative_pointer_manager_v1_interface = {
++	"zwp_relative_pointer_manager_v1", 1,
++	2, zwp_relative_pointer_manager_v1_requests,
++	0, NULL,
++};
++
++static const struct wl_message zwp_relative_pointer_v1_requests[] = {
++	{ "destroy", "", relative_pointer_unstable_v1_types + 0 },
++};
++
++static const struct wl_message zwp_relative_pointer_v1_events[] = {
++	{ "relative_motion", "uuffff", relative_pointer_unstable_v1_types + 0 },
++};
++
++WL_PRIVATE const struct wl_interface zwp_relative_pointer_v1_interface = {
++	"zwp_relative_pointer_v1", 1,
++	1, zwp_relative_pointer_v1_requests,
++	1, zwp_relative_pointer_v1_events,
++};
++
+--- a/src/platforms/wayland/protocol/relative-pointer-unstable-v1-client.h	1970-01-01 02:00:00.000000000 +0200
++++ b/src/platforms/wayland/protocol/relative-pointer-unstable-v1-client.h	2026-11-13 20:48:21.171121127 +0200
+@@ -0,0 +1,297 @@
++/* Generated by wayland-scanner 1.25.0 */
++
++#ifndef RELATIVE_POINTER_UNSTABLE_V1_CLIENT_PROTOCOL_H
++#define RELATIVE_POINTER_UNSTABLE_V1_CLIENT_PROTOCOL_H
++
++#include <stdint.h>
++#include <stddef.h>
++#include "wayland-client.h"
++
++#ifdef  __cplusplus
++extern "C" {
++#endif
++
++/**
++ * @page page_relative_pointer_unstable_v1 The relative_pointer_unstable_v1 protocol
++ * protocol for relative pointer motion events
++ *
++ * @section page_desc_relative_pointer_unstable_v1 Description
++ *
++ * This protocol specifies a set of interfaces used for making clients able to
++ * receive relative pointer events not obstructed by barriers (such as the
++ * monitor edge or other pointer barriers).
++ *
++ * To start receiving relative pointer events, a client must first bind the
++ * global interface "wp_relative_pointer_manager" which, if a compositor
++ * supports relative pointer motion events, is exposed by the registry. After
++ * having created the relative pointer manager proxy object, the client uses
++ * it to create the actual relative pointer object using the
++ * "get_relative_pointer" request given a wl_pointer. The relative pointer
++ * motion events will then, when applicable, be transmitted via the proxy of
++ * the newly created relative pointer object. See the documentation of the
++ * relative pointer interface for more details.
++ *
++ * Warning! The protocol described in this file is experimental and backward
++ * incompatible changes may be made. Backward compatible changes may be added
++ * together with the corresponding interface version bump. Backward
++ * incompatible changes are done by bumping the version number in the protocol
++ * and interface names and resetting the interface version. Once the protocol
++ * is to be declared stable, the 'z' prefix and the version number in the
++ * protocol and interface names are removed and the interface version number is
++ * reset.
++ *
++ * @section page_ifaces_relative_pointer_unstable_v1 Interfaces
++ * - @subpage page_iface_zwp_relative_pointer_manager_v1 - get relative pointer objects
++ * - @subpage page_iface_zwp_relative_pointer_v1 - relative pointer object
++ * @section page_copyright_relative_pointer_unstable_v1 Copyright
++ * <pre>
++ *
++ * Copyright © 2014      Jonas Ådahl
++ * Copyright © 2015      Red Hat Inc.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining a
++ * copy of this software and associated documentation files (the "Software"),
++ * to deal in the Software without restriction, including without limitation
++ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
++ * and/or sell copies of the Software, and to permit persons to whom the
++ * Software is furnished to do so, subject to the following conditions:
++ *
++ * The above copyright notice and this permission notice (including the next
++ * paragraph) shall be included in all copies or substantial portions of the
++ * Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
++ * THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
++ * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
++ * DEALINGS IN THE SOFTWARE.
++ * </pre>
++ */
++struct wl_pointer;
++struct zwp_relative_pointer_manager_v1;
++struct zwp_relative_pointer_v1;
++
++#ifndef ZWP_RELATIVE_POINTER_MANAGER_V1_INTERFACE
++#define ZWP_RELATIVE_POINTER_MANAGER_V1_INTERFACE
++/**
++ * @page page_iface_zwp_relative_pointer_manager_v1 zwp_relative_pointer_manager_v1
++ * @section page_iface_zwp_relative_pointer_manager_v1_desc Description
++ *
++ * A global interface used for getting the relative pointer object for a
++ * given pointer.
++ * @section page_iface_zwp_relative_pointer_manager_v1_api API
++ * See @ref iface_zwp_relative_pointer_manager_v1.
++ */
++/**
++ * @defgroup iface_zwp_relative_pointer_manager_v1 The zwp_relative_pointer_manager_v1 interface
++ *
++ * A global interface used for getting the relative pointer object for a
++ * given pointer.
++ */
++extern const struct wl_interface zwp_relative_pointer_manager_v1_interface;
++#endif
++#ifndef ZWP_RELATIVE_POINTER_V1_INTERFACE
++#define ZWP_RELATIVE_POINTER_V1_INTERFACE
++/**
++ * @page page_iface_zwp_relative_pointer_v1 zwp_relative_pointer_v1
++ * @section page_iface_zwp_relative_pointer_v1_desc Description
++ *
++ * A wp_relative_pointer object is an extension to the wl_pointer interface
++ * used for emitting relative pointer events. It shares the same focus as
++ * wl_pointer objects of the same seat and will only emit events when it has
++ * focus.
++ * @section page_iface_zwp_relative_pointer_v1_api API
++ * See @ref iface_zwp_relative_pointer_v1.
++ */
++/**
++ * @defgroup iface_zwp_relative_pointer_v1 The zwp_relative_pointer_v1 interface
++ *
++ * A wp_relative_pointer object is an extension to the wl_pointer interface
++ * used for emitting relative pointer events. It shares the same focus as
++ * wl_pointer objects of the same seat and will only emit events when it has
++ * focus.
++ */
++extern const struct wl_interface zwp_relative_pointer_v1_interface;
++#endif
++
++#define ZWP_RELATIVE_POINTER_MANAGER_V1_DESTROY 0
++#define ZWP_RELATIVE_POINTER_MANAGER_V1_GET_RELATIVE_POINTER 1
++
++
++/**
++ * @ingroup iface_zwp_relative_pointer_manager_v1
++ */
++#define ZWP_RELATIVE_POINTER_MANAGER_V1_DESTROY_SINCE_VERSION 1
++/**
++ * @ingroup iface_zwp_relative_pointer_manager_v1
++ */
++#define ZWP_RELATIVE_POINTER_MANAGER_V1_GET_RELATIVE_POINTER_SINCE_VERSION 1
++
++/** @ingroup iface_zwp_relative_pointer_manager_v1 */
++static inline void
++zwp_relative_pointer_manager_v1_set_user_data(struct zwp_relative_pointer_manager_v1 *zwp_relative_pointer_manager_v1, void *user_data)
++{
++	wl_proxy_set_user_data((struct wl_proxy *) zwp_relative_pointer_manager_v1, user_data);
++}
++
++/** @ingroup iface_zwp_relative_pointer_manager_v1 */
++static inline void *
++zwp_relative_pointer_manager_v1_get_user_data(struct zwp_relative_pointer_manager_v1 *zwp_relative_pointer_manager_v1)
++{
++	return wl_proxy_get_user_data((struct wl_proxy *) zwp_relative_pointer_manager_v1);
++}
++
++static inline uint32_t
++zwp_relative_pointer_manager_v1_get_version(struct zwp_relative_pointer_manager_v1 *zwp_relative_pointer_manager_v1)
++{
++	return wl_proxy_get_version((struct wl_proxy *) zwp_relative_pointer_manager_v1);
++}
++
++/**
++ * @ingroup iface_zwp_relative_pointer_manager_v1
++ *
++ * Used by the client to notify the server that it will no longer use this
++ * relative pointer manager object.
++ */
++static inline void
++zwp_relative_pointer_manager_v1_destroy(struct zwp_relative_pointer_manager_v1 *zwp_relative_pointer_manager_v1)
++{
++	wl_proxy_marshal_flags((struct wl_proxy *) zwp_relative_pointer_manager_v1,
++			 ZWP_RELATIVE_POINTER_MANAGER_V1_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) zwp_relative_pointer_manager_v1), WL_MARSHAL_FLAG_DESTROY);
++}
++
++/**
++ * @ingroup iface_zwp_relative_pointer_manager_v1
++ *
++ * Create a relative pointer interface given a wl_pointer object. See the
++ * wp_relative_pointer interface for more details.
++ */
++static inline struct zwp_relative_pointer_v1 *
++zwp_relative_pointer_manager_v1_get_relative_pointer(struct zwp_relative_pointer_manager_v1 *zwp_relative_pointer_manager_v1, struct wl_pointer *pointer)
++{
++	struct wl_proxy *id;
++
++	id = wl_proxy_marshal_flags((struct wl_proxy *) zwp_relative_pointer_manager_v1,
++			 ZWP_RELATIVE_POINTER_MANAGER_V1_GET_RELATIVE_POINTER, &zwp_relative_pointer_v1_interface, wl_proxy_get_version((struct wl_proxy *) zwp_relative_pointer_manager_v1), 0, NULL, pointer);
++
++	return (struct zwp_relative_pointer_v1 *) id;
++}
++
++/**
++ * @ingroup iface_zwp_relative_pointer_v1
++ * @struct zwp_relative_pointer_v1_listener
++ */
++struct zwp_relative_pointer_v1_listener {
++	/**
++	 * relative pointer motion
++	 *
++	 * Relative x/y pointer motion from the pointer of the seat
++	 * associated with this object.
++	 *
++	 * A relative motion is in the same dimension as regular wl_pointer
++	 * motion events, except they do not represent an absolute
++	 * position. For example, moving a pointer from (x, y) to (x', y')
++	 * would have the equivalent relative motion (x' - x, y' - y). If a
++	 * pointer motion caused the absolute pointer position to be
++	 * clipped by for example the edge of the monitor, the relative
++	 * motion is unaffected by the clipping and will represent the
++	 * unclipped motion.
++	 *
++	 * This event also contains non-accelerated motion deltas. The
++	 * non-accelerated delta is, when applicable, the regular pointer
++	 * motion delta as it was before having applied motion acceleration
++	 * and other transformations such as normalization.
++	 *
++	 * Note that the non-accelerated delta does not represent 'raw'
++	 * events as they were read from some device. Pointer motion
++	 * acceleration is device- and configuration-specific and
++	 * non-accelerated deltas and accelerated deltas may have the same
++	 * value on some devices.
++	 *
++	 * Relative motions are not coupled to wl_pointer.motion events,
++	 * and can be sent in combination with such events, but also
++	 * independently. There may also be scenarios where
++	 * wl_pointer.motion is sent, but there is no relative motion. The
++	 * order of an absolute and relative motion event originating from
++	 * the same physical motion is not guaranteed.
++	 *
++	 * If the client needs button events or focus state, it can receive
++	 * them from a wl_pointer object of the same seat that the
++	 * wp_relative_pointer object is associated with.
++	 * @param utime_hi high 32 bits of a 64 bit timestamp with microsecond granularity
++	 * @param utime_lo low 32 bits of a 64 bit timestamp with microsecond granularity
++	 * @param dx the x component of the motion vector
++	 * @param dy the y component of the motion vector
++	 * @param dx_unaccel the x component of the unaccelerated motion vector
++	 * @param dy_unaccel the y component of the unaccelerated motion vector
++	 */
++	void (*relative_motion)(void *data,
++				struct zwp_relative_pointer_v1 *zwp_relative_pointer_v1,
++				uint32_t utime_hi,
++				uint32_t utime_lo,
++				wl_fixed_t dx,
++				wl_fixed_t dy,
++				wl_fixed_t dx_unaccel,
++				wl_fixed_t dy_unaccel);
++};
++
++/**
++ * @ingroup iface_zwp_relative_pointer_v1
++ */
++static inline int
++zwp_relative_pointer_v1_add_listener(struct zwp_relative_pointer_v1 *zwp_relative_pointer_v1,
++				     const struct zwp_relative_pointer_v1_listener *listener, void *data)
++{
++	return wl_proxy_add_listener((struct wl_proxy *) zwp_relative_pointer_v1,
++				     (void (**)(void)) listener, data);
++}
++
++#define ZWP_RELATIVE_POINTER_V1_DESTROY 0
++
++/**
++ * @ingroup iface_zwp_relative_pointer_v1
++ */
++#define ZWP_RELATIVE_POINTER_V1_RELATIVE_MOTION_SINCE_VERSION 1
++
++/**
++ * @ingroup iface_zwp_relative_pointer_v1
++ */
++#define ZWP_RELATIVE_POINTER_V1_DESTROY_SINCE_VERSION 1
++
++/** @ingroup iface_zwp_relative_pointer_v1 */
++static inline void
++zwp_relative_pointer_v1_set_user_data(struct zwp_relative_pointer_v1 *zwp_relative_pointer_v1, void *user_data)
++{
++	wl_proxy_set_user_data((struct wl_proxy *) zwp_relative_pointer_v1, user_data);
++}
++
++/** @ingroup iface_zwp_relative_pointer_v1 */
++static inline void *
++zwp_relative_pointer_v1_get_user_data(struct zwp_relative_pointer_v1 *zwp_relative_pointer_v1)
++{
++	return wl_proxy_get_user_data((struct wl_proxy *) zwp_relative_pointer_v1);
++}
++
++static inline uint32_t
++zwp_relative_pointer_v1_get_version(struct zwp_relative_pointer_v1 *zwp_relative_pointer_v1)
++{
++	return wl_proxy_get_version((struct wl_proxy *) zwp_relative_pointer_v1);
++}
++
++/**
++ * @ingroup iface_zwp_relative_pointer_v1
++ */
++static inline void
++zwp_relative_pointer_v1_destroy(struct zwp_relative_pointer_v1 *zwp_relative_pointer_v1)
++{
++	wl_proxy_marshal_flags((struct wl_proxy *) zwp_relative_pointer_v1,
++			 ZWP_RELATIVE_POINTER_V1_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) zwp_relative_pointer_v1), WL_MARSHAL_FLAG_DESTROY);
++}
++
++#ifdef  __cplusplus
++}
++#endif
++
++#endif

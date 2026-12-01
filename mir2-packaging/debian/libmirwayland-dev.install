@@ -1,0 +1,3 @@
+usr/include/mirwayland
+usr/lib/${DEB_HOST_MULTIARCH}/libmirwayland.so
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/mirwayland.pc

@@ -1,0 +1,46 @@
+From de42fec8dae7a4af9f72f9139be06f82f6b74ec3 Mon Sep 17 00:00:00 2001
+From: Muhammad Asif <thevancedgamer@mentallysanemainliners.org>
+Date: Mon, 1 Jun 2026 13:40:17 +0500
+Subject: [PATCH] miral/basic_window_manager: only constrain resize of a window
+ if needed
+
+If a client asks Mir to place a window on a position with a size of 0x0,
+Mir will incorrectly constrain the resize and apply a default size,
+which further breaks the window positioning formula, as the window
+doesn't have a previous size. Windows can have a size assigned to them
+after they have been positioned. Therefore, don't constrain resize of a
+window until the window has an actual size.
+
+Signed-off-by: Muhammad Asif <thevancedgamer@mentallysanemainliners.org>
+---
+ src/miral/basic_window_manager.cpp | 14 +++++++++-----
+ 1 file changed, 9 insertions(+), 5 deletions(-)
+
+--- a/src/miral/basic_window_manager.cpp
++++ b/src/miral/basic_window_manager.cpp
+@@ -1164,16 +1164,20 @@ void miral::BasicWindowManager::modify_w
+         }
+     }
+ 
+-    if (modifications.size().is_set() || modifications.top_left().is_set() ||
+-        modifications.min_width().is_set() || modifications.min_height().is_set() ||
+-        modifications.max_width().is_set() || modifications.max_height().is_set() ||
+-        modifications.width_inc().is_set() || modifications.height_inc().is_set())
++    bool const constrain_resize = modifications.size().is_set() ||
++                                  modifications.min_width().is_set() || modifications.min_height().is_set() ||
++                                  modifications.max_width().is_set() || modifications.max_height().is_set() ||
++                                  modifications.width_inc().is_set() || modifications.height_inc().is_set();
++
++    if (modifications.top_left().is_set() || constrain_resize)
+     {
+         Point new_pos = modifications.top_left().is_set() ? modifications.top_left().value() : window.top_left();
+         Size new_size = modifications.size().is_set() ? modifications.size().value() : window.size();
+ 
+         // The new size constraints have already been applied to window_info and constrain_resize() will use them
+-        window_info.constrain_resize(new_pos, new_size);
++        if (constrain_resize)
++            window_info.constrain_resize(new_pos, new_size);
++
+         place_and_size(window_info, new_pos, new_size);
+     }
+ 

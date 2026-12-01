@@ -1,0 +1,396 @@
+Description: Wayland buffers: external (YUV) images sampled directly, copied only on demand
+ 4004 drew every external image (a video decoder's YUV output, which
+ Waydroid's per-app window mode hands over as a buffer of its own) into an
+ RGBA texture when the buffer arrived: one extra full-frame GPU pass per
+ video frame.
+ .
+ The image is now kept as it is, bound to a texture of its own on
+ GL_TEXTURE_EXTERNAL_OES, and offered through a new interface,
+ mir::graphics::gl::ExternalImageTexture (has_external_image(),
+ external_tex_id(), bind_external()). A renderer that samples it with a
+ samplerExternalOES (qtmir's scene graph) uses that, and no copy is made.
+ Texture::bind() and the read-back mapping still give RGBA: the copy is
+ drawn the first time one of them is used, on the caller's context; other
+ contexts wait for its fence. MIR_EXTERNAL_IMAGE_SAMPLING=0 (or false, no,
+ off, rgba), or GL refusing the external binding, gives 4004's behaviour.
+Author: lexia lim <limlexia@gmail.com>
+Forwarded: no
+Last-Update: 2026-12-01
+---
+Index: mir/include/platform/mir/graphics/external_image_texture.h
+===================================================================
+--- /dev/null
++++ mir/include/platform/mir/graphics/external_image_texture.h
+@@ -0,0 +1,60 @@
++/*
++ * Copyright © 2026 lexia lim
++ *
++ * This program is free software: you can redistribute it and/or modify it
++ * under the terms of the GNU Lesser General Public License version 2 or 3,
++ * as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef MIR_GRAPHICS_EXTERNAL_IMAGE_TEXTURE_H_
++#define MIR_GRAPHICS_EXTERNAL_IMAGE_TEXTURE_H_
++
++#include <GLES2/gl2.h>
++
++namespace mir
++{
++namespace graphics
++{
++namespace gl
++{
++/**
++ * A texture made from an image GL samples only through
++ * GL_TEXTURE_EXTERNAL_OES and samplerExternalOES: a YUV client buffer
++ * (EGL_TEXTURE_EXTERNAL_WL, such as a video decoder's output).
++ *
++ * Texture::bind() and Texture::tex_id() give an RGBA copy of it, drawn the
++ * first time one of them is used, for renderers that sample GL_TEXTURE_2D. A
++ * renderer that samples the image itself uses bind_external() in place of
++ * bind(), and then no copy is ever made.
++ *
++ * Find it with dynamic_cast<ExternalImageTexture*>(texture). Off, every
++ * external image is copied when it arrives, as before, with the environment
++ * variable MIR_EXTERNAL_IMAGE_SAMPLING=0 (or false, no, off, rgba).
++ */
++class ExternalImageTexture
++{
++public:
++    virtual ~ExternalImageTexture() = default;
++
++    /// The image is there to sample directly (false: use bind() and tex_id())
++    virtual auto has_external_image() const -> bool = 0;
++
++    /// The texture the image is bound to, on GL_TEXTURE_EXTERNAL_OES
++    virtual auto external_tex_id() const -> GLuint = 0;
++
++    /// Bind it to GL_TEXTURE_EXTERNAL_OES on the active texture unit, in place of Texture::bind()
++    virtual void bind_external() = 0;
++};
++}
++}
++}
++
++#endif // MIR_GRAPHICS_EXTERNAL_IMAGE_TEXTURE_H_
+Index: mir/src/platform/graphics/egl_wayland_allocator.cpp
+===================================================================
+--- mir.orig/src/platform/graphics/egl_wayland_allocator.cpp
++++ mir/src/platform/graphics/egl_wayland_allocator.cpp
+@@ -32,11 +32,13 @@
+ #include <mir/renderer/sw/pixel_source.h>
+ #include <mir/synchronised.h>
+ #include <mir/graphics/client_buffer_passthrough.h>
++#include <mir/graphics/external_image_texture.h>
+ #include <mir/log.h>
+ 
+ #include <GLES2/gl2.h>
+ #include <GLES2/gl2ext.h>
+ #include <cstdint>
++#include <cstdlib>
+ #include <iterator>
+ #include <map>
+ #include <mutex>
+@@ -251,11 +253,14 @@ private:
+  * which Waydroid's per-app window mode hands over as a layer of its own. GLES
+  * samples such an image only through GL_TEXTURE_EXTERNAL_OES and a
+  * samplerExternalOES; bound to GL_TEXTURE_2D it is incomplete and draws black.
+- * Mir's renderer and qtmir's scene graph both sample a sampler2D, so the
+- * image is drawn once into an RGBA texture of its size when the buffer
+- * arrives (on the allocator's context), and that texture is what gets shown.
+- * The draw is fenced; bind() waits for it, so the buffer arriving does not
+- * wait for the GPU.
++ * A renderer that can sample it that way (qtmir's scene graph, with
++ * ExternalImageTexture) is given the image itself: nothing is copied. For one
++ * that samples a sampler2D (Mir's renderer, reading back), the image is drawn
++ * into an RGBA texture of its size the first time it asks (bind(), tex_id()'s
++ * contents), on its own context; another context waits for that draw's fence.
++ * With MIR_EXTERNAL_IMAGE_SAMPLING=0, or when GL refuses the external binding,
++ * the draw happens when the buffer arrives (on the allocator's context), as
++ * before.
+  */
+ struct FenceFunctions
+ {
+@@ -374,11 +379,67 @@ auto external_drawer() -> ExternalDrawer
+ 
+     drawer.program = program;
+     drawer.quad = quad;
+-    mir::log_info("External images (YUV client buffers) are drawn into RGBA textures");
++    mir::log_info("External images (YUV client buffers): RGBA copies are drawn on this context");
+     return &drawer;
+ }
+ 
+ /*
++ * MIR_EXTERNAL_IMAGE_SAMPLING=0 (or false, no, off, rgba): every external
++ * image is drawn into RGBA when it arrives, as before; otherwise it is kept
++ * for renderers that sample it directly (ExternalImageTexture), and copied
++ * only for those that do not.
++ */
++auto external_image_sampling() -> bool
++{
++    static bool const enabled = []()
++        {
++            char const* const value = std::getenv("MIR_EXTERNAL_IMAGE_SAMPLING");
++            if (!value)
++                return true;
++            std::string const v{value};
++            return !(v == "0" || v == "false" || v == "no" || v == "off" || v == "rgba");
++        }();
++    return enabled;
++}
++
++/*
++ * A new texture with image, an external EGLImage, bound to it on
++ * GL_TEXTURE_EXTERNAL_OES; 0 when GL refuses it. Leaves the external
++ * binding as it found it.
++ */
++auto bind_external_image(EGLDisplay dpy, mg::EGLExtensions const& extensions, EGLImageKHR image) -> GLuint
++{
++    GLint previous{0};
++    glGetIntegerv(GL_TEXTURE_BINDING_EXTERNAL_OES, &previous);
++    while (glGetError() != GL_NO_ERROR) {}
++
++    GLuint external{0};
++    glGenTextures(1, &external);
++    glBindTexture(GL_TEXTURE_EXTERNAL_OES, external);
++    extensions.base(dpy).glEGLImageTargetTexture2DOES(GL_TEXTURE_EXTERNAL_OES, image);
++    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
++    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
++    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
++    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
++    bool const ok = glGetError() == GL_NO_ERROR;
++    glBindTexture(GL_TEXTURE_EXTERNAL_OES, previous);
++    if (!ok)
++    {
++        glDeleteTextures(1, &external);
++        static bool logged{false};
++        if (!logged)
++        {
++            logged = true;
++            mir::log_warning("External images: GL_TEXTURE_EXTERNAL_OES refused one");
++        }
++        return 0;
++    }
++    return external;
++}
++
++auto draw_external_texture(EGLDisplay dpy, GLuint external, geom::Size size, GLuint tex, EGLSyncKHR* fence) -> bool;
++
++/*
+  * Draws image, an external EGLImage of size, into tex as RGBA, leaving the
+  * context's state as it found it. *fence is set to a fence for the draw
+  * (EGL_NO_SYNC_KHR when there are no fences: then it has finished). False
+@@ -389,6 +450,21 @@ auto draw_external_image(
+     geom::Size size, GLuint tex, EGLSyncKHR* fence) -> bool
+ {
+     *fence = EGL_NO_SYNC_KHR;
++    GLuint const external = bind_external_image(dpy, extensions, image);
++    if (!external)
++        return false;
++    bool const drawn = draw_external_texture(dpy, external, size, tex, fence);
++    glDeleteTextures(1, &external);
++    return drawn;
++}
++
++/*
++ * Draws external, a texture with an image on GL_TEXTURE_EXTERNAL_OES, of
++ * size, into tex as RGBA; otherwise as draw_external_image.
++ */
++auto draw_external_texture(EGLDisplay dpy, GLuint external, geom::Size size, GLuint tex, EGLSyncKHR* fence) -> bool
++{
++    *fence = EGL_NO_SYNC_KHR;
+     auto const drawer = external_drawer();
+     if (!drawer)
+         return false;
+@@ -423,15 +499,8 @@ auto draw_external_image(
+ 
+     while (glGetError() != GL_NO_ERROR) {}
+ 
+-    GLuint external{0}, target{0};
+-    glGenTextures(1, &external);
+-    glBindTexture(GL_TEXTURE_EXTERNAL_OES, external);
+-    extensions.base(dpy).glEGLImageTargetTexture2DOES(GL_TEXTURE_EXTERNAL_OES, image);
+-    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+-    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+-    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+-    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+-    bool ok = glGetError() == GL_NO_ERROR;
++    GLuint target{0};
++    bool ok{true};
+ 
+     GLuint framebuffer_object{0};
+     if (ok)
+@@ -463,7 +532,6 @@ auto draw_external_image(
+     glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+     if (framebuffer_object)
+         glDeleteFramebuffers(1, &framebuffer_object);
+-    glDeleteTextures(1, &external);
+     glBindBuffer(GL_ARRAY_BUFFER, attrib_buffer);
+     glVertexAttribPointer(0, attrib_size, attrib_type, attrib_normalized ? GL_TRUE : GL_FALSE, attrib_stride, attrib_pointer);
+     if (!attrib_enabled)
+@@ -503,6 +571,7 @@ class WaylandTexBuffer :
+     public mg::BufferBasic,
+     public mg::NativeBufferBase,
+     public mg::gl::Texture,
++    public mg::gl::ExternalImageTexture,
+     public mg::ClientBufferPassthrough
+ {
+ public:
+@@ -566,18 +635,38 @@ public:
+         if (egl_image == EGL_NO_IMAGE_KHR)
+             BOOST_THROW_EXCEPTION(mg::egl_error("Failed to create EGLImage"));
+ 
+-        /* External images (YUV) only sample through samplerExternalOES:
+-         * drawn into tex as RGBA, so that every renderer can show them. */
++        /* External images (YUV) only sample through samplerExternalOES. Kept
++         * as they are on ext_tex for renderers that sample them directly
++         * (ExternalImageTexture); bind() and tex_id() draw them into tex as
++         * RGBA the first time they are used (ensure_rgba). Without that, or
++         * when GL refuses the external binding, they are drawn into tex now. */
+         bool drawn{false};
+-        if (egl_format == EGL_TEXTURE_EXTERNAL_WL)
++        if (egl_format == EGL_TEXTURE_EXTERNAL_WL && external_image_sampling())
++        {
++            ext_tex = bind_external_image(dpy, extensions, egl_image);
++            if (ext_tex)
++            {
++                static bool logged{false};
++                if (!logged)
++                {
++                    logged = true;
++                    mir::log_info("External images (YUV client buffers) are sampled directly where the renderer can; "
++                                  "RGBA copies are drawn only for renderers that cannot");
++                }
++            }
++        }
++        if (egl_format == EGL_TEXTURE_EXTERNAL_WL && !ext_tex)
+         {
+             drawn = draw_external_image(dpy, extensions, egl_image, size_, tex, &conversion_fence);
+             if (drawn)
++            {
+                 conversion_dpy = dpy;
++                conversion_context = eglGetCurrentContext();
++            }
+         }
+ 
+         glBindTexture(GL_TEXTURE_2D, tex);
+-        if (!drawn)
++        if (!drawn && !ext_tex)
+             extensions.base(dpy).glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, egl_image);
+         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+@@ -594,9 +683,11 @@ public:
+         if (conversion_fence != EGL_NO_SYNC_KHR)
+             fence_functions(conversion_dpy).destroy(conversion_dpy, conversion_fence);
+         egl_delegate->spawn(
+-            [tex = tex]()
++            [tex = tex, ext_tex = ext_tex]()
+             {
+               glDeleteTextures(1, &tex);
++              if (ext_tex)
++                  glDeleteTextures(1, &ext_tex);
+             });
+ 
+         on_release();
+@@ -660,11 +751,27 @@ public:
+ 
+     void bind() override
+     {
+-        wait_for_conversion();
++        ensure_rgba();
+         glBindTexture(GL_TEXTURE_2D, tex);
+         consumed();
+     }
+ 
++    auto has_external_image() const -> bool override
++    {
++        return ext_tex != 0;
++    }
++
++    auto external_tex_id() const -> GLuint override
++    {
++        return ext_tex;
++    }
++
++    void bind_external() override
++    {
++        glBindTexture(GL_TEXTURE_EXTERNAL_OES, ext_tex);
++        consumed();
++    }
++
+     auto tex_id() const -> GLuint override
+     {
+         return tex;
+@@ -703,12 +810,37 @@ public:
+         return std::unique_ptr<mrs::Mapping<std::byte const>>{new GLMapping{*this}};
+     }
+ private:
+-    /* An external image's draw into tex (draw_external_image) has finished. */
++    /* tex holds the external image as RGBA: drawn on the current context the
++     * first time a renderer asks for tex (bind(), or reading it back). */
++    void ensure_rgba() const
++    {
++        {
++            std::lock_guard lock{conversion_mutex};
++            if (ext_tex && !converted)
++            {
++                converted = true;
++                auto const dpy = eglGetCurrentDisplay();
++                EGLSyncKHR fence{EGL_NO_SYNC_KHR};
++                if (draw_external_texture(dpy, ext_tex, size_, tex, &fence))
++                {
++                    conversion_fence = fence;
++                    conversion_dpy = dpy;
++                    conversion_context = eglGetCurrentContext();
++                }
++            }
++        }
++        wait_for_conversion();
++    }
++
++    /* An external image's draw into tex has finished. On the context that
++     * drew it GL keeps the order, so only other contexts wait. */
+     void wait_for_conversion() const
+     {
+         std::lock_guard lock{conversion_mutex};
+         if (conversion_fence == EGL_NO_SYNC_KHR)
+             return;
++        if (conversion_context != EGL_NO_CONTEXT && eglGetCurrentContext() == conversion_context)
++            return;
+         auto const& fences = fence_functions(conversion_dpy);
+         fences.client_wait(conversion_dpy, conversion_fence, EGL_SYNC_FLUSH_COMMANDS_BIT_KHR, 1000000000);
+         fences.destroy(conversion_dpy, conversion_fence);
+@@ -732,7 +864,7 @@ private:
+             parent.egl_delegate->spawn(
+                 [data_promise, &parent]()
+                 {
+-                    parent.wait_for_conversion();
++                    parent.ensure_rgba();
+                     GLuint fbo{0};
+ 
+                     GLsizei width = parent.size_.width.as_int();
+@@ -797,9 +929,14 @@ private:
+     std::shared_ptr<mir::graphics::common::EGLContextExecutor> const egl_delegate;
+     std::unique_ptr<HybrisNativeBuffer> native;
+ 
++    /* The image on GL_TEXTURE_EXTERNAL_OES (0: tex has it, or not external) */
++    GLuint ext_tex{0};
++
+     mutable std::mutex conversion_mutex;
++    mutable bool converted{false};
+     mutable EGLSyncKHR conversion_fence{EGL_NO_SYNC_KHR};
+-    EGLDisplay conversion_dpy{EGL_NO_DISPLAY};
++    mutable EGLDisplay conversion_dpy{EGL_NO_DISPLAY};
++    mutable EGLContext conversion_context{EGL_NO_CONTEXT};
+ };
+ }
+ 

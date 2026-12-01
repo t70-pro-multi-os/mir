@@ -1,0 +1,3 @@
+usr/include/mircore
+usr/lib/${DEB_HOST_MULTIARCH}/libmircore.so
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/mircore.pc

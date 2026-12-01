@@ -1,0 +1,3 @@
+usr/include/miroil/miroil/*
+usr/lib/${DEB_HOST_MULTIARCH}/libmiroil.so
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/miroil.pc

@@ -1,0 +1,155 @@
+From de97598b8ce0b03e712d5f73f6d903ff37b2e24f Mon Sep 17 00:00:00 2001
+From: lexia lim <limlexia@gmail.com>
+Date: Sun, 29 Nov 2026 12:17:25 +0900
+Subject: [PATCH] input_method_v1: contexts live as long as their resources
+
+The input method context was a shared_ptr kept in one "deathbed" slot
+after its deactivation. The next deactivation freed it, and its wrapper's
+destructor cleared the resource's implementation while the client still
+held the resource; the next request the client sent on it (maliit sends
+modifiers_map right after activate, and commits text) made libwayland
+abort the compositor: "Implementation of resource ... of
+zwp_input_method_context_v1 is NULL". Lomiri crashed whenever a text
+field took and lost the input method twice before maliit caught up.
+
+The context now belongs to its resource, as other Mir wrappers do: it
+goes when the client destroys it after the deactivate event, or with the
+client. The input method keeps a Weak reference to the active one. A
+deactivated context sends nothing more to the text input.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../frontend_wayland/input_method_v1.cpp      | 47 ++++++++++++-------
+ 1 file changed, 31 insertions(+), 16 deletions(-)
+
+diff --git a/src/server/frontend_wayland/input_method_v1.cpp b/src/server/frontend_wayland/input_method_v1.cpp
+index e33a277677..5f6c7ed3f9 100644
+--- a/src/server/frontend_wayland/input_method_v1.cpp
++++ b/src/server/frontend_wayland/input_method_v1.cpp
+@@ -21,6 +21,7 @@
+ #include <mir/scene/session.h>
+ #include <mir/scene/surface.h>
+ #include <mir/log.h>
++#include <mir/wayland/weak.h>
+ #include "wl_surface.h"
+ #include "output_manager.h"
+ #include "window_wl_surface_role.h"
+@@ -61,16 +62,18 @@ public:
+         {
+             deactivated();
+ 
+-            context = std::make_shared<InputMethodContextV1>(
+-                this,
+-                text_input_hub);
++            // The context belongs to its resource: the client destroys it after the deactivate event, or it goes
++            // with the client. Freeing it any earlier (as the single "deathbed" slot did on the next deactivation)
++            // left the resource with no implementation, and libwayland aborts the whole compositor on the next
++            // request the client sends on it ("Implementation of resource ... is NULL").
++            context = wayland::Weak<InputMethodContextV1>{new InputMethodContextV1(this, text_input_hub)};
+             is_activated = true;
+             cached_state = ms::TextInputState{};
+-            send_activate_event(context->resource);
++            send_activate_event(context.value().resource);
+ 
+             // According to maliit's implementation, this clears the preedit string state
+             // and the cursor position state on their side of things
+-            context->send_reset_event();
++            context.value().send_reset_event();
+         }
+ 
+         if (cached_state.change_cause != state.change_cause)
+@@ -81,8 +84,8 @@ public:
+                 switch (cached_state.change_cause.value())
+                 {
+                     case mir::scene::TextInputChangeCause::other:
+-                        context->reset_pending_change();
+-                        context->send_reset_event();
++                        context.value().reset_pending_change();
++                        context.value().send_reset_event();
+                         break;
+                     default:
+                         break;
+@@ -98,7 +101,7 @@ public:
+             cached_state.surrounding_text = state.surrounding_text;
+             cached_state.cursor = state.cursor;
+             cached_state.anchor = state.anchor;
+-            context->send_surrounding_text_event(
++            context.value().send_surrounding_text_event(
+                 state.surrounding_text.value_or(""),
+                 state.cursor.value_or(0),
+                 state.anchor.value_or(0));
+@@ -109,12 +112,12 @@ public:
+         {
+             cached_state.content_hint = state.content_hint;
+             cached_state.content_purpose = state.content_purpose;
+-            context->send_content_type_event(
++            context.value().send_content_type_event(
+                 mir_to_wayland_content_hint(state.content_hint.value_or(ms::TextInputContentHint::none)),
+                 mir_to_wayland_content_purpose(state.content_purpose.value_or(ms::TextInputContentPurpose::normal)));
+         }
+ 
+-        context->add_serial(serial);
++        context.value().add_serial(serial);
+     }
+ 
+     void deactivated()
+@@ -124,10 +127,9 @@ public:
+             is_activated = false;
+             if (context)
+             {
+-                auto resource = context->resource;
+-                context_on_deathbed = context;
+-                send_deactivate_event(resource);
+-                context = nullptr;
++                context.value().deactivate();
++                send_deactivate_event(context.value().resource);
++                context = {};
+             }
+         }
+     }
+@@ -191,6 +193,13 @@ private:
+             change = InputMethodV1Change();
+         }
+ 
++        /// After the deactivate event the context only waits for the client to destroy it: text it still sends
++        /// was meant for a text input that no longer has the input method.
++        void deactivate()
++        {
++            active = false;
++        }
++
+     private:
+ 
+         /// Certain actions "wait" for another action to happen before being committed.
+@@ -244,6 +253,12 @@ private:
+ 
+         void on_text_changed(uint32_t serial)
+         {
++            if (!active)
++            {
++                change.reset();
++                return;
++            }
++
+             auto const mir_serial = find_serial(serial);
+             if (mir_serial)
+             {
+@@ -370,13 +385,13 @@ private:
+         static size_t constexpr max_remembered_serials{10};
+         std::deque<std::pair<uint32_t , ms::TextInputStateSerial>> serials;
+         uint32_t done_event_count{0};
++        bool active{true};
+     };
+ 
+     std::shared_ptr<scene::TextInputHub> const text_input_hub;
+     std::shared_ptr<StateObserver> const state_observer;
+     bool is_activated = false;
+-    std::shared_ptr<InputMethodContextV1> context = nullptr;
+-    std::shared_ptr<InputMethodContextV1> context_on_deathbed = nullptr;
++    wayland::Weak<InputMethodContextV1> context;
+     scene::TextInputState cached_state{};
+ };
+ 
+-- 
+2.53.0
+

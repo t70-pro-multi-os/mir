@@ -1,0 +1,202 @@
+Description: input_method_v2: grab_keyboard while the input method is not active
+ Mir disconnected an input method that grabbed the keyboard while it was not
+ active. fcitx5 (Hangul) grabs the keyboard when it handles an activate and
+ its done, and lets the grab go at the next deactivate; when a text field took
+ and lost the input method before fcitx5 caught up, its grab_keyboard arrived
+ after the deactivate. Lomiri logged "Exception processing
+ InputMethodV2::grab_keyboard() request: got zwp_input_method_v2.grab_keyboard
+ when input method was not active", fcitx5 got "error 3: Mir internal error
+ processing InputMethodV2::grab_keyboard()" and "Wayland connection got error:
+ 71", and Korean input was dead until fcitx5 was restarted.
+ .
+ input-method-unstable-v2 lets an input method grab the keyboard at any time
+ ("the compositor may decide not to forward any particular event"). The grab
+ is now made either way, and takes the keys only while its input method is
+ active: activated() and deactivated() switch it, and a grab whose input
+ method is destroyed takes no more keys. While it is not active, the keys and
+ keyboard resyncs go on to the focused client as if there were no grab; when
+ it becomes active the grab is sent the seat's modifiers. While the input
+ method is active, nothing changes: the forwarding, the IME's own virtual
+ keyboard and the system keys (3002) work as before. A second grab while one
+ is held is still an error.
+Author: lexia lim <limlexia@gmail.com>
+Forwarded: no
+Last-Update: 2026-12-01
+---
+diff --git a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
+index c552122..c80c0ee 100644
+--- a/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
++++ b/src/server/frontend_wayland/input_method_grab_keyboard_v2.cpp
+@@ -20,6 +20,8 @@
+ 
+ #include <linux/input-event-codes.h>
+ 
++#include <atomic>
++
+ #include <mir/input/composite_event_filter.h>
+ #include <mir/input/event_filter.h>
+ #include <mir/events/keyboard_event.h>
+@@ -36,11 +38,23 @@ class mf::InputMethodGrabKeyboardV2::Handler
+     : public input::EventFilter
+ {
+ public:
+-    Handler(InputMethodGrabKeyboardV2* keyboard, std::shared_ptr<Executor> const& wayland_executor, struct wl_client* im_client)
++    Handler(
++        InputMethodGrabKeyboardV2* keyboard,
++        std::shared_ptr<Executor> const& wayland_executor,
++        struct wl_client* im_client,
++        bool active)
+         : keyboard{keyboard},
+           wayland_executor{wayland_executor},
+-          im_client{im_client}
++          im_client{im_client},
++          input_method_active{active}
++    {
++    }
++
++    /// Set on the Wayland thread, read on the input thread
++    /// \return whether the input method was active before
++    auto set_active(bool active) -> bool
+     {
++        return input_method_active.exchange(active);
+     }
+ 
+     /// Keys that work the same with any input method: the power, volume and sleep keys stay with the shell even
+@@ -71,6 +85,11 @@ public:
+             auto const ev_type = mir_input_event_get_type(input_ev);
+             if (ev_type == mir_input_event_type_key || ev_type == mir_input_event_type_keyboard_resync)
+             {
++                // Without an active input method the keys go to the focused client, as if there were no grab
++                if (!input_method_active)
++                {
++                    return false;
++                }
+                 // The keys the input method forwards through its own virtual keyboard go to the client, not back to
+                 // the input method (as wlroots does), or they would loop between the two. Mir merges the modifier
+                 // state of every keyboard, the forwarded modifier keys included: when they pass, the input method
+@@ -110,21 +129,33 @@ private:
+     wayland::Weak<InputMethodGrabKeyboardV2> const keyboard;
+     std::shared_ptr<Executor> const wayland_executor;
+     struct wl_client* const im_client;
++    std::atomic<bool> input_method_active;
+ };
+ 
+ mf::InputMethodGrabKeyboardV2::InputMethodGrabKeyboardV2(
+     wl_resource* resource,
+     WlSeat& seat,
+     std::shared_ptr<Executor> const& wayland_executor,
+-    input::CompositeEventFilter& event_filter)
++    input::CompositeEventFilter& event_filter,
++    bool active)
+     : wayland::InputMethodKeyboardGrabV2{resource, Version<1>()},
+-      handler{std::make_shared<Handler>(this, wayland_executor, wl_resource_get_client(resource))},
++      handler{std::make_shared<Handler>(this, wayland_executor, wl_resource_get_client(resource), active)},
+       helper{seat.make_keyboard_helper(this)}
+ {
+     event_filter.prepend(handler);
+     // On cleanup the handler will be dropped and automatically removed from the filter
+ }
+ 
++void mf::InputMethodGrabKeyboardV2::set_active(bool active)
++{
++    auto const was_active = handler->set_active(active);
++    if (active && !was_active)
++    {
++        // The modifiers went to the focused client while the input method was not active
++        helper->refresh_modifiers();
++    }
++}
++
+ void mf::InputMethodGrabKeyboardV2::send_repeat_info(int32_t rate, int32_t delay)
+ {
+     send_repeat_info_event(rate, delay);
+diff --git a/src/server/frontend_wayland/input_method_grab_keyboard_v2.h b/src/server/frontend_wayland/input_method_grab_keyboard_v2.h
+index b429fe9..4b06e84 100644
+--- a/src/server/frontend_wayland/input_method_grab_keyboard_v2.h
++++ b/src/server/frontend_wayland/input_method_grab_keyboard_v2.h
+@@ -48,7 +48,13 @@ public:
+         wl_resource* resource,
+         WlSeat& seat,
+         std::shared_ptr<Executor> const& wayland_executor,
+-        input::CompositeEventFilter& event_filter);
++        input::CompositeEventFilter& event_filter,
++        bool active);
++
++    /// The grab takes the keys only while its input method is active. An input method may grab the keyboard while
++    /// it is not (the request can cross a deactivate); the keys then go on to the focused client as if there were no
++    /// grab, until the input method is activated.
++    void set_active(bool active);
+ 
+ private:
+     class Handler;
+diff --git a/src/server/frontend_wayland/input_method_v2.cpp b/src/server/frontend_wayland/input_method_v2.cpp
+index ec79f20..e6a7d51 100644
+--- a/src/server/frontend_wayland/input_method_v2.cpp
++++ b/src/server/frontend_wayland/input_method_v2.cpp
+@@ -105,7 +105,7 @@ private:
+     std::shared_ptr<InputMethodV2Ctx> const ctx;
+     std::shared_ptr<StateObserver> const state_observer;
+     bool is_activated{false};
+-    wayland::Weak<wayland::InputMethodKeyboardGrabV2> current_grab_keyboard;
++    wayland::Weak<InputMethodGrabKeyboardV2> current_grab_keyboard;
+     scene::TextInputState cached_state{};
+     scene::TextInputChange pending_change{{}};
+     /// The first value is the number of the done event that corresponds to the second value. When we get a commit it
+@@ -205,6 +205,11 @@ mf::InputMethodV2::InputMethodV2(
+ mf::InputMethodV2::~InputMethodV2()
+ {
+     ctx->text_input_hub->unregister_interest(*state_observer);
++    // The grab outlives the input method only as an inert object: it takes no more keys
++    if (current_grab_keyboard)
++    {
++        current_grab_keyboard.value().set_active(false);
++    }
+ }
+ 
+ void mf::InputMethodV2::activated(
+@@ -222,6 +227,10 @@ void mf::InputMethodV2::activated(
+         is_activated = true;
+         cached_state = ms::TextInputState{};
+         send_activate_event();
++        if (current_grab_keyboard)
++        {
++            current_grab_keyboard.value().set_active(true);
++        }
+     }
+     if (cached_state.surrounding_text != state.surrounding_text ||
+         cached_state.cursor != state.cursor ||
+@@ -262,6 +271,10 @@ void mf::InputMethodV2::deactivated()
+     if (is_activated)
+     {
+         is_activated = false;
++        if (current_grab_keyboard)
++        {
++            current_grab_keyboard.value().set_active(false);
++        }
+         send_deactivate_event();
+         send_done_event();
+     }
+@@ -327,17 +340,16 @@ void mf::InputMethodV2::get_input_popup_surface(struct wl_resource* id, struct w
+ 
+ void mf::InputMethodV2::grab_keyboard(struct wl_resource* keyboard)
+ {
+-    if (!is_activated)
+-    {
+-        BOOST_THROW_EXCEPTION(std::runtime_error(
+-            std::string{} + "got " + interface_name + ".grab_keyboard when input method was not active"));
+-    }
+     if (current_grab_keyboard)
+     {
+         BOOST_THROW_EXCEPTION(std::runtime_error("tried to grab the keyboard multiple times"));
+     }
+-    current_grab_keyboard = mw::make_weak<wayland::InputMethodKeyboardGrabV2>(
+-        new InputMethodGrabKeyboardV2{keyboard, *seat, ctx->wayland_executor, *ctx->event_filter});
++    // The protocol lets an input method grab the keyboard at any time, and the request can cross a deactivate:
++    // fcitx5 grabs when it handles an activate, and by then the text input may have been deactivated again. The grab
++    // is made either way and takes the keys while the input method is active (activated() and deactivated() switch
++    // it).
++    current_grab_keyboard = mw::make_weak(
++        new InputMethodGrabKeyboardV2{keyboard, *seat, ctx->wayland_executor, *ctx->event_filter, is_activated});
+ }
+ 
+ // InputPopupSurfaceV2

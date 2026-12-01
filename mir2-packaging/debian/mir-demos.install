@@ -1,0 +1,8 @@
+examples/ /usr/share/mir/
+usr/bin/miral-app
+usr/bin/miral-kiosk
+usr/bin/miral-shell
+usr/bin/miral-system-compositor
+usr/bin/miral-terminal
+usr/share/applications/miral-shell.desktop
+usr/share/icons/hicolor/scalable/apps/spiral-logo.svg

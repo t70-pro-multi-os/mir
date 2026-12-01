@@ -1,0 +1,35 @@
+From 5d75fc29ee38423b9514f7a95c871c47e30317c5 Mon Sep 17 00:00:00 2001
+From: Alfred Neumayer <dev.beidl@gmail.com>
+Date: Fri, 27 Nov 2026 14:44:00 +0100
+Subject: [PATCH] src/platforms/wayland: Turn "Display::{pause,resume}()" into
+ non-fatal logs
+
+These exceptions are thrown in QtMir's MirServerThread, indistinguishable from other
+std::runtime_errors. Follow the "virtual" platform in pause() & resume() being
+unimplemented but non-fatal, but keep a debug log as a reminder.
+---
+ src/platforms/wayland/display.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/platforms/wayland/display.cpp b/src/platforms/wayland/display.cpp
+index 23b40b8372..3a305e4358 100644
+--- a/src/platforms/wayland/display.cpp
++++ b/src/platforms/wayland/display.cpp
+@@ -135,12 +135,12 @@ void mgw::Display::register_configuration_change_handler(
+ 
+ void mgw::Display::pause()
+ {
+-   BOOST_THROW_EXCEPTION(std::runtime_error("'Display::pause()' not yet supported on wayland platform"));
++    mir::log_debug("'Display::pause()' not yet supported on wayland platform");
+ }
+ 
+ void mgw::Display::resume()
+ {
+-    BOOST_THROW_EXCEPTION(std::runtime_error("'Display::resume()' not yet supported on wayland platform"));
++    mir::log_debug("'Display::resume()' not yet supported on wayland platform");
+ }
+ 
+ auto mgw::Display::create_hardware_cursor() -> std::shared_ptr<Cursor>
+-- 
+2.56.1
+
